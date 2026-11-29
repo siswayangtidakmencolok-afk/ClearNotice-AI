@@ -1,71 +1,101 @@
-# ClearNotice AI: OpenRouter Free
+# ClearNotice AI: AI Provider Setup
 
-OpenRouter Free is the only AI provider in the current analysis path. ClearNotice does not call Gemini for announcement analysis, Ask Your Documents, or Multi-Document Investigation. Existing Gemini code and local `GEMINI_API_KEY` settings are left intact but inactive in these routes.
+## How providers are used
 
-The application sends source text to OpenRouter only when the user checks the consent box. OpenRouter receives the whole announcement for a brief, or the selected retrieved passages for document questions and comparisons. If Cohere reranking is configured, the document-intelligence consent notice also discloses that Cohere may receive the question and retrieved passages.
+| Workflow | Provider order |
+|---|---|
+| Announcement analysis (`/api/analyze`) | Gemini first, then OpenRouter free models as fallback |
+| Ask Your Documents, Multi-Document Investigation | OpenRouter free models only |
 
-The default model is `openrouter/free`. The server accepts only that router or explicit model IDs ending in `:free`. The OpenRouter Free router chooses from currently available free models and filters for requested capabilities, including structured output. The actual response model is validated as free and shown in the UI. [OpenRouter Free model router](https://openrouter.ai/openrouter/free) · [Structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs).
+The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; quotations that are not found in the source are omitted. A failed analysis is reported as an error. No sample or demo analysis is ever substituted for a failed request.
 
-## Configure the API key
+### Time budget for one analysis
 
-1. Create an OpenRouter account and an API key from its [API key settings](https://openrouter.ai/settings/keys).
-2. Open the local environment file yourself:
+The browser waits up to 60 seconds and the route declares `maxDuration = 60`. The orchestrator keeps both providers inside a shared 55-second deadline:
 
-   ```powershell
-   notepad .env.local
-   ```
+- When the OpenRouter fallback is usable, Gemini is capped at 19 seconds so OpenRouter keeps about 36 seconds.
+- When OpenRouter is not configured or its daily quota is known to be exhausted, Gemini keeps its full 35-second timeout.
+- OpenRouter receives the remaining time, up to 45 seconds. It is skipped if fewer than 10 seconds remain.
 
-3. Add or update the following lines in Notepad, using your own key:
+Measured locally on 2026-11-27 with the current schema: free OpenRouter models took 7–35 seconds per analysis; Gemini (`gemini-3.8-flash`) returned 503 `UNAVAILABLE` or 504 `DEADLINE_EXCEEDED` for every analysis request and for a one-word test prompt.
 
-   ```dotenv
-   OPENROUTER_API_KEY=your_key_here
-   OPENROUTER_MODEL=openrouter/free
-   ```
+## Quotas (free tiers)
 
-4. Save the file and restart Next.js.
+Both providers were observed on free tiers. All users of a deployment share the server's keys, so these are limits for the whole site, not per user.
 
-Keep the key server-side. Never add it to browser code, paste it into chat, or commit `.env.local`. ClearNotice does not buy credits, enable auto-reload, or route to a paid model. OpenRouter documents the Free router at zero model price, but availability and free request limits can change; check its [free model list](https://openrouter.ai/collections/free-models) and [current pricing](https://openrouter.ai/pricing).
+| Provider | Observed limit | How the app reports it |
+|---|---|---|
+| OpenRouter, no credits | 50 free-model requests per day for the key (`limit_source: openrouter_free_tier_daily`); resets at 00:00 UTC | HTTP 429, `category: "quota_exhausted"`, `providerCode: "FREE_TIER_DAILY_LIMIT"`, `retryAt` |
+| OpenRouter, single model busy | Upstream per-model rate limit | HTTP 429, `category: "usage_limit"` (short-term; not remembered) |
+| Gemini free tier | `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, value 20 | HTTP 429, `category: "quota_exhausted"`, `retryAt` from Google's `RetryInfo` |
 
-## Run in PowerShell
+When a daily quota error is received, the server remembers it until the provider-stated reset time and does not call that provider again before then. This memory is per server process: on serverless hosting each warm function instance keeps its own copy, so a cold instance may make one more call before it learns about the exhausted quota.
 
-```powershell
-npm run dev
-```
+OpenRouter states that adding account credits raises the free-model daily limit. ClearNotice never buys credits or routes to a paid model; raising limits is an account decision for the owner.
 
-Open `http://localhost:3000`. For live analysis, paste or upload a notice, check the OpenRouter consent box, and choose **Analyze announcement**. The result shows OpenRouter and the actual model ID. The JSON is parsed and validated against the app schema; evidence quotations that do not match the source are omitted.
+## Environment variables
 
-The fictional sample uses local rules and is explicitly labeled. It is not a live AI analysis.
+| Variable | Required | Notes |
+|---|---|---|
+| `GEMINI_API_KEY` | For Gemini | Server-only secret. |
+| `GEMINI_MODEL` | No | Defaults to `gemini-3.8-flash`. |
+| `OPENROUTER_API_KEY` | For the fallback and document Q&A | Server-only secret. |
+| `OPENROUTER_MODEL` | No — leave unset | Default: `baidu/ernie-5.5-flash-preview:free`, then `particle-ai/particle-1:free` (OpenRouter's ordered `models` fallback). If set, it **replaces** the default: up to 3 comma-separated IDs ending in `:free`. Do not use `openrouter/free`: it routes to random free models, some of which took 43–62 s or spent the entire token budget on reasoning. |
+| `COHERE_API_KEY`, `COHERE_RERANK_MODEL`, `COHERE_MIN_RELEVANCE_SCORE` | No | Reranking for document Q&A. |
+| `DATABASE_URL` | For the document library | Neon Postgres; apply `db/migrations` first. |
 
-## Diagnose connectivity from Node
+Never prefix these with `NEXT_PUBLIC_`, never commit `.env.local`, and never paste key values into chat or logs.
 
-The server logs safe diagnostics only: request ID, model ID, request duration, provider HTTP status, error category/stage, and a sanitized error code when available. It does not log API keys, authorization headers, prompts, document passages, or response bodies.
+### Local development
 
-The diagnostics distinguish DNS lookup (`network_dns`), refused connections (`network_refused`), TLS verification (`network_tls`), runtime/network permission blocks (`network_blocked`), timeout, and provider HTTP statuses such as 400, 401/403, 402, 404, 429, and 5xx. HTTP 402 is reported as a payment-required error; the app stops and does not purchase credits or try a paid model.
+Put the variables in `.env.local` and restart `npm run dev` after any change.
 
-If the host requires an authorized proxy, set `HTTP_PROXY` and `HTTPS_PROXY` in the shell or managed runtime, then enable Node's environment proxy support before `npm run dev`:
+### Netlify production
 
-```powershell
-$env:NODE_USE_ENV_PROXY = "1"
-npm run dev
-```
+In **Site configuration → Environment variables**:
 
-Use only a trusted proxy configured by your network administrator. Do not disable TLS verification. Node.js 24 supports `NODE_USE_ENV_PROXY`; see the [Node.js CLI documentation](https://nodejs.org/download/release/v24.1.0/docs/api/cli.html#node_use_env_proxy1).
+1. Add each variable above that you use. For every secret, set **Scopes** to include **Functions** (API routes run as functions) and **Builds**; set the **Production** deploy context.
+2. Remove any `OPENROUTER_MODEL=openrouter/free` left over from older instructions, or replace it with the explicit list above.
+3. Trigger a new production deploy; running functions do not pick up changed variables.
 
-## Common errors
+Check before relying on production:
 
-- **Configuration / key unavailable:** confirm the server process loaded `OPENROUTER_API_KEY`, then restart it. The key value is never needed in a log.
-- **HTTP 401 or 403:** OpenRouter rejected authentication or permission.
-- **HTTP 402:** OpenRouter reported a payment requirement. ClearNotice stays on free models and does not purchase credits.
-- **HTTP 404:** the configured model or endpoint is not available.
-- **HTTP 429:** a free request limit was reached; wait for the provider's limit window.
-- **HTTP 5xx:** OpenRouter or the selected free inference endpoint returned a service error.
-- **DNS/TLS/refused/blocked:** follow the `errorStage` and sanitized error code in the diagnostic; provider authentication was not reached for these failures.
-- **Invalid or truncated JSON/schema:** the response is rejected with an actionable message; no sample analysis is substituted.
-- **Consent required:** the API rejects the request before retrieval, reranking, or sending passages to OpenRouter.
+- **Function time limit.** An analysis takes up to ~55 seconds by design. Confirm in the Netlify dashboard (and your plan's limits) that synchronous functions for this site may run that long. If the platform stops the function first, the browser receives a platform error page instead of JSON; the workspace then reports the HTTP status and reference ID rather than a parsing error.
+- **Quota.** With free tiers, the whole site can run roughly 20 Gemini and 50 OpenRouter analyses per day, and each retry also counts.
 
-## Provider endpoints
+## Error categories shown to users
 
-- [OpenRouter models endpoint](https://openrouter.ai/api/v1/models)
-- [OpenRouter current API key status endpoint](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key)
-- [OpenRouter Chat Completions](https://openrouter.ai/docs/api/api-reference/chat/send-chat-completion-request)
-- [OpenRouter structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+| Category | Meaning | What the user sees |
+|---|---|---|
+| `quota_exhausted` | A daily quota is used up | Which provider, and when it can be retried (local time) |
+| `usage_limit` | Short-term rate limit | Try again in a few minutes |
+| `authentication_or_permission` | Key rejected (401/403) | Check server credentials |
+| `provider_service_failure` | Provider 5xx / outage | Try again later |
+| `timeout` | No response within the budget | Includes the actual limit in seconds |
+| `invalid_json`, `json_validation`, `invalid_response` | Output was incomplete or did not match the schema | The result was rejected; retry |
+| `configuration` | Key or model setting missing/invalid | Server configuration message |
+
+If every configured provider fails, the API returns one error that names each provider's reason and an `attempts` list (provider, outcome, category, status, symbolic code, reset time). The response includes `Retry-After` when a reset time is known. The client never retries automatically and ignores duplicate submissions while a request is running.
+
+## Diagnostics
+
+Server logs contain only request ID, model ID, durations, HTTP status, error category/stage, symbolic provider codes, `finish_reason`, and token counts. They never contain API keys, authorization headers, prompts, document text, or provider response bodies.
+
+The OpenRouter diagnostics distinguish DNS (`network_dns`), refused connections (`network_refused`), TLS (`network_tls`), runtime network blocks (`network_blocked`), timeouts, and HTTP statuses 400, 401/403, 402, 404, 429, and 5xx. HTTP 402 is reported as payment-required; the app does not buy credits or try a paid model.
+
+If the host requires an authorized proxy, set `HTTP_PROXY`/`HTTPS_PROXY` and `NODE_USE_ENV_PROXY=1` before starting Node. Do not disable TLS verification.
+
+## Provider references
+
+- [OpenRouter free models](https://openrouter.ai/collections/free-models) · [Pricing and limits](https://openrouter.ai/pricing) · [Key status endpoint](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key) · [Structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
+- [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)
+
+## AI Assistant (Langflow)
+
+The **AI Assistant** page (`/assistant`, ClearNotice Navigator) sends questions to `POST /api/chat`, which calls the Langflow Run API server-side: `POST {LANGFLOW_BASE_URL}/api/v1/run/{LANGFLOW_FLOW_ID}?stream=false` with `input_value`, `input_type: "chat"`, `output_type: "chat"`, and `session_id`. The browser never receives the Langflow key. The answer is read from the flow's Chat Output (`outputs[0].outputs[0].results.message.text`); any other response is reported as an error, never replaced by a generated answer.
+
+- **Variables:** `LANGFLOW_BASE_URL`, `LANGFLOW_API_KEY`, `LANGFLOW_FLOW_ID`, optional `LANGFLOW_TIMEOUT_MS` (default 150 s), and `SESSION_SECRET`.
+- **Sessions:** the `clearnotice_session` cookie is server-issued and HMAC-signed; unsigned, forged, or malformed cookies are replaced. The Langflow `session_id` is `cn-<server session>-<conversation>`, so one browser cannot address another's conversation. The same signed session now scopes the document library; cookies issued before this change are not accepted, so earlier library sessions start fresh.
+- **Follow-ups:** the flow's prompt has no conversation-memory input, so the server prepends up to six recent turns (each shortened to 600 characters) to the question. The question itself is never shortened.
+- **Local only:** `localhost` is unreachable from Netlify. The server refuses a loopback `LANGFLOW_BASE_URL` in production builds unless `LANGFLOW_ALLOW_LOCAL_URL=1` (for a local `next start`). A hosted Langflow URL is required before the assistant can work in production.
+- **Knowledge base:** retrieval happens inside the flow (Astra DB collection `clear_notice_documents`, Google `gemini-embedding-001`). Documents uploaded in ClearNotice are stored in Neon and are **not** ingested into Astra, and the flow's Astra search has no per-session filter, so every user searches the same collection.

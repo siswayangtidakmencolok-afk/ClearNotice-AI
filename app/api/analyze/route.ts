@@ -68,6 +68,7 @@ async function analyzeRequest(request: Request, requestId: string) {
     });
   } catch (error) {
     if (error instanceof AIProviderError) {
+      const retryAfterSeconds = error.retryAt ? Math.max(1, Math.ceil((Date.parse(error.retryAt) - Date.now()) / 1000)) : undefined;
       return NextResponse.json({
         error: error.message,
         provider: error.provider,
@@ -75,7 +76,13 @@ async function analyzeRequest(request: Request, requestId: string) {
         providerStatus: error.providerStatus,
         providerCode: error.providerCode,
         errorStage: error.errorStage,
-      }, { status: error.status });
+        retryAt: error.retryAt,
+        // Safe per-provider summary (category, status, symbolic code, reset time); no provider bodies.
+        attempts: error.attempts?.map(({ provider, outcome, category, status, providerStatus, providerCode, retryAt }) => ({ provider, outcome, category, status, providerStatus, providerCode, retryAt })),
+      }, {
+        status: error.status,
+        headers: retryAfterSeconds && Number.isFinite(retryAfterSeconds) ? { "Retry-After": String(retryAfterSeconds) } : undefined,
+      });
     }
     // Do not forward the SDK exception: provider errors can contain request data.
     if (process.env.NODE_ENV === "development" && error instanceof Error) {

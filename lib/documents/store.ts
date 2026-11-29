@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { applySessionCookie, resolveSession, verifiedSessionId } from "@/lib/session";
 import { neon } from "@neondatabase/serverless";
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import type { DocumentChunk } from "./types";
 
 export type StoredDocument = { id: string; name: string; fileType: string; createdAt: string; chunkCount: number };
@@ -56,12 +57,10 @@ export async function loadDocumentChunks(sessionId: string, documentIds: string[
 }
 
 export function sessionIdFromRequest(request: Request) {
-  const match = request.headers.get("cookie")?.match(/(?:^|;\s*)clearnotice_session=([0-9a-f-]{36})(?:;|$)/i);
-  return match?.[1] ?? randomUUID();
+  return resolveSession(request).id;
 }
 
+/** Sets the signed session cookie unless the request already carries this verified session. */
 export function withSessionCookie(response: NextResponse, request: Request, sessionId: string) {
-  if (request.headers.get("cookie")?.includes("clearnotice_session=")) return response;
-  response.headers.append("Set-Cookie", `clearnotice_session=${sessionId}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
-  return response;
+  return applySessionCookie(response, { id: sessionId, isNew: verifiedSessionId(request) !== sessionId });
 }

@@ -15,6 +15,7 @@ type FailureCategory =
   | "authentication_or_permission"
   | "model_or_endpoint_not_found"
   | "usage_limit"
+  | "quota_exhausted"
   | "provider_service_failure"
   | "network"
   | "timeout"
@@ -22,6 +23,9 @@ type FailureCategory =
   | "json_validation";
 
 export class GeminiServiceError extends Error {
+  /** ISO time after which Google says a retry can succeed (from RetryInfo.retryDelay). */
+  retryAt?: string;
+
   constructor(
     message: string,
     public readonly status: number,
@@ -71,6 +75,25 @@ function safeProviderCode(error: unknown): string | undefined {
   return undefined;
 }
 
+/**
+ * Reads only symbolic quota fields from a Google error body: the violated quota IDs and the
+ * RetryInfo delay. A free-tier "PerDay" quota means further requests today will be refused.
+ */
+export function geminiQuotaDetails(error: unknown, now = Date.now()): { daily: boolean; retryAt?: string } {
+  if (!(error instanceof Error)) return { daily: false };
+  try {
+    const parsed = JSON.parse(error.message) as { error?: { details?: Array<{ violations?: Array<{ quotaId?: unknown }>; retryDelay?: unknown }> } };
+    const details = Array.isArray(parsed?.error?.details) ? parsed.error.details : [];
+    const quotaIds = details.flatMap((detail) => Array.isArray(detail.violations) ? detail.violations.map((violation) => violation.quotaId) : [])
+      .filter((id): id is string => typeof id === "string");
+    const delay = details.map((detail) => detail.retryDelay).find((value): value is string => typeof value === "string" && /^\d+(\.\d+)?s$/.test(value));
+    const retryAt = delay ? new Date(now + Math.ceil(parseFloat(delay)) * 1000).toISOString() : undefined;
+    return { daily: quotaIds.some((id) => /PerDay/i.test(id)), retryAt };
+  } catch {
+    return { daily: false };
+  }
+}
+
 function hasErrorName(error: unknown, names: string[], depth = 0): boolean {
   if (!error || typeof error !== "object" || depth > 3) return false;
   if ("name" in error && typeof error.name === "string" && names.includes(error.name)) return true;
@@ -101,15 +124,16 @@ function providerCategory(status: number | undefined, error: unknown): FailureCa
   return "provider_service_failure";
 }
 
-function publicProviderMessage(category: FailureCategory, status?: number) {
+function publicProviderMessage(category: FailureCategory, status?: number, timeoutMs = REQUEST_TIMEOUT_MS) {
   switch (category) {
     case "invalid_request_or_config": return "Gemini rejected the request configuration (HTTP 400).";
     case "authentication_or_permission": return `Gemini authentication or permission failed (HTTP ${status}). Check server credentials and API access.`;
     case "model_or_endpoint_not_found": return `Gemini could not find the configured model or endpoint (HTTP ${status}).`;
-    case "usage_limit": return "Gemini usage limit reached (HTTP 429). Please try again later.";
+    case "usage_limit": return "Gemini is temporarily rate-limited (HTTP 429). Please try again in a few minutes.";
+    case "quota_exhausted": return "The Gemini free-tier daily request quota for this server has been used up (HTTP 429).";
     case "provider_service_failure": return `Gemini service returned an error${status ? ` (HTTP ${status})` : ""}. Please try again later.`;
     case "network": return "Could not connect to the Gemini service. Check server network access.";
-    case "timeout": return `Gemini did not respond within ${REQUEST_TIMEOUT_MS / 1000} seconds. Please try again later.`;
+    case "timeout": return `Gemini did not respond within ${Math.round(timeoutMs / 1000)} seconds (the service may be overloaded). Please try again later.`;
     default: return "Gemini could not complete the analysis. Please try again.";
   }
 }
@@ -153,18 +177,21 @@ export async function analyzeWithGemini(source: string, requestId: string, timeo
     );
   } catch (error) {
     const httpStatus = providerStatus(error);
-    const category = providerCategory(httpStatus, error);
+    const quota = httpStatus === 429 ? geminiQuotaDetails(error) : { daily: false };
+    const category: FailureCategory = quota.daily ? "quota_exhausted" : providerCategory(httpStatus, error);
     const code = safeProviderCode(error);
     logGeminiDiagnostic({ requestId, modelId: model, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus, providerCode: code, errorType: error instanceof Error ? error.name : undefined, category });
     const apiStatus = category === "invalid_request_or_config" ? 400
-      : category === "usage_limit" ? 429
+      : category === "usage_limit" || category === "quota_exhausted" ? 429
         : category === "authentication_or_permission" && httpStatus ? httpStatus
           : category === "provider_service_failure" && httpStatus === 503 ? 503
             : category === "timeout" ? 504
               : category === "network" ? 503
           : category === "configuration" ? 503
             : 502;
-    throw new GeminiServiceError(publicProviderMessage(category, httpStatus), apiStatus, category, httpStatus, code, Math.round(performance.now() - requestStartedAt));
+    const serviceError = new GeminiServiceError(publicProviderMessage(category, httpStatus, timeoutMs), apiStatus, category, httpStatus, code, Math.round(performance.now() - requestStartedAt));
+    serviceError.retryAt = quota.retryAt;
+    throw serviceError;
   }
 
   logGeminiDiagnostic({ requestId, modelId: model, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus: 200, category: "provider_success" });

@@ -60,6 +60,7 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
   // Incremented whenever the document changes, so an analysis that finishes after the user switched
   // documents is discarded instead of being shown against the wrong source.
   const documentRunRef = useRef(0);
+  const inFlightRunRef = useRef<number | null>(null);
   const invalidatePendingAnalysis = () => {
     documentRunRef.current += 1;
     setIsLoading(false);
@@ -169,6 +170,8 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
       setError("Paste an announcement or upload a document before analyzing.");
       return;
     }
+    // One request per document at a time: a double click must not spend provider quota twice.
+    if (inFlightRunRef.current !== null && inFlightRunRef.current === documentRunRef.current) return;
 
     setIsLoading(true);
     setError(null);
@@ -184,6 +187,7 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
     }
 
     const run = ++documentRunRef.current;
+    inFlightRunRef.current = run;
     const isCurrentRun = () => run === documentRunRef.current;
     // Clear the previous result so a failed re-run shows its error instead of stale findings.
     setAnalysis(null);
@@ -227,6 +231,7 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
         : "The announcement could not be analyzed. Please try again.";
       setError(message);
     } finally {
+      if (inFlightRunRef.current === run) inFlightRunRef.current = null;
       if (isCurrentRun()) setIsLoading(false);
     }
   };

@@ -16,6 +16,7 @@ import {
   Sparkles,
   BookOpen,
   LayoutDashboard,
+  MessagesSquare,
 } from "lucide-react";
 import { useAnnouncement } from "./announcement-provider";
 import { EvidenceAuditDialog } from "./evidence-audit-dialog";
@@ -25,6 +26,7 @@ const navigation = [
   { href: "/analysis-brief", label: "Analysis Brief", icon: CalendarDays },
   { href: "/source-document", label: "Source Document", icon: FileText },
   { href: "/evidence-ledger", label: "Evidence Ledger", icon: Link2 },
+  { href: "/assistant", label: "AI Assistant", icon: MessagesSquare },
   { href: "/documents", label: "Document Library", icon: Library },
   { href: "/welcome", label: "Onboarding Guide", icon: BookOpen },
 ];
@@ -34,6 +36,7 @@ const pageTitles: Record<string, string> = {
   "/source-document": "Source Document Reader",
   "/analysis-brief": "Analysis Brief & Decision Dossier",
   "/evidence-ledger": "Forensic Evidence Ledger",
+  "/assistant": "ClearNotice Navigator",
   "/documents": "Multi-Document Intelligence",
   "/welcome": "Onboarding & Walkthrough",
 };
