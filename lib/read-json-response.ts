@@ -1,15 +1,26 @@
-export type ApiErrorBody = { error?: string; category?: string; errorStage?: string };
+export type ApiErrorBody = { error?: string; category?: string; errorStage?: string; retryAt?: string };
 
 export class ApiResponseError extends Error {
   readonly status: number;
   readonly requestId?: string;
+  readonly category?: string;
+  readonly retryAt?: string;
 
-  constructor(message: string, status: number, requestId?: string) {
+  constructor(message: string, status: number, requestId?: string, details: { category?: string; retryAt?: string } = {}) {
     super(requestId ? `${message} (Reference: ${requestId})` : message);
     this.name = "ApiResponseError";
     this.status = status;
     this.requestId = requestId;
+    this.category = details.category;
+    this.retryAt = details.retryAt;
   }
+}
+
+/** Adds the earliest retry time, in the reader's own time zone, when the server reported one. */
+export function withRetryHint(message: string, retryAt: string | undefined, formatTime: (date: Date) => string = (date) => date.toLocaleString()) {
+  const time = retryAt ? new Date(retryAt) : undefined;
+  if (!time || Number.isNaN(time.getTime())) return message;
+  return `${message} You can try again after ${formatTime(time)}.`;
 }
 
 function describeNonJson(status: number) {
@@ -43,7 +54,13 @@ export async function readJsonResponse<T extends object>(response: Response, fai
   }
   if (!response.ok) {
     const body = payload as ApiErrorBody;
-    throw new ApiResponseError(body.error || `${failureMessage} (HTTP ${response.status})`, response.status, requestId);
+    const retryAt = typeof body.retryAt === "string" ? body.retryAt : undefined;
+    throw new ApiResponseError(
+      withRetryHint(body.error || `${failureMessage} (HTTP ${response.status})`, retryAt),
+      response.status,
+      requestId,
+      { category: typeof body.category === "string" ? body.category : undefined, retryAt },
+    );
   }
   return payload as T;
 }

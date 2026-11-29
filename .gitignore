@@ -47,3 +47,6 @@ app.log
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# MCP client config can contain credentials
+.mcp.json

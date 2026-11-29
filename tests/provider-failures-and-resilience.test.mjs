@@ -167,6 +167,8 @@ test("OpenRouter account-wide free daily limit is reported with its reset time, 
     () => new Response(JSON.stringify(body), { status: 429, headers: { "Content-Type": "application/json" } }),
     () => assert.rejects(analyzeWithOpenRouter("Sample notice.", "request-test"), (error) => {
       assert.equal(error.status, 429);
+      assert.equal(error.category, "quota_exhausted");
+      assert.equal(error.retryAt, "2026-11-28T00:00:00Z");
       assert.equal(error.providerCode, "FREE_TIER_DAILY_LIMIT");
       assert.match(error.message, /daily request limit for this server \(50 requests per day\)/);
       assert.match(error.message, /2026-11-28T00:00:00Z/);
@@ -179,6 +181,6 @@ test("OpenRouter account-wide free daily limit is reported with its reset time, 
 test("A per-model upstream 429 keeps the generic rate-limit message", async () => {
   await withOpenRouterMock(
     () => new Response(JSON.stringify({ error: { code: 429, metadata: { raw: "temporarily rate-limited upstream" } } }), { status: 429 }),
-    () => assert.rejects(analyzeWithOpenRouter("Sample notice.", "request-test"), (error) => error.category === "usage_limit" && /free model limit reached/.test(error.message)),
+    () => assert.rejects(analyzeWithOpenRouter("Sample notice.", "request-test"), (error) => error.category === "usage_limit" && /temporarily rate-limited/.test(error.message) && /not the daily quota/.test(error.message) && error.retryAt === undefined),
   );
 });

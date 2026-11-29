@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#c6c6cd", "surface-bright": "#f7f9fb", "on-primary": "#ffffff", "on-primary-fixed-variant": "#3f465c", "tertiary-container": "#002114", "surface-container-high": "#e6e8ea", "on-tertiary-fixed": "#002114", "inverse-primary": "#bec6e0", "on-surface-variant": "#45464d", "on-error": "#ffffff", "primary-fixed-dim": "#bec6e0", "secondary-fixed-dim": "#b4c5ff", "on-secondary": "#ffffff", "tertiary-fixed": "#85f8c4", "on-secondary-fixed-variant": "#003ea8", "inverse-on-surface": "#eff1f3", "on-error-container": "#93000a", "secondary": "#0051d5", "surface-tint": "#565e74", "error": "#ba1a1a", "secondary-fixed": "#dbe1ff", "surface-container-highest": "#e0e3e5", "primary-fixed": "#dae2fd", "inverse-surface": "#2d3133", "error-container": "#ffdad6", "on-background": "#191c1e", "surface-container-low": "#f2f4f6", "outline": "#76777d", "on-tertiary": "#ffffff", "on-secondary-fixed": "#00174b", "surface-dim": "#d8dadc", "on-primary-container": "#7c839b", "surface": "#f7f9fb", "tertiary": "#000000", "on-surface": "#191c1e", "primary-container": "#131b2e", "surface-variant": "#e0e3e5", "secondary-container": "#316bf3", "surface-container": "#eceef0", "primary": "#000000", "on-primary-fixed": "#131b2e", "on-secondary-container": "#fefcff", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#069669", "tertiary-fixed-dim": "#68dba9", "background": "#f7f9fb", "on-tertiary-fixed-variant": "#005137" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "gutter": "0.75rem", "gutter-lg": "1rem", "space-lg": "1rem", "space-sm": "0.375rem", "margin": "1rem", "space-md": "0.75rem", "space-xs": "0.25rem", "space-xl": "1.5rem", "margin-lg": "1.5rem" }, "fontFamily": { "headline-sm": ["Inter"], "code-sm": ["monospace"], "label-md": ["Inter"], "body-sm": ["Inter"], "label-sm": ["Inter"], "headline-xl": ["Inter"], "headline-lg": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "body-md": ["Inter"] }, "fontSize": { "headline-sm": ["15px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "code-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }], "headline-xl": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }], "body-md": ["13px", { "lineHeight": "18px", "fontWeight": "400" }] } } } }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-primary-container text-on-primary z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1"><div class="h-20 px-space-lg flex items-center justify-between bg-primary-container"><div class="flex items-center gap-space-sm"><div class="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center"><span class="material-symbols-outlined text-on-secondary text-[16px]">shield_with_heart</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-on-primary tracking-tight">ClearNotice AI</span><span class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider">Forensic Suite</span></div></div><span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-high/10 text-on-primary-container">v2.4</span></div><div class="px-space-md py-space-xs"><span class="px-space-sm font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider">Dossier & Analysis</span></div><nav class="flex flex-col gap-space-xs px-space-md flex-1" data-active-classes="bg-secondary text-on-secondary font-headline-sm rounded-lg"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="workspace" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span class="font-body-md text-body-md">Workspace</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="analysis-brief" href="#"><span class="material-symbols-outlined text-[18px]">assignment</span><span class="font-body-md text-body-md">Analysis Brief</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="source-document" href="#"><span class="material-symbols-outlined text-[18px]">description</span><span class="font-body-md text-body-md">Source Document</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="evidence-ledger" href="#"><span class="material-symbols-outlined text-[18px]">fact_check</span><span class="font-body-md text-body-md">Evidence Ledger</span></a><a aria-current="page" class="flex items-center justify-between px-space-md py-space-sm transition-colors bg-secondary text-on-secondary font-headline-sm rounded-lg" data-path="ai-assistant" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[18px]">psychology</span><span class="font-body-md text-body-md">AI Assistant</span></div><span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">Active</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="document-library" href="#"><span class="material-symbols-outlined text-[18px]">folder_open</span><span class="font-body-md text-body-md">Document Library</span></a></nav></div><div class="p-space-md flex flex-col gap-space-xs"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-primary-container hover:bg-surface-container-high/10 hover:text-on-primary transition-colors" data-path="onboarding-guide" href="#"><span class="material-symbols-outlined text-[18px]">help_center</span><span class="font-body-md text-body-md">Onboarding Guide</span></a><div class="mt-space-xs pt-space-xs flex items-center justify-between px-space-sm"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-tertiary-fixed"></span><span class="font-label-sm text-label-sm text-on-primary-container">Engine Online</span></div><span class="font-code-sm text-code-sm text-on-primary-container">22ms latency</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-20 bg-surface/90 backdrop-blur-xl z-40 flex flex-col justify-center px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center justify-between gap-space-md"><div class="flex flex-col gap-0.5 min-w-0"><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant truncate"><span class="hover:text-on-surface cursor-pointer">Workspace</span><span class="material-symbols-outlined text-[12px]">chevron_right</span><span class="hover:text-on-surface cursor-pointer truncate">National Student Innovation Grant 2026</span><span class="material-symbols-outlined text-[12px]">chevron_right</span><span class="text-secondary font-headline-sm">AI Assistant (Navigator)</span></div><div class="flex items-baseline gap-space-md"><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight whitespace-nowrap">ClearNotice Navigator</h1><p class="hidden xl:inline font-body-sm text-body-sm text-on-surface-variant">Understand documents. Discover opportunities. Take action.</p></div></div><div class="flex items-center gap-space-md shrink-0"><span class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[14px] text-secondary">database</span>Demonstration Data</span><button class="inline-flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px]">restart_alt</span>Clear Conversation</button><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded bg-surface-container-low"><span class="font-label-sm text-label-sm text-on-surface-variant">Document Context</span><span class="material-symbols-outlined text-secondary text-[20px] cursor-pointer">toggle_on</span></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md text-on-surface font-headline-sm leading-tight">Dr. Jennifer Vance</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Lead Verification Counsel</span></div></div></div></div></header><main class="relative pt-20 w-full min-h-screen bg-surface px-space-xl py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- Operational Sub-Header Bar (Forensic Verification Status) -->
+<section class="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex items-center flex-wrap gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-on-tertiary-container animate-pulse"></span>
+<span class="font-label-md text-label-md text-on-surface">Verified Ingestion Synced</span>
+</div>
+<span class="text-outline-variant font-code-sm text-code-sm">/</span>
+<div class="flex items-center gap-space-xs font-code-sm text-code-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-secondary">fingerprint</span>
+<span>SHA-256: 7f8c92a...0e33b</span>
+</div>
+<span class="text-outline-variant font-code-sm text-code-sm">/</span>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-on-surface-variant">Deterministic Mode: Strict Grounding</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">download</span>
+        Export Transcript
+      </button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">terminal</span>
+        Audit Log
+      </button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark_add</span>
+        Snapshot Dossier
+      </button>
+</div>
+</section>
+<!-- Main Multi-Pane Workbench -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT & CENTER PANE: Conversation & Evidence Synthesis (approx. 68% / 8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Welcome Hero Memorandum -->
+<section class="relative overflow-hidden bg-primary-container text-on-primary p-space-xl rounded-xl shadow-md">
+<div class="relative z-10 flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-xs py-0.5 rounded bg-secondary text-on-secondary font-label-sm text-label-sm tracking-wider uppercase">Forensic Protocol v2.4</span>
+<span class="font-code-sm text-code-sm text-on-primary-container">Anchored Parsing Active</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<h2 class="font-headline-lg text-headline-lg text-on-primary tracking-tight">ClearNotice Navigator</h2>
+<p class="font-headline-sm text-headline-sm text-primary-fixed-dim">Understand documents. Discover opportunities. Take action.</p>
+</div>
+<p class="font-body-md text-body-md text-inverse-primary max-w-2xl mt-space-xs">
+            Navigator cross-examines statutory circulars, institutional grants, and legal provisos. Every finding is anchored directly to byte-verified page coordinates, identifying omissions, funding caps, and regulatory ambiguities with zero hallucinations.
+          </p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md mt-space-md pt-space-md bg-on-primary/5 rounded-lg p-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">verified_user</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-primary">100% Sourced</span>
+<span class="font-code-sm text-code-sm text-on-primary-container">Clause-level binding</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary-fixed text-[20px]">troubleshoot</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-primary">Gap Detection</span>
+<span class="font-code-sm text-code-sm text-on-primary-container">Omission flags</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px]">balance</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-primary">Statutory Rigor</span>
+<span class="font-code-sm text-code-sm text-on-primary-container">Defensible audits</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Watermark Archival Wire Graphic -->
+<svg class="absolute -right-8 -bottom-10 w-72 h-72 text-on-primary/5 pointer-events-none" fill="none" viewbox="0 0 200 200">
+<circle cx="100" cy="100" r="90" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1.5"></circle>
+<circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="1.5"></circle>
+<path d="M10 100 H190 M100 10 V190" stroke="currentColor" stroke-width="1"></path>
+<rect height="50" stroke="currentColor" stroke-width="1.5" width="50" x="75" y="75"></rect>
+</svg>
+</section>
+<!-- Suggested Forensic Inquiries (5 Cards) -->
+<section class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Suggested Inquiries & Fast Audits</span>
+<span class="font-code-sm text-code-sm text-secondary">Click prompt to execute</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-space-sm">
+<button class="group flex flex-col justify-between text-left p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-sm" type="button">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform">article</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">01</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Explain document</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Executive breakdown & regulatory mandate.</span>
+</div>
+</button>
+<button class="group flex flex-col justify-between text-left p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-sm" type="button">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-tertiary-container group-hover:scale-110 transition-transform">school</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">02</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Eligibility rules</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Degree standing, STEAM faculties & team caps.</span>
+</div>
+</button>
+<button class="group flex flex-col justify-between text-left p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-sm" type="button">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="material-symbols-outlined text-[20px] text-error group-hover:scale-110 transition-transform">event_busy</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">03</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Extract deadlines</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Cutoffs, server locks & disbursement dates.</span>
+</div>
+</button>
+<button class="group flex flex-col justify-between text-left p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-sm" type="button">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="material-symbols-outlined text-[20px] text-secondary-container group-hover:scale-110 transition-transform">find_in_page</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">04</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Identify gaps</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">Omitted tranche split & missing definitions.</span>
+</div>
+</button>
+<button class="group flex flex-col justify-between text-left p-space-md rounded-lg bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-sm" type="button">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:scale-110 transition-transform">payments</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">05</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Costs & benefits</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 line-clamp-2">IDR 100M grant ceiling & zero filing fees.</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Active Conversation Stream -->
+<section class="flex flex-col gap-space-lg">
+<!-- User Inquiry Card -->
+<div class="flex flex-col sm:flex-row items-start gap-space-md justify-end pl-0 sm:pl-16">
+<div class="w-full sm:max-w-2xl bg-surface-container-high/60 p-space-md rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="font-headline-sm text-on-surface">Dr. Jennifer Vance</span>
+<span>• Verification Lead</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">10:42:18 WIB</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface">
+              What are the hard eligibility gates and what key terms are currently omitted or ambiguous in the MoECRT circular?
+            </p>
+</div>
+<div class="hidden sm:flex w-8 h-8 rounded-full bg-primary text-on-primary items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">person</span>
+</div>
+</div>
+<!-- AI Assistant Forensic Memo Response -->
+<div class="flex flex-col items-start gap-space-md pr-0 sm:pr-4">
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<!-- Memo Header -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-md bg-surface-container-low/50 -mx-space-lg -mt-space-lg px-space-lg pt-space-md rounded-t-xl">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed">psychology</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">ClearNotice Navigator Synthesis Memo</span>
+<span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-highest text-on-surface-variant">Ref #MEMO-2026-88</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Anchored on MoECRT_Grant_Circular_2026.pdf (12 pages parsed)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-space-sm py-0.5 rounded bg-tertiary-fixed/30 text-on-tertiary-container">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> 4 Citations Bound
+                </span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-space-sm py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed">
+                  0 Hallucinations Detected
+                </span>
+</div>
+</div>
+<!-- Structured Findings Breakdown -->
+<div class="flex flex-col gap-space-lg mt-space-lg">
+<!-- Finding 1: Eligibility Mandates -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 rounded-full bg-secondary"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">1. Verified Eligibility Mandates</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Applicant consortiums must be led by actively enrolled undergraduate students (<span class="font-headline-sm text-on-surface">Jenjang S1 or D4</span>) under recognized higher education institutions registered in PDDikti. Teams must comprise exactly <span class="font-headline-sm text-on-surface">3 to 5 students</span> with mandatory representation from at least <span class="font-headline-sm text-on-surface">two distinct academic faculties</span>, where at least one faculty must fall under the STEAM (Science, Tech, Engineering, Arts, Mathematics) domain classification.
+                </p>
+<div class="mt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors font-code-sm text-code-sm text-secondary font-headline-sm" href="#citation-e003">
+<span class="material-symbols-outlined text-[14px] text-secondary">link</span>
+                    [P02, Line 1-3 · Ref E-003: Active S1/D4 standing, min 3 students spanning 2+ STEAM faculties]
+                  </a>
+</div>
+</div>
+<!-- Finding 2: Verified Financial Ceilings -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 rounded-full bg-on-tertiary-container"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">2. Verified Financial Ceilings & Overhead Rules</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  The financial grant operates as a non-repayable institutional endowment capped at <span class="font-headline-sm text-on-surface">IDR 100,000,000</span> per approved initiative. Eligible expenditures strictly encompass hardware prototyping, raw fabrication consumables, laboratory runtime, and certified cloud infrastructure. Institutional overhead fees are legally restricted to a maximum threshold of <span class="font-headline-sm text-on-surface">5% (IDR 5,000,000)</span>.
+                </p>
+<div class="mt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors font-code-sm text-code-sm text-on-tertiary-container font-headline-sm" href="#citation-e001">
+<span class="material-symbols-outlined text-[14px] text-on-tertiary-container">link</span>
+                    [P03, Line 2 · Ref E-001: Up to IDR 100,000,000 non-repayable allocation]
+                  </a>
+</div>
+</div>
+<!-- Finding 3: Regulatory Gaps & Missing Information (Amber Alert Callout) -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-error">warning</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">3. Regulatory Gaps & Missing Information (Amber Risk)</h3>
+</div>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-error-container text-on-error-container uppercase">Critical Ambiguity</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+<strong class="text-on-surface font-headline-sm">Omission Detected:</strong> While the circular stipulates a two-stage tranche distribution mechanism, the exact percentage split (e.g., 70/30 vs 80/20) and the specific milestone deliverable triggers required to unlock Tranche 2 are <span class="text-error font-headline-sm">entirely absent</span> from the primary statutory decree. Teams risk unrecoverable cash flow shortfalls if capital-intensive prototyping precedes milestone validation.
+                </p>
+<div class="mt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors font-code-sm text-code-sm text-on-surface font-headline-sm" href="#citation-e002">
+<span class="material-symbols-outlined text-[14px] text-error">link</span>
+                    [P03, Line 4 · Ref E-002: Tranche criteria omitted in initial decree]
+                  </a>
+</div>
+</div>
+<!-- Finding 4: Critical Hard Deadline Gate -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-1.5 h-4 rounded-full bg-error"></span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">4. Critical Hard Deadline Gate</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Strict electronic closing is governed by the national portal server timestamp at <span class="font-headline-sm text-error">May 31, 2026 @ 23:59 WIB</span>. Article 9 Section 4 explicitly declares a <span class="font-headline-sm text-on-surface">zero administrative waiver policy</span>: late submissions caused by local connectivity failures or unverified digital university signatures are instantaneously discarded without procedural recourse.
+                </p>
+<div class="mt-space-xs">
+<a class="inline-flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors font-code-sm text-code-sm text-error font-headline-sm" href="#citation-e004">
+<span class="material-symbols-outlined text-[14px] text-error">link</span>
+                    [P04, Line 2 · Ref E-004: Hard lock May 31, 2026 23:59 WIB]
+                  </a>
+</div>
+</div>
+<!-- Collapsible Verbatim Source Ledger / Evidence Drawer -->
+<div class="mt-space-sm bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">fact_check</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Forensic Evidence Ledger (Anchored Excerpts)</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Confidence: 99.4%</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Excerpt 1 -->
+<div class="bg-surface-container-lowest p-space-sm rounded font-code-sm text-code-sm text-on-surface flex flex-col gap-1" id="citation-e003">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="font-headline-sm text-secondary">ANCHOR E-003 · Page 02, §4.1</span>
+<button class="text-secondary hover:underline flex items-center gap-1 font-label-sm" type="button">
+                        Jump to Source <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</button>
+</div>
+<blockquote class="italic text-on-surface-variant pl-space-xs bg-surface-container-low/40 py-1">
+                      "...setiap kelompok pengusul beranggotakan sekurang-kurangnya 3 (tiga) dan sebanyak-banyaknya 5 (lima) mahasiswa aktif jenjang S1/D4 yang berasal dari minimal 2 (dua) fakultas berbeda, salah satunya serumpun eksakta/STEAM."
+                    </blockquote>
+</div>
+<!-- Excerpt 2 -->
+<div class="bg-surface-container-lowest p-space-sm rounded font-code-sm text-code-sm text-on-surface flex flex-col gap-1" id="citation-e002">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="font-headline-sm text-error">ANCHOR E-002 · Page 03, §5.3</span>
+<button class="text-secondary hover:underline flex items-center gap-1 font-label-sm" type="button">
+                        Jump to Source <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</button>
+</div>
+<blockquote class="italic text-on-surface-variant pl-space-xs bg-surface-container-low/40 py-1">
+                      "...Penyaluran pendanaan dilakukan secara bertahap dalam 2 (dua) termin sesuai pemenuhan capaian luaran antara yang ditetapkan kemudian oleh Pejabat Pembuat Komitmen (PPK)."
+                    </blockquote>
+<span class="font-label-sm text-label-sm text-error font-headline-sm">[ClearNotice Forensic Note: Subsequent milestone schedule never attached in primary decree.]</span>
+</div>
+</div>
+</div>
+<!-- Message Utility Toolbar -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm bg-surface-container-low/30 -mx-space-lg -mb-space-lg px-space-lg pb-space-md rounded-b-xl">
+<div class="flex items-center gap-space-xs">
+<button class="inline-flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">content_copy</span> Copy Memo
+                  </button>
+<button class="inline-flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">post_add</span> Add to Brief
+                  </button>
+<button class="inline-flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[14px]">share</span> Share Citation Card
+                  </button>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-7 h-7 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-tertiary-container flex items-center justify-center transition-colors shadow-sm" title="Accurate extraction" type="button">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span>
+</button>
+<button class="w-7 h-7 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-error flex items-center justify-center transition-colors shadow-sm" title="Flag discrepancy" type="button">
+<span class="material-symbols-outlined text-[16px]">flag</span>
+</button>
+<button class="w-7 h-7 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-secondary flex items-center justify-center transition-colors shadow-sm" title="Regenerate with higher temperature" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Follow-up High-Craft Floating Inquiry Bar -->
+<section class="sticky bottom-4 z-30 flex flex-col gap-space-xs bg-surface-container-lowest p-space-md rounded-xl shadow-lg">
+<div class="flex items-center justify-between px-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="inline-flex items-center gap-1 font-headline-sm text-secondary">
+<span class="material-symbols-outlined text-[14px]">lock</span> Strict Grounding
+            </span>
+<span>•</span>
+<span class="font-code-sm text-code-sm text-on-surface">Target: MoECRT_Grant_Circular_2026.pdf (12pp)</span>
+</div>
+<span class="font-code-sm text-code-sm">Tokens: 1,420 / 32,000</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-low p-space-xs rounded-lg focus-within:bg-surface-container transition-all">
+<button class="w-9 h-9 rounded-lg hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" title="Attach supplementary document" type="button">
+<span class="material-symbols-outlined text-[20px]">attach_file</span>
+</button>
+<input class="flex-1 bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none px-space-xs" placeholder="Ask Navigator about requirements, deadlines, legal provisos, or cite a paragraph..." type="text" value="Cross-reference section 5 with the Addendum V2 to see if the missing tranche percentage is resolved."/>
+<div class="flex items-center gap-space-xs">
+<span class="hidden sm:inline-flex items-center gap-1 px-space-xs py-1 rounded bg-surface-container-high text-on-surface-variant font-code-sm text-code-sm">
+<kbd class="font-mono">⌘</kbd><kbd class="font-mono">↵</kbd>
+</span>
+<button class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- RIGHT PANE: Document Context & Forensic Ingestion Sidecar (approx. 32% / 4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Ingestion Header & Corpus Overview -->
+<section class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary">source_notes</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Document Context</h3>
+</div>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-on-surface-variant">2 Active • 1 In Queue</span>
+</div>
+<!-- Ingestion Dropzone -->
+<div class="group relative flex flex-col items-center justify-center p-space-lg bg-surface-container-low hover:bg-surface-container rounded-lg text-center cursor-pointer transition-all">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest group-hover:scale-110 flex items-center justify-center text-secondary mb-space-xs transition-transform shadow-sm">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Drop circular or policy file</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">PDF or DOCX up to 50MB</span>
+<span class="font-code-sm text-code-sm text-secondary mt-space-xs font-headline-sm">or Browse Local Storage</span>
+</div>
+<!-- Document List & Ingestion Status States -->
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider px-space-xs">Active Corpus State</span>
+<!-- Document 1: Primary (Ready / Synced) -->
+<div class="bg-surface-container-low p-space-md rounded-lg flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">picture_as_pdf</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate max-w-[190px]" title="MoECRT_Grant_Circular_2026.pdf">
+                  MoECRT_Grant_Circular_2026.pdf
+                </span>
+</div>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-tertiary-fixed/30 text-on-tertiary-container font-headline-sm">
+                READY
+              </span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mt-0.5">
+<span>Statutory Decree • 12 pp</span>
+<span>100% Vectorized</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-xs bg-surface-container-high/40 px-space-xs rounded">
+<span class="flex items-center gap-1 text-on-tertiary-container font-headline-sm">
+<span class="material-symbols-outlined text-[13px]">pin</span> 4 Anchors Indexed
+              </span>
+<span class="text-on-surface-variant">Ingested Apr 15</span>
+</div>
+</div>
+<!-- Document 2: Secondary (Indexing in Progress - Visual Progress Meter) -->
+<div class="bg-surface-container-lowest p-space-md rounded-lg flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">description</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate max-w-[190px]" title="Technical_Guideline_Addendum_V2.pdf">
+                  Addendum_V2.pdf
+                </span>
+</div>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-secondary-fixed text-on-secondary-fixed font-headline-sm animate-pulse">
+                INDEXING 78%
+              </span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mt-0.5">
+<span>Administrative Form • 8 pp</span>
+<span>12/16 clauses bound</span>
+</div>
+<!-- Visual Progress Meter -->
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden mt-space-xs">
+<div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 78%;"></div>
+</div>
+</div>
+<!-- Document 3: Failed Ingestion State (Forensic Error State) -->
+<div class="bg-error-container/20 p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-error text-[20px]">broken_image</span>
+<span class="font-headline-sm text-headline-sm text-on-surface truncate max-w-[180px]" title="Decree_Annex_Corrupted.pdf">
+                  Decree_Annex_Corrupted.pdf
+                </span>
+</div>
+<span class="px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-error-container text-on-error-container font-headline-sm">
+                FAILED
+              </span>
+</div>
+<p class="font-code-sm text-code-sm text-error mt-0.5">
+              Error: Raster bitmap without text layer. OCR confidence < 40%.
+            </p>
+<div class="flex items-center justify-between pt-space-xs">
+<button class="inline-flex items-center gap-1 font-label-sm text-label-sm text-error hover:underline font-headline-sm" type="button">
+<span class="material-symbols-outlined text-[13px]">refresh</span> Force Tesseract OCR
+              </button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm" type="button">
+                Discard
+              </button>
+</div>
+</div>
+</div>
+<!-- Strict Epistemic Settings Panel -->
+<div class="flex flex-col gap-space-sm pt-space-md bg-surface-container-low/50 -mx-space-md -mb-space-md p-space-md rounded-b-xl">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Epistemic Guardrails</span>
+<label class="flex items-start justify-between gap-space-sm cursor-pointer">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Strict Lexical Grounding</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Refuse responses that cannot provide page/paragraph citation coordinates.</span>
+</div>
+<input checked="" class="mt-1 w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+</label>
+<label class="flex items-start justify-between gap-space-sm cursor-pointer pt-space-xs">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Bi-directional Highlighting</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hovering citations concurrently illuminates original PDF text in reader.</span>
+</div>
+<input checked="" class="mt-1 w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer" type="checkbox"/>
+</label>
+</div>
+</section>
+<!-- Corpus Integrity & Security Metric Box -->
+<section class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Vector Index Diagnostics</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">tune</span>
+</div>
+<!-- Metric Bars -->
+<div class="flex flex-col gap-space-xs font-code-sm text-code-sm">
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Lexical Density:</span>
+<span class="font-headline-sm text-on-surface">94.2%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Embedding Model:</span>
+<span class="text-on-surface">text-embed-3-large (3072d)</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">OCR Pre-processing:</span>
+<span class="text-on-surface">Surya-OCR v0.6 Clean</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Chunk Window Size:</span>
+<span class="text-on-surface">512 tokens (50 stride)</span>
+</div>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded font-code-sm text-code-sm text-on-surface-variant flex items-center gap-space-xs mt-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary-fixed-dim">lock</span>
+<span>Zero external model training clause invoked.</span>
+</div>
+</section>
+<!-- Context Snapshot Card -->
+<section class="bg-primary text-on-primary p-space-md rounded-xl shadow-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-inverse-primary">Grant Profile</span>
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary">NSIG 2026</span>
+<span class="font-body-sm text-body-sm text-inverse-primary">National Student Innovation Grant</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-xs font-code-sm text-code-sm">
+<div class="flex flex-col bg-on-primary/10 p-space-xs rounded">
+<span class="text-inverse-primary text-[10px] uppercase">Ceiling</span>
+<span class="font-headline-sm text-on-primary">IDR 100M</span>
+</div>
+<div class="flex flex-col bg-on-primary/10 p-space-xs rounded">
+<span class="text-inverse-primary text-[10px] uppercase">Deadline</span>
+<span class="font-headline-sm text-on-primary">31 May 2026</span>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<script>
+  // Interactive Micro-Interactions for Navigator Screen
+  document.addEventListener('DOMContentLoaded', () => {
+    // Quick Prompt Injection
+    const quickPrompts = document.querySelectorAll('button[class*="group flex flex-col"]');
+    const inquiryInput = document.querySelector('input[type="text"]');
+
+    if (quickPrompts && inquiryInput) {
+      quickPrompts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const headline = btn.querySelector('.font-headline-sm')?.textContent || '';
+          if (headline.includes('Explain')) {
+            inquiryInput.value = 'Provide an executive breakdown of the regulatory mandate and institutional scope of this circular.';
+          } else if (headline.includes('Eligibility')) {
+            inquiryInput.value = 'Extract all mandatory eligibility criteria including student standing, team quotas, and faculty mix.';
+          } else if (headline.includes('deadlines')) {
+            inquiryInput.value = 'List all statutory deadlines, portal lockout timestamps, and administrative waiver limitations.';
+          } else if (headline.includes('gaps')) {
+            inquiryInput.value = 'Perform an omission analysis: what procedural definitions, disbursement percentages, or appendices are omitted?';
+          } else if (headline.includes('Costs')) {
+            inquiryInput.value = 'Summarize the financial allocation ceiling, allowable hardware expense items, and institutional overhead limits.';
+          }
+          inquiryInput.focus();
+        });
+      });
+    }
+
+    // Interactive Citation Click Handling (smooth scroll & highlight)
+    const citationLinks = document.querySelectorAll('a[href^="#citation-"]');
+    citationLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetEl.classList.add('bg-secondary/15');
+          setTimeout(() => {
+            targetEl.classList.remove('bg-secondary/15');
+          }, 1800);
+        }
+      });
+    });
+  });
+</script></main></div></body></html>

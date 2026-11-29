@@ -10,6 +10,8 @@ export type AIErrorCategory =
   | "invalid_response"
   | "model_or_endpoint_not_found"
   | "usage_limit"
+  /** Account-wide daily quota is used up; retrying before retryAt cannot succeed. */
+  | "quota_exhausted"
   | "provider_service_failure"
   | "network"
   | "network_dns"
@@ -39,6 +41,10 @@ export class AIProviderError extends Error {
   readonly providerStatus?: number;
   readonly providerCode?: string;
   readonly errorStage?: AIErrorStage;
+  /** ISO time after which a retry can succeed, when the provider states it. */
+  retryAt?: string;
+  /** Every provider attempted (or skipped) for this request, in order. */
+  attempts?: ProviderAttempt[];
 
   constructor(
     message: string,
@@ -59,6 +65,18 @@ export class AIProviderError extends Error {
     this.errorStage = errorStage;
   }
 }
+
+export type ProviderAttempt = {
+  provider: AIProviderId;
+  /** "skipped" means no network call was made (not configured, or known quota exhaustion). */
+  outcome: "failed" | "skipped";
+  category: AIErrorCategory;
+  message: string;
+  status: number;
+  providerStatus?: number;
+  providerCode?: string;
+  retryAt?: string;
+};
 
 export type AIAnalysisResult = {
   analysis: GeminiAnalysis;
