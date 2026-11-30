@@ -81,7 +81,7 @@ function toChunk(document: unknown): DocumentChunk | undefined {
     ? String((metadata as Record<string, unknown>).file_path)
     : documentName;
   return {
-    documentId: `astra:${filePath}`,
+    documentId: `astra:${id}`,
     documentName,
     chunkId: `astra:${id}`,
     text,
