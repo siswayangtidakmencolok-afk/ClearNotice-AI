@@ -100,7 +100,7 @@ test("Chat request validation requires consent, a question, and a UUID conversat
   assert.equal(parseChatRequest({ message: "x".repeat(4001), conversationId, consentToAI: true }).status, 413);
   assert.equal(parseChatRequest({ message: "q", conversationId: "../other", consentToAI: true }).status, 400);
   assert.equal(parseChatRequest({ message: "q", conversationId, consentToAI: true, history: [{ role: "system", text: "x" }] }).status, 400);
-  assert.deepEqual(parseChatRequest({ message: " q ", conversationId, consentToAI: true }), { message: "q", conversationId, history: [] });
+  assert.deepEqual(parseChatRequest({ message: " q ", conversationId, consentToAI: true }), { message: "q", conversationId, history: [], requireDocuments: false });
 });
 
 // ---- Session isolation ----
