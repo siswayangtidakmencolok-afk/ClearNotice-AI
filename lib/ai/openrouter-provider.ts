@@ -154,3 +154,132 @@ export async function generateOpenRouterJson(
   logDiagnostic(LABEL, { requestId, modelId: actualModel, durationMs: durationMs(), providerStatus, category: "provider_success", ...details });
   return { text, modelId: actualModel, finishReason };
 }
+
+export type OpenRouterChatResult = {
+  text: string;
+  modelId: string;
+  durationMs: number;
+};
+
+export async function generateOpenRouterChat(
+  systemInstruction: string,
+  userContent: string,
+  requestId: string,
+  timeoutMs = OPENROUTER_REQUEST_TIMEOUT_MS,
+): Promise<OpenRouterChatResult> {
+  const startedAt = performance.now();
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+  const models = getOpenRouterModels();
+
+  if (!apiKey) {
+    throw new AIProviderError(
+      "OpenRouter is not configured on the server.",
+      "openrouter",
+      "configuration",
+      503,
+      undefined,
+      undefined,
+      "configuration",
+    );
+  }
+
+  Sentry.getIsolationScope().setTag("ai_provider", "openrouter");
+
+  const response = await postChatCompletion({
+    provider: "openrouter",
+    label: LABEL,
+    url: OPENROUTER_URL,
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "X-OpenRouter-Title": "ClearNotice AI",
+    },
+    body: {
+      ...(models.length > 1 ? { models } : { model: models[0] }),
+      messages: [
+        { role: "system", content: systemInstruction },
+        { role: "user", content: userContent },
+      ],
+      temperature: 0.2,
+      max_tokens: 4000,
+    },
+    requestId,
+    modelId: models.join(","),
+    fetchImpl: fetch,
+    timeoutMs,
+    publicMessage: publicProviderMessage,
+    bodyTimeoutMessage: (seconds) =>
+      `OpenRouter did not finish generating within ${seconds} seconds.`,
+    onHttpError: (status, payload, requestStartedAt) => {
+      const daily = status === 429 ? dailyLimit(payload) : undefined;
+
+      if (!daily) return undefined;
+
+      logDiagnostic(LABEL, {
+        requestId,
+        modelId: models.join(","),
+        durationMs: Math.round(performance.now() - requestStartedAt),
+        providerStatus: 429,
+        category: "quota_exhausted",
+        errorStage: "http",
+        errorCode: "FREE_TIER_DAILY_LIMIT",
+      });
+
+      const error = new AIProviderError(
+        daily.message,
+        "openrouter",
+        "quota_exhausted",
+        429,
+        429,
+        "FREE_TIER_DAILY_LIMIT",
+        "http",
+      );
+
+      error.retryAt = daily.retryAt;
+      return error;
+    },
+  });
+
+  const actualModel = response.responseModel ?? models[0];
+  const confirmedFree =
+    models.includes(actualModel) ||
+    (models.includes(FREE_ROUTER) && actualModel.endsWith(":free"));
+
+  if (!confirmedFree) {
+    throw new AIProviderError(
+      "OpenRouter returned a model that cannot be confirmed as free.",
+      "openrouter",
+      "invalid_response",
+      502,
+      response.providerStatus,
+      undefined,
+      "response",
+    );
+  }
+
+  if (!response.text?.trim()) {
+    throw new AIProviderError(
+      "OpenRouter returned an empty chat response.",
+      "openrouter",
+      "invalid_response",
+      502,
+      response.providerStatus,
+      undefined,
+      "response",
+    );
+  }
+
+  logDiagnostic(LABEL, {
+    requestId,
+    modelId: actualModel,
+    durationMs: Math.round(performance.now() - startedAt),
+    providerStatus: response.providerStatus,
+    category: "provider_success",
+  });
+
+  return {
+    text: response.text.trim(),
+    modelId: actualModel,
+    durationMs: Math.round(performance.now() - startedAt),
+  };
+}
