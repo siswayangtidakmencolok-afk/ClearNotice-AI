@@ -4,23 +4,24 @@ import { withApiRequest } from "@/lib/sentry-api";
 import { AstraRagError, retrieveAstraChunks } from "@/lib/ai/astra-rag";
 import { answerFromDocuments } from "@/lib/ai/document-intelligence";
 import { rerankChunks } from "@/lib/documents/rerank";
-import { retrieveChunks } from "@/lib/documents/store";
-import type { DocumentChunk } from "@/lib/documents/types";
-import { buildChatInput } from "@/lib/ai/langflow-client";
+import { listDocuments, retrieveChunks } from "@/lib/documents/store";
+import { getLangflowConfig, runLangflowChat } from "@/lib/ai/langflow-client";
+import { generateAssistantResponse } from "@/lib/ai/assistant-orchestrator";
+import { runChatPipeline, type ChatPipelineDeps, type SourceResult } from "@/lib/ai/chat-pipeline";
+import { createDeadline } from "@/lib/ai/request-deadline";
 import { parseChatRequest } from "@/lib/chat-request";
 import { applySessionCookie, resolveSession, SessionConfigurationError } from "@/lib/session";
-import { AIProviderError } from "@/lib/ai/types";
 import { logRetrievalDiagnostic, neonDiagnostic, withRetrievalDiagnostics, type RetrievalDiagnostic } from "@/lib/ai/retrieval-diagnostics";
 
+// Netlify synchronous functions stop at 60 s (not configurable); the pipeline's own deadline is 50 s.
 export const maxDuration = 60;
-type SourceResult = { chunks: DocumentChunk[]; status: "available" | "unavailable"; error?: string; diagnostic?: RetrievalDiagnostic };
 
 async function loadAstra(question: string, requestId: string): Promise<SourceResult> {
   try { return { chunks: await retrieveAstraChunks(question), status: "available" }; }
   catch (error) {
     const diagnostic: RetrievalDiagnostic = error instanceof AstraRagError && error.diagnostic ? error.diagnostic : { source: "astra", stage: "astra_connection", category: "unexpected_failure" };
     logRetrievalDiagnostic(requestId, diagnostic);
-    return { chunks: [], status: "unavailable", error: error instanceof AstraRagError ? error.message : "Astra DB retrieval failed.", diagnostic };
+    return { chunks: [], status: "unavailable", diagnostic };
   }
 }
 
@@ -29,11 +30,23 @@ async function loadNeon(sessionId: string, question: string, requestId: string):
   catch (error) {
     const diagnostic = neonDiagnostic(error, Boolean(process.env.DATABASE_URL?.trim()));
     logRetrievalDiagnostic(requestId, diagnostic);
-    return { chunks: [], status: "unavailable", error: error instanceof Error && error.message.startsWith("Document library is not configured") ? error.message : "The uploaded-document library could not be searched.", diagnostic };
+    return { chunks: [], status: "unavailable", diagnostic };
+  }
+}
+
+/** Langflow is used only when fully configured for this deployment; otherwise Gemini/OpenRouter answer. */
+function langflowDependency(requestId: string): ChatPipelineDeps["langflow"] {
+  try {
+    const config = getLangflowConfig();
+    return { config, run: (input, effective) => runLangflowChat({ ...input, requestId }, effective) };
+  } catch {
+    return undefined;
   }
 }
 
 async function chat(request: Request, requestId: string) {
+  const startedAt = performance.now();
+  const deadline = createDeadline();
   let session;
   try { session = resolveSession(request); }
   catch (error) {
@@ -46,38 +59,30 @@ async function chat(request: Request, requestId: string) {
   const parsed = parseChatRequest(payload);
   if ("error" in parsed) return applySessionCookie(NextResponse.json({ error: parsed.error }, { status: parsed.status }), session);
 
-  const retrievalQuestion = parsed.message;
-  const generationQuestion = buildChatInput(parsed.message, parsed.history);
-  const [astra, neon] = await Promise.all([loadAstra(retrievalQuestion, requestId), loadNeon(session.id, retrievalQuestion, requestId)]);
-  const sources = { astra: astra.status, uploadedDocuments: neon.status };
-  const chunks = [...astra.chunks, ...neon.chunks];
-  // Identity when CLEARNOTICE_DIAGNOSTICS is off or the deployment context is Production/unknown.
-  const diagnostics = [astra.diagnostic, neon.diagnostic].filter((item): item is RetrievalDiagnostic => Boolean(item));
-  const withDiagnostics = <T extends object>(body: T) => withRetrievalDiagnostics(body, diagnostics);
+  const sessionId = session.id;
+  const result = await runChatPipeline(
+    { message: parsed.message, history: parsed.history, requireDocuments: parsed.requireDocuments, sessionId, conversationId: parsed.conversationId, deadline },
+    {
+      retrieveAstra: (question) => loadAstra(question, requestId),
+      retrieveNeon: (question) => loadNeon(sessionId, question, requestId),
+      countSessionDocuments: async () => (await listDocuments(sessionId)).length,
+      rerank: (question, chunks) => rerankChunks(question, chunks, requestId),
+      answerFromDocuments: (question, chunks, timeoutMs) => answerFromDocuments(question, chunks, requestId, true, timeoutMs),
+      generalChat: (input) => generateAssistantResponse({ ...input, requestId }),
+      langflow: langflowDependency(requestId),
+    },
+  );
 
-  if (!chunks.length && astra.status === "unavailable" && neon.status === "unavailable") {
-    return applySessionCookie(NextResponse.json(withDiagnostics({ error: "The knowledge sources are currently unavailable. Check the server-side Astra DB and Neon configuration.", category: "retrieval_unavailable", sources }), { status: 503 }), session);
+  const durationMs = Math.round(performance.now() - startedAt);
+  if (!result.ok) {
+    Sentry.getIsolationScope().setTag("failure_kind", result.category === "retrieval_unavailable" ? "assistant_retrieval_unavailable" : "assistant_chat_failure");
+    console.warn("[Assistant] chat request failed", JSON.stringify({ requestId, category: result.category, status: result.status }));
+    const body = { error: result.error, category: result.category, sources: result.sources };
+    return applySessionCookie(NextResponse.json(withRetrievalDiagnostics(body, result.diagnostics), { status: result.status }), session);
   }
-  if (!chunks.length) {
-    return applySessionCookie(NextResponse.json(withDiagnostics({ answer: "Saya belum menemukan bagian dokumen yang relevan untuk menjawab pertanyaan tersebut. Coba gunakan kata kunci yang lebih spesifik atau unggah dokumen yang memuat informasinya.", citations: [], insufficientEvidence: true, sources, provider: "none" })), session);
-  }
-
-  try {
-    const ranked = await rerankChunks(retrievalQuestion, chunks, requestId);
-    const result = await answerFromDocuments(generationQuestion, ranked.items.slice(0, 24), requestId, true);
-    const citations = result.citations.map((citation) => {
-      const chunk = ranked.items.find((item) => item.chunkId === citation.chunkId);
-      return { ...citation, source: chunk?.chunkId.startsWith("astra:") ? "Astra DB" : "Uploaded document", documentId: chunk?.documentId, documentName: chunk?.documentName, pageNumber: chunk?.pageNumber };
-    });
-    const citationText = citations.length ? "\n\nBukti:\n" + citations.map((item) => "- " + (item.documentName ?? "Dokumen") + (item.pageNumber ? ", halaman " + item.pageNumber : "") + ": “" + item.quote + "”").join("\n") : "";
-    const partialWarning = astra.status === "unavailable" || neon.status === "unavailable" ? "\n\nCatatan: Salah satu sumber pengetahuan sedang tidak tersedia; jawaban hanya menggunakan sumber yang berhasil diakses." : "";
-    return applySessionCookie(NextResponse.json(withDiagnostics({ answer: result.answer + citationText + partialWarning, citations, insufficientEvidence: result.insufficientEvidence, provider: result.provider, modelId: result.modelId, retrieval: { sources, reranking: ranked.status, candidateCount: chunks.length } })), session);
-  } catch (error) {
-    Sentry.getIsolationScope().setTag("failure_kind", "assistant_chat_failure");
-    if (error instanceof AIProviderError) return applySessionCookie(NextResponse.json(withDiagnostics({ error: error.message, category: error.category, provider: error.provider, providerStatus: error.providerStatus, sources }), { status: error.status }), session);
-    Sentry.captureException(new Error("AI Assistant request failed"));
-    return applySessionCookie(NextResponse.json(withDiagnostics({ error: "The AI Assistant could not complete the answer. Please retry.", category: "assistant_failure", sources }), { status: 503 }), session);
-  }
+  const { ok: _ok, diagnostics, ...body } = result;
+  void _ok;
+  return applySessionCookie(NextResponse.json(withRetrievalDiagnostics({ ...body, durationMs }, diagnostics)), session);
 }
 
 export function POST(request: Request) {
