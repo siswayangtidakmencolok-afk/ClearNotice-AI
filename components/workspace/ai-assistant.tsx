@@ -7,7 +7,7 @@ import { readJsonResponse } from "@/lib/read-json-response";
 import { answerBasisLabel, describeChatFailure, requireAnswer, type AnswerMode, type ChatAnswerPayload } from "@/lib/assistant-client";
 
 type Turn = { id: string; role: "user" | "assistant"; text: string; durationMs?: number; mode?: AnswerMode; provider?: string };
-type Failure = { question: string; message: string };
+type Failure = { question: string; message: string; documentsOnly: boolean };
 
 const STORAGE_KEY = "clearnotice_navigator_conversation_v1";
 const MAX_QUESTION_CHARS = 4_000;
@@ -16,12 +16,12 @@ const MAX_QUESTION_CHARS = 4_000;
 const CLIENT_TIMEOUT_MS = 65_000;
 
 const suggestions = [
-  { label: "Tanya umum", prompt: "Jelaskan apa itu machine learning dengan bahasa sederhana." },
-  { label: "Jelaskan dokumen", prompt: "Jelaskan isi utama dokumen ini secara ringkas dan terstruktur." },
-  { label: "Syarat kelayakan", prompt: "Apa saja syarat kelayakan atau persyaratan pendaftaran yang tertulis?" },
-  { label: "Tenggat waktu", prompt: "Tanggal dan tenggat waktu apa saja yang disebutkan?" },
-  { label: "Informasi belum jelas", prompt: "Informasi penting apa yang tidak ditemukan atau masih belum jelas?" },
-  { label: "Biaya & manfaat", prompt: "Apa saja biaya dan manfaat yang disebutkan dalam dokumen?" },
+  { label: "Tanya umum", prompt: "Jelaskan apa itu machine learning dengan bahasa sederhana.", documents: false },
+  { label: "Jelaskan dokumen", prompt: "Jelaskan isi utama dokumen ini secara ringkas dan terstruktur.", documents: true },
+  { label: "Syarat kelayakan", prompt: "Apa saja syarat kelayakan atau persyaratan pendaftaran yang tertulis?", documents: true },
+  { label: "Tenggat waktu", prompt: "Tanggal dan tenggat waktu apa saja yang disebutkan?", documents: true },
+  { label: "Informasi belum jelas", prompt: "Informasi penting apa yang tidak ditemukan atau masih belum jelas?", documents: true },
+  { label: "Biaya & manfaat", prompt: "Apa saja biaya dan manfaat yang disebutkan dalam dokumen?", documents: true },
 ];
 
 function newId() {
@@ -45,6 +45,7 @@ export function AiAssistant() {
   const [isSending, setIsSending] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [documentsOnly, setDocumentsOnly] = useState(false);
   const inFlight = useRef(false);
   const generation = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
@@ -70,7 +71,7 @@ export function AiAssistant() {
     return () => { clearInterval(timer); setElapsed(0); };
   }, [isSending]);
 
-  const send = async (rawQuestion: string, history: Turn[]) => {
+  const send = async (rawQuestion: string, history: Turn[], requireDocuments = documentsOnly) => {
     const question = rawQuestion.trim();
     if (!question || !conversationId || inFlight.current) return;
     inFlight.current = true;
@@ -88,6 +89,7 @@ export function AiAssistant() {
           conversationId,
           history: history.slice(-12).map(({ role, text }) => ({ role, text })),
           consentToAI: true,
+          requireDocuments,
         }),
         signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
       });
@@ -100,7 +102,7 @@ export function AiAssistant() {
       const message = describeChatFailure(error);
       // Drop the unanswered question from the transcript; it is offered for retry instead.
       setTurns(history);
-      setFailure({ question, message });
+      setFailure({ question, message, documentsOnly: requireDocuments });
     } finally {
       if (run === generation.current) setIsSending(false);
       inFlight.current = false;
@@ -164,7 +166,7 @@ export function AiAssistant() {
                     <button
                       key={item.label}
                       type="button"
-                      onClick={() => void send(item.prompt, turns)}
+                      onClick={() => void send(item.prompt, turns, item.documents)}
                       className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50"
                     >
                       {item.label}
@@ -209,7 +211,7 @@ export function AiAssistant() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => void send(failure.question, turns)}
+                  onClick={() => void send(failure.question, turns, failure.documentsOnly)}
                   className="mt-3 flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-600"
                 >
                   <RefreshCw size={14} aria-hidden="true" />
@@ -243,7 +245,19 @@ export function AiAssistant() {
                 {isSending ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={18} aria-hidden="true" />}
               </button>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">Enter to send · Shift+Enter for a new line</p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <label className="flex cursor-pointer items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={documentsOnly}
+                  onChange={(event) => setDocumentsOnly(event.target.checked)}
+                  disabled={isSending}
+                  className="h-3.5 w-3.5 rounded border-slate-300"
+                />
+                Answer only from documents (no general AI knowledge)
+              </label>
+              <span>Enter to send · Shift+Enter for a new line</span>
+            </div>
           </form>
         </section>
       </div>

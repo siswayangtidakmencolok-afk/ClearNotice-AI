@@ -98,17 +98,18 @@ The **AI Assistant** page (`/assistant`) uses server-side retrieval and does not
 - **Uploaded user documents:** retrieved from Neon using the server-issued, HMAC-signed `clearnotice_session` cookie. A session can retrieve only its own uploaded documents.
 - **Embeddings:** Google `gemini-embedding-001`, query task `RETRIEVAL_QUERY`, output dimension 3072 to match the existing Astra collection. The collection must keep its current embedding model/dimension pairing; do not change or recreate it.
 - **Grounded answers:** OpenRouter free models through the existing document-intelligence pipeline. The app combines retrieved chunks, reranks them when Cohere is configured, validates quotations against the retrieved text (invented or altered quotes are dropped), and reports the sources used.
-- **General answers:** questions that are not about a document are answered by Gemini (primary) with the OpenRouter free router as fallback (`lib/ai/assistant-orchestrator.ts`). If Langflow is fully configured with a publicly reachable URL, it is tried first, capped at 20 s, and Gemini/OpenRouter answer if it fails.
+- **General answers:** questions that are not about a document get **one** AI call: Gemini (`GEMINI_MODEL`, retried once on `GEMINI_FALLBACK_MODEL` after a 503/429/timeout) with the OpenRouter free models as fallback (`lib/ai/assistant-orchestrator.ts`). The retrieved excerpts are passed as optional references `[S1]…[S6]`, marked as untrusted data; the model cites them only when they help, and the server keeps only markers that point at a supplied excerpt. Astra vector search always returns its nearest chunks (measured similarity 0.81–0.90 for both related and unrelated questions), so no similarity threshold is used. If Langflow is fully configured with a publicly reachable URL, it is tried first, capped at 20 s.
+- **Document answers** (document questions only): Gemini first, OpenRouter fallback, both with the same JSON contract; a citation is kept only if its quote appears verbatim in the retrieved chunk, and an answer with no verified citation is marked `insufficientEvidence`. Questions about the user's own uploads ("dokumen saya", "yang saya unggah", "my uploaded file") search only that session's uploads in Neon, never the shared knowledge base.
 
 ### How a question is routed (`lib/ai/chat-pipeline.ts`)
 
-A question **requires documents** when the client sends `requireDocuments: true` or the text explicitly refers to a document (e.g. "dokumen", "PDF", "pengumuman ini", "yang tertulis", "halaman 3", "this announcement").
+A question **requires documents** when the client sends `requireDocuments: true` (the "Answer only from documents" checkbox and the document suggestion buttons in the UI) or the text explicitly refers to a document (e.g. "dokumen", "PDF", "pengumuman ini", "yang tertulis", "halaman 3", "this announcement").
 
 | Situation | Response `mode` | What happens |
 |---|---|---|
-| Relevant evidence found | `documents` | Grounded answer with validated citations |
-| No evidence / no document, general question | `general` | AI answer from general knowledge, labelled as such in the UI |
-| Evidence found but insufficient, general question | `general` | Falls back to a general AI answer |
+| Document question, evidence found | `documents` | Grounded answer with verbatim-validated citations |
+| General question, model cites a supplied excerpt | `documents` | Answer with a `Sumber:` list of the cited excerpts |
+| General question, nothing relevant / no document | `general` | AI answer from general knowledge, labelled as such in the UI |
 | Document question, nothing found | `no_evidence` | No AI call; `noEvidenceReason` is `no_documents` or `no_relevant_evidence`; `provider: "none"` |
 | Document question, evidence insufficient | `documents` | `insufficientEvidence: true`, no general fallback |
 | Both Astra and Neon unavailable, general question | `general` | AI answer; `sources` shows both unavailable |
@@ -134,7 +135,7 @@ Conversation history is sent by the browser for the current tab only (max 12 tur
 | `COHERE_API_KEY` | Optional reranking key |
 | `LANGFLOW_BASE_URL`, `LANGFLOW_API_KEY`, `LANGFLOW_FLOW_ID` | Optional. Only if a hosted Langflow flow should answer general questions first; leave unset otherwise |
 
-Minimum for **general chat**: `SESSION_SECRET` plus `GEMINI_API_KEY` and/or `OPENROUTER_API_KEY`. **Document answers** additionally need `OPENROUTER_API_KEY`, and the Astra variables + `GEMINI_API_KEY` (embeddings) and/or `DATABASE_URL`.
+Minimum for **general chat**: `SESSION_SECRET` plus `GEMINI_API_KEY` and/or `OPENROUTER_API_KEY`. Set `GEMINI_FALLBACK_MODEL` (e.g. `gemini-3.5-flash-lite`) so an overloaded primary model does not push every request to OpenRouter. **Document answers** use the same providers, and the Astra variables + `GEMINI_API_KEY` (embeddings) and/or `DATABASE_URL`.
 
 Set these in Netlify's production environment with Functions scope, then deploy the feature branch through the normal review/deploy workflow. Never use a `NEXT_PUBLIC_` prefix for credentials. Do not paste token values into chat, source files, or logs.
 
