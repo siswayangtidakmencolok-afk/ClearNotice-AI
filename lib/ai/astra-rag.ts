@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import type { DocumentChunk } from "@/lib/documents/types";
+import { astraConnectionDiagnostic, astraDataApiErrorCode, astraHttpDiagnostic, geminiEmbeddingDiagnostic, type RetrievalDiagnostic } from "@/lib/ai/retrieval-diagnostics";
 
 const VECTOR_DIMENSION = 3072;
 const EMBEDDING_MODEL = "gemini-embedding-001";
@@ -13,6 +14,8 @@ export class AstraRagError extends Error {
     message: string,
     public readonly category: "configuration" | "embedding_failure" | "retrieval_failure",
     public readonly status: number,
+    /** Sanitized details for the diagnostic gate; never contains raw messages or secrets. */
+    public readonly diagnostic?: RetrievalDiagnostic,
   ) {
     super(message);
     this.name = "AstraRagError";
@@ -29,21 +32,22 @@ function getAstraConfig() {
       "Astra DB is not configured. Set ASTRA_DB_API_ENDPOINT and ASTRA_DB_APPLICATION_TOKEN on the server.",
       "configuration",
       503,
+      { source: "astra", stage: "astra_configuration", category: "not_configured" },
     );
   }
   let parsed: URL;
   try { parsed = new URL(endpoint); } catch {
-    throw new AstraRagError("ASTRA_DB_API_ENDPOINT is not a valid URL.", "configuration", 503);
+    throw new AstraRagError("ASTRA_DB_API_ENDPOINT is not a valid URL.", "configuration", 503, { source: "astra", stage: "astra_configuration", category: "invalid_endpoint_url" });
   }
   if (parsed.protocol !== "https:") {
-    throw new AstraRagError("ASTRA_DB_API_ENDPOINT must use HTTPS.", "configuration", 503);
+    throw new AstraRagError("ASTRA_DB_API_ENDPOINT must use HTTPS.", "configuration", 503, { source: "astra", stage: "astra_configuration", category: "endpoint_not_https" });
   }
   return { endpoint, token, keyspace, collection };
 }
 
 async function embedQuery(question: string): Promise<number[]> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new AstraRagError("GEMINI_API_KEY is required to create Astra DB search embeddings.", "configuration", 503);
+  if (!apiKey) throw new AstraRagError("GEMINI_API_KEY is required to create Astra DB search embeddings.", "configuration", 503, { source: "astra", stage: "gemini_embedding", category: "not_configured" });
   try {
     const client = new GoogleGenAI({ apiKey });
     const response = await client.models.embedContent({
@@ -53,11 +57,14 @@ async function embedQuery(question: string): Promise<number[]> {
     });
     const values = response.embeddings?.[0]?.values;
     if (!values || values.length !== VECTOR_DIMENSION || values.some((value) => !Number.isFinite(value))) {
-      throw new Error("Embedding response dimension mismatch.");
+      throw Object.assign(new Error("Embedding response dimension mismatch."), { name: "EmbeddingDimensionMismatch" });
     }
     return values;
-  } catch {
-    throw new AstraRagError("Gemini could not create a valid 3072-dimensional search embedding.", "embedding_failure", 502);
+  } catch (error) {
+    const diagnostic: RetrievalDiagnostic = error instanceof Error && error.name === "EmbeddingDimensionMismatch"
+      ? { source: "astra", stage: "gemini_embedding", category: "dimension_mismatch" }
+      : geminiEmbeddingDiagnostic(error);
+    throw new AstraRagError("Gemini could not create a valid 3072-dimensional search embedding.", "embedding_failure", 502, diagnostic);
   }
 }
 
@@ -111,20 +118,23 @@ export async function retrieveAstraChunks(question: string, fetchImpl: typeof fe
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       cache: "no-store",
     });
-  } catch {
-    throw new AstraRagError("Could not connect to Astra DB from the application server.", "retrieval_failure", 503);
+  } catch (error) {
+    throw new AstraRagError("Could not connect to Astra DB from the application server.", "retrieval_failure", 503, astraConnectionDiagnostic(error));
   }
   if (!response.ok) {
-    throw new AstraRagError(`Astra DB rejected the retrieval request (HTTP ${response.status}). Check the server-side Astra token, endpoint, and collection permissions.`, "retrieval_failure", response.status === 401 || response.status === 403 ? 503 : 502);
+    throw new AstraRagError(`Astra DB rejected the retrieval request (HTTP ${response.status}). Check the server-side Astra token, endpoint, and collection permissions.`, "retrieval_failure", response.status === 401 || response.status === 403 ? 503 : 502, astraHttpDiagnostic(response.status));
   }
   let payload: unknown;
   try { payload = await response.json(); } catch {
-    throw new AstraRagError("Astra DB returned an unreadable retrieval response.", "retrieval_failure", 502);
+    throw new AstraRagError("Astra DB returned an unreadable retrieval response.", "retrieval_failure", 502, { source: "astra", stage: "astra_response", category: "non_json_response", httpStatus: response.status });
   }
   const data = payload && typeof payload === "object" && "data" in payload ? (payload as { data?: unknown }).data : undefined;
   const documents = data && typeof data === "object" && "documents" in data ? (data as { documents?: unknown }).documents : undefined;
   if (!Array.isArray(documents)) {
-    throw new AstraRagError("Astra DB returned no document list for the vector query.", "retrieval_failure", 502);
+    const dataApiErrorCode = astraDataApiErrorCode(payload);
+    throw new AstraRagError("Astra DB returned no document list for the vector query.", "retrieval_failure", 502, dataApiErrorCode
+      ? { source: "astra", stage: "astra_data_api", category: "data_api_error", errorCode: dataApiErrorCode, httpStatus: response.status }
+      : { source: "astra", stage: "astra_response", category: "missing_document_list", httpStatus: response.status });
   }
   return documents.map(toChunk).filter((chunk): chunk is DocumentChunk => Boolean(chunk));
 }
