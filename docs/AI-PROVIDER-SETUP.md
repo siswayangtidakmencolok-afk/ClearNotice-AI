@@ -90,7 +90,37 @@ If the host requires an authorized proxy, set `HTTP_PROXY`/`HTTPS_PROXY` and `NO
 - [OpenRouter free models](https://openrouter.ai/collections/free-models) · [Pricing and limits](https://openrouter.ai/pricing) · [Key status endpoint](https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key) · [Structured outputs](https://openrouter.ai/docs/guides/features/structured-outputs)
 - [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits)
 
-## AI Assistant (Langflow)
+## AI Assistant (production RAG)
+
+The **AI Assistant** page (`/assistant`) uses server-side retrieval and does not require Langflow to be running.
+
+- **Astra DB shared knowledge:** `POST /api/json/v1/{keyspace}/{collection}` with vector search against the existing `clear_notice_documents` collection. The adapter reads `page_content` and `metadata.file_path`; it does not return the stored vector to the app.
+- **Uploaded user documents:** retrieved from Neon using the server-issued, HMAC-signed `clearnotice_session` cookie. A session can retrieve only its own uploaded documents.
+- **Embeddings:** Google `gemini-embedding-001`, query task `RETRIEVAL_QUERY`, output dimension 3072 to match the existing Astra collection. The collection must keep its current embedding model/dimension pairing; do not change or recreate it.
+- **Answer generation:** OpenRouter free models through the existing document-intelligence pipeline. The app combines retrieved chunks, reranks them when Cohere is configured, validates quotations against the retrieved text, and reports the sources used.
+- **Partial availability:** if one knowledge source is unavailable, the other can still be used and the response warns that retrieval was partial. If both are unavailable, the API returns a retrieval error.
+
+### Required Netlify environment variables
+
+| Variable | Value / purpose |
+|---|---|
+| `ASTRA_DB_API_ENDPOINT` | HTTPS Data API endpoint for the existing Astra database |
+| `ASTRA_DB_APPLICATION_TOKEN` | Server-only Astra application token with permission to read the collection |
+| `ASTRA_DB_KEYSPACE` | `default_keyspace` |
+| `ASTRA_DB_COLLECTION` | `clear_notice_documents` |
+| `GEMINI_API_KEY` | Existing Google AI key, used for embeddings and announcement analysis |
+| `OPENROUTER_API_KEY` | Existing server-only key for free-model answer generation |
+| `DATABASE_URL` | Existing Neon connection string for uploaded documents |
+| `SESSION_SECRET` | Existing session-signing secret (at least 32 characters) |
+| `COHERE_API_KEY` | Optional reranking key |
+
+Set these in Netlify's production environment with Functions scope, then deploy the feature branch through the normal review/deploy workflow. Never use a `NEXT_PUBLIC_` prefix for credentials. Do not paste token values into chat, source files, or logs.
+
+The Astra collection's current record shape is `_id`, `page_content`, `$vector`, `metadata.file_path`, and `$lexical`. Page numbers, chunk indices, and per-user ownership fields were not present in the inspected records, so the adapter does not fabricate them. The shared collection is treated as product knowledge; do not place private user uploads in it without adding an independently verified tenant filter and ingestion workflow.
+
+## Legacy Langflow configuration (not used by the production Assistant)
+
+The old Langflow setup notes below are retained for reference only. The production `/api/chat` route no longer calls the Langflow Run API.\n\n## AI Assistant (Langflow)
 
 The **AI Assistant** page (`/assistant`, ClearNotice Navigator) sends questions to `POST /api/chat`, which calls the Langflow Run API server-side: `POST {LANGFLOW_BASE_URL}/api/v1/run/{LANGFLOW_FLOW_ID}?stream=false` with `input_value`, `input_type: "chat"`, `output_type: "chat"`, and `session_id`. The browser never receives the Langflow key. The answer is read from the flow's Chat Output (`outputs[0].outputs[0].results.message.text`); any other response is reported as an error, never replaced by a generated answer.
 

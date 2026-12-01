@@ -10,8 +10,8 @@ type Failure = { question: string; message: string };
 
 const STORAGE_KEY = "clearnotice_navigator_conversation_v1";
 const MAX_QUESTION_CHARS = 4_000;
-// The server allows long Langflow runs (provider fallback); the browser waits slightly longer.
-const CLIENT_TIMEOUT_MS = 170_000;
+// The server combines retrieval, reranking, and one free-provider response.
+const CLIENT_TIMEOUT_MS = 65_000;
 
 const suggestions = [
   { label: "Jelaskan dokumen", prompt: "Jelaskan isi utama dokumen ini secara ringkas dan terstruktur." },
@@ -149,7 +149,7 @@ export function AiAssistant() {
             </button>
           </div>
           <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
-            Answers come from the ClearNotice Langflow knowledge base (Astra DB). The document open in your workspace is not sent to the assistant. Your question is processed by external AI providers; verify important details against the official source.
+            Answers use the shared ClearNotice knowledge base (Astra DB) and documents uploaded in this browser session (Neon). Relevant excerpts are processed by an external AI provider after consent. Verify important details against the original source.
           </p>
         </section>
 
@@ -180,7 +180,7 @@ export function AiAssistant() {
                   <span className="sr-only">{turn.role === "user" ? "You:" : "Navigator:"}</span>
                   <p className="whitespace-pre-wrap break-words">{turn.text}</p>
                   {turn.role === "assistant" && turn.durationMs !== undefined && (
-                    <p className="mt-2 font-mono text-[10px] text-slate-500">Langflow · {Math.round(turn.durationMs / 1000)} s</p>
+                    <p className="mt-2 font-mono text-[10px] text-slate-500">AI response · {Math.round(turn.durationMs / 1000)} s</p>
                   )}
                 </div>
                 {turn.role === "user" && <User size={18} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />}
@@ -191,7 +191,7 @@ export function AiAssistant() {
               <div className="flex items-center gap-2 text-sm text-slate-600" role="status">
                 <Loader2 size={16} className="animate-spin text-blue-700" aria-hidden="true" />
                 Waiting for an answer… {elapsed > 0 && <span className="font-mono text-xs">{elapsed} s</span>}
-                {elapsed >= 30 && <span className="text-xs text-slate-500">(the flow may be switching to a fallback provider)</span>}
+                {elapsed >= 30 && <span className="text-xs text-slate-500">(retrieving and checking relevant evidence)</span>}
               </div>
             )}
 
