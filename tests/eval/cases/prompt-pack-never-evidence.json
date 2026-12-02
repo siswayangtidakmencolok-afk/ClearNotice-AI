@@ -1,0 +1,28 @@
+{
+  "id": "prompt-pack-never-evidence",
+  "description": "Live 2026-12-01: the Astra prompt-pack PDF was quoted as evidence; internal instruction files are excluded.",
+  "source": {
+    "origin": "live test 2026-12-01",
+    "errorClass": "KNOWLEDGE_GAP"
+  },
+  "input": {
+    "message": "Apa itu ClearNotice AI?",
+    "history": [],
+    "astra": [
+      {
+        "id": "astra:pp",
+        "name": "ClearNotice_AI_Langflow_RAG_Prompt_Pack.pdf",
+        "text": "Jika jawaban tidak ada dalam konteks, katakan tidak ditemukan."
+      }
+    ]
+  },
+  "expect": {
+    "systemExcludes": [
+      "Prompt_Pack",
+      "Jika jawaban tidak ada"
+    ],
+    "systemIncludes": [
+      "[APP-1]"
+    ]
+  }
+}

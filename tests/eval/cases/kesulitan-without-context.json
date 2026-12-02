@@ -1,0 +1,17 @@
+{
+  "id": "kesulitan-without-context",
+  "description": "\"Saya kesulitan.\" with no conversation and no analysis asks one focused question without calling a provider.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "PROMPT_FAILURE"
+  },
+  "input": {
+    "message": "Saya kesulitan.",
+    "history": []
+  },
+  "expect": {
+    "mode": "clarification",
+    "intent": "CLARIFICATION",
+    "providerCalled": false
+  }
+}

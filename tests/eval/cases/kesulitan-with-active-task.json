@@ -1,0 +1,40 @@
+{
+  "id": "kesulitan-with-active-task",
+  "description": "\"Saya kesulitan.\" during an active analysis is answered in that context, not with a generic clarification.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "CONTEXT_FAILURE"
+  },
+  "input": {
+    "message": "Saya kesulitan.",
+    "history": [],
+    "investigation": {
+      "subject": "Beasiswa Unggulan Nusantara 2026",
+      "category": "Scholarship",
+      "organizer": "Yayasan Contoh",
+      "isDemo": false,
+      "dates": [
+        "Pendaftaran ditutup 30 Juni 2026"
+      ],
+      "eligibility": [
+        "Mahasiswa aktif S1 semester 3-6"
+      ],
+      "requirements": [
+        "Transkrip nilai",
+        "Surat rekomendasi dosen"
+      ],
+      "costs": [],
+      "unknowns": [
+        "Jumlah penerima tidak disebutkan"
+      ]
+    }
+  },
+  "expect": {
+    "mode": "general",
+    "providerCalled": true,
+    "usedInvestigation": true,
+    "systemIncludes": [
+      "Beasiswa Unggulan Nusantara 2026"
+    ]
+  }
+}

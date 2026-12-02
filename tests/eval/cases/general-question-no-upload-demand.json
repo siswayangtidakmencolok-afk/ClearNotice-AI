@@ -1,0 +1,19 @@
+{
+  "id": "general-question-no-upload-demand",
+  "description": "A general question gets a general answer without demanding a document.",
+  "source": {
+    "origin": "live test 2026-12-02",
+    "errorClass": "OUTPUT_QUALITY_FAILURE"
+  },
+  "input": {
+    "message": "Jelaskan apa itu API dalam pemrograman secara singkat.",
+    "history": []
+  },
+  "expect": {
+    "mode": "general",
+    "intent": "GENERAL_CHAT",
+    "systemIncludes": [
+      "do not ask for a document upload"
+    ]
+  }
+}

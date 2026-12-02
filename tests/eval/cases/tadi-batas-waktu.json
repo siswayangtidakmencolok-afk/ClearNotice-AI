@@ -1,0 +1,29 @@
+{
+  "id": "tadi-batas-waktu",
+  "description": "\"Tadi batas waktunya kapan?\" searches with the previous question.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "CONTEXT_FAILURE"
+  },
+  "input": {
+    "message": "Tadi batas waktunya kapan?",
+    "history": [
+      {
+        "role": "user",
+        "text": "Saya ingin menganalisis Beasiswa Garuda 2026."
+      },
+      {
+        "role": "assistant",
+        "text": "Baik, kita bisa memeriksa syarat, jadwal, dan dokumen pendukungnya."
+      }
+    ]
+  },
+  "expect": {
+    "intent": "FOLLOW_UP",
+    "followUp": true,
+    "retrievalQueryIncludes": [
+      "Beasiswa Garuda 2026"
+    ],
+    "historyTurnsSent": 2
+  }
+}

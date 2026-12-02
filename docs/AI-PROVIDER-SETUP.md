@@ -4,18 +4,29 @@
 
 | Workflow | Provider order |
 |---|---|
-| Announcement analysis (`/api/analyze`) | Gemini first, then OpenRouter free models as fallback |
+| Announcement analysis (`/api/analyze`) | Gemini → Groq → Cloudflare Workers AI → OpenRouter free models (`lib/ai/orchestrator.ts`) |
+| AI Assistant chat (`/api/chat`) | Gemini (+ `GEMINI_FALLBACK_MODEL`) → OpenRouter; grounded answers Gemini → OpenRouter |
 | Ask Your Documents, Multi-Document Investigation | OpenRouter free models only |
 
-The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; quotations that are not found in the source are omitted. A failed analysis is reported as an error. No sample or demo analysis is ever substituted for a failed request.
+The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; empty, malformed, truncated or schema-invalid output counts as a provider failure and the next provider is tried. Quotations that are not found in the source are omitted. A failed analysis is reported as an error only after every configured provider failed or was skipped. No sample or demo analysis is ever substituted for a failed request.
 
-### Time budget for one analysis
+### Analysis provider chain
 
-The browser waits up to 60 seconds and the route declares `maxDuration = 60`. The orchestrator keeps both providers inside a shared 55-second deadline:
+| Order | Provider | Model (verified 2026-12-02) | Request settings | Timeout |
+|---|---|---|---|---|
+| 1 | Gemini | `GEMINI_MODEL` | existing SDK call | 19 s while a fallback is usable, else 35 s |
+| 2 | Groq | `openai/gpt-oss-20b` | `reasoning_effort: "low"`, `include_reasoning: false`, `json_schema` with `strict: false` (Groq rejected its own strict-mode output for this schema: `json_validate_failed`) | 20 s |
+| 3 | Cloudflare Workers AI | `@cf/mistralai/mistral-small-3.1-24b-instruct` | strict `json_schema`, `max_tokens: 8000` | 30 s |
+| 4 | OpenRouter | `baidu/ernie-5.5-flash-preview:free` | strict `json_schema`, `reasoning: { effort: "low", exclude: true }` (fixes reasoning using the whole output budget) | up to 45 s |
 
-- When the OpenRouter fallback is usable, Gemini is capped at 19 seconds so OpenRouter keeps about 36 seconds.
-- When OpenRouter is not configured or its daily quota is known to be exhausted, Gemini keeps its full 35-second timeout.
-- OpenRouter receives the remaining time, up to 45 seconds. It is skipped if fewer than 10 seconds remain.
+- All attempts share one 55-second deadline; a provider is not started with less than 8 seconds left, and later providers keep 12 seconds while an earlier one runs.
+- No provider is retried within a request. Any failure except missing consent moves to the next provider. A provider without credentials or with an invalid/deprecated model is skipped without a network call.
+- A provider-stated daily-quota reset (Gemini, OpenRouter) is remembered per server instance, and that provider is skipped until then.
+- Logs contain provider, category, status, duration and request id only.
+
+Live results on 2026-12-02 (one realistic announcement): OpenRouter ernie 15.5 s, complete, 19/19 quotes verbatim; Cloudflare Mistral 21.8 s, complete, 16/16 quotes verbatim; Cloudflare Llama 3.3 70B schema-valid but missed eligibility and requirements (not used); Groq non-strict output was schema-valid in 1 of 2 probes and failed validation in the end-to-end run, so it currently fails over quickly (~1.5 s). `particle-ai/particle-1:free` is no longer listed by OpenRouter and was removed from the defaults.
+
+### Previous measurements
 
 Measured locally on 2026-11-27 with the current schema: free OpenRouter models took 7–35 seconds per analysis; Gemini (`gemini-3.8-flash`) returned 503 `UNAVAILABLE` or 504 `DEADLINE_EXCEEDED` for every analysis request and for a one-word test prompt.
 
@@ -40,7 +51,7 @@ OpenRouter states that adding account credits raises the free-model daily limit.
 | `GEMINI_API_KEY` | For Gemini | Server-only secret. |
 | `GEMINI_MODEL` | No | Defaults to `gemini-3.8-flash`. |
 | `OPENROUTER_API_KEY` | For the fallback and document Q&A | Server-only secret. |
-| `OPENROUTER_MODEL` | No — leave unset | Default: `baidu/ernie-5.5-flash-preview:free`, then `particle-ai/particle-1:free` (OpenRouter's ordered `models` fallback). If set, it **replaces** the default: up to 3 comma-separated IDs ending in `:free`. Do not use `openrouter/free`: it routes to random free models, some of which took 43–62 s or spent the entire token budget on reasoning. |
+| `OPENROUTER_MODEL` | No — leave unset | Default: `baidu/ernie-5.5-flash-preview:free` (`particle-ai/particle-1:free` was removed from OpenRouter on 2026-12-02). If set, it **replaces** the default: up to 3 comma-separated IDs ending in `:free`. Do not use `openrouter/free`: it routes to random free models, some of which took 43–62 s or spent the entire token budget on reasoning. |
 | `COHERE_API_KEY`, `COHERE_RERANK_MODEL`, `COHERE_MIN_RELEVANCE_SCORE` | No | Reranking for document Q&A. |
 | `DATABASE_URL` | For the document library | Neon Postgres; apply `db/migrations` first. |
 

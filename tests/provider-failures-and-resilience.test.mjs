@@ -100,19 +100,42 @@ test("readJsonResponse returns the payload for a successful JSON response", asyn
   assert.deepEqual(await readJsonResponse(response, "Analysis failed."), { analysis: { ok: true } });
 });
 
-test("OpenRouter default sends an ordered free-only model list and accepts a listed model", async () => {
+test("OpenRouter default is one listed free model and asks for low, excluded reasoning", async () => {
   let body;
   await withOpenRouterMock(() => null, async () => {
     const { generateOpenRouterJson } = await import("../lib/ai/openrouter-provider.ts");
     const result = await generateOpenRouterJson("rules", "notice", { type: "object" }, "request-test", async (url, options) => {
       body = JSON.parse(options.body);
-      return new Response(JSON.stringify({ model: body.models[1], choices: [{ message: { content: "{}" }, finish_reason: "stop" }] }), { status: 200 });
+      return new Response(JSON.stringify({ model: body.model, choices: [{ message: { content: "{}" }, finish_reason: "stop" }] }), { status: 200 });
     });
-    assert.equal(body.model, undefined);
-    assert.ok(body.models.length >= 2 && body.models.every((model) => model.endsWith(":free")));
-    assert.equal(result.modelId, body.models[1]);
+    // particle-ai/particle-1:free was removed from OpenRouter (2026-12-02), so it is no longer a default.
+    assert.equal(body.model, "baidu/ernie-5.5-flash-preview:free");
+    assert.equal(body.models, undefined);
+    assert.deepEqual(body.reasoning, { effort: "low", exclude: true });
+    assert.equal(body.provider.require_parameters, true);
+    assert.equal(result.modelId, "baidu/ernie-5.5-flash-preview:free");
     assert.equal(result.finishReason, "stop");
   });
+});
+
+test("OpenRouter with several configured models sends an ordered free-only list and accepts a listed model", async () => {
+  let body;
+  const old = process.env.OPENROUTER_MODEL;
+  try {
+    await withOpenRouterMock(() => null, async () => {
+      // The mock helper clears OPENROUTER_MODEL, so the list is set inside it.
+      process.env.OPENROUTER_MODEL = "a/first:free,b/second:free";
+      const { generateOpenRouterJson } = await import("../lib/ai/openrouter-provider.ts");
+      const result = await generateOpenRouterJson("rules", "notice", { type: "object" }, "request-test", async (url, options) => {
+        body = JSON.parse(options.body);
+        return new Response(JSON.stringify({ model: body.models[1], choices: [{ message: { content: "{}" }, finish_reason: "stop" }] }), { status: 200 });
+      });
+      assert.deepEqual(body.models, ["a/first:free", "b/second:free"]);
+      assert.equal(result.modelId, "b/second:free");
+    });
+  } finally {
+    if (old === undefined) delete process.env.OPENROUTER_MODEL; else process.env.OPENROUTER_MODEL = old;
+  }
 });
 
 test("OpenRouter rejects a returned model that is not in the configured free list", async () => {

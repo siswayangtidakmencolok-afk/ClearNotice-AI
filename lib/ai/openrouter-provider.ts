@@ -4,10 +4,11 @@ import { logDiagnostic, postChatCompletion } from "./openai-compatible-client.ts
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const FREE_ROUTER = "openrouter/free";
-// Measured locally with the production analysis payload (2026-11-27): these free models returned
-// schema-valid JSON in ~7-11s (ernie) and ~18-33s (particle). The openrouter/free router can pick
-// slow reasoning models (43-62s) or models that spend the whole token budget on reasoning.
-const DEFAULT_MODELS = ["baidu/ernie-5.5-flash-preview:free", "particle-ai/particle-1:free"];
+// Measured with the production analysis payload (2026-11-27): ernie returned schema-valid JSON in
+// ~7-11s. particle-ai/particle-1:free was removed from OpenRouter's model list (checked 2026-12-02),
+// so it is no longer a default. The openrouter/free router can pick slow reasoning models or models
+// that spend the whole token budget on reasoning, so it is not a default either.
+const DEFAULT_MODELS = ["baidu/ernie-5.5-flash-preview:free"];
 const MAX_MODELS = 3;
 export const OPENROUTER_REQUEST_TIMEOUT_MS = 45_000;
 
@@ -50,7 +51,8 @@ function dailyLimit(payload: unknown): { message: string; retryAt?: string } | u
   };
 }
 
-function closeSchema(input: JsonSchema): JsonSchema {
+/** Inlines $defs and closes every object (additionalProperties: false), as strict JSON-schema modes require. */
+export function closeSchema(input: JsonSchema): JsonSchema {
   const definitions = input.$defs && typeof input.$defs === "object" ? input.$defs as Record<string, JsonSchema> : {};
   const visit = (schema: unknown, depth = 0): unknown => {
     if (!schema || typeof schema !== "object" || depth > 20) return schema;
@@ -112,9 +114,13 @@ export async function generateOpenRouterJson(
         { role: "user", content: userContent },
       ],
       temperature: 0.1,
-      // Free models are reasoning models whose reasoning tokens count against this limit. With the
-      // extended analysis schema, 6000 ended in finish_reason=length (ernie 1/3, particle 2/2);
-      // 12000 completed in 17-23s for both (measured 2026-11-27). Free models carry no token cost.
+      // Free models are reasoning models whose reasoning tokens count against max_tokens; with default
+      // effort, reasoning could use the whole budget before any JSON was written (finish_reason=length,
+      // empty content). Low effort keeps reasoning short and exclude keeps it out of the response.
+      // ernie-5.5-flash-preview:free lists `reasoning` among its supported parameters (checked
+      // 2026-12-02; low effort: 82 reasoning tokens on a probe), and require_parameters makes
+      // OpenRouter refuse a model that would ignore it instead of silently dropping it.
+      reasoning: { effort: "low", exclude: true },
       max_tokens: 12_000,
       provider: { require_parameters: true },
       response_format: { type: "json_schema", json_schema: { name: "clearnotice_analysis", strict: true, schema: closeSchema(schema) } },

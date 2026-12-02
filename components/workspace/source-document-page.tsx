@@ -7,7 +7,6 @@ import {
   Search,
   CheckCircle,
   Copy,
-  ExternalLink,
   ShieldCheck,
   ChevronRight,
   BookOpen,
@@ -21,6 +20,7 @@ export function SourceDocumentPage() {
   const {
     source,
     uploadedFile,
+    isDemo,
     analysis,
     activeEvidenceId,
     setActiveEvidenceId,
@@ -102,34 +102,39 @@ export function SourceDocumentPage() {
         <section className="bg-slate-50 border-b border-slate-200 px-5 py-3 space-y-3">
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 bg-slate-900 text-white font-mono text-[10px] tracking-wider uppercase rounded font-bold">
-                  CIRCULAR // 0418-E2
-                </span>
-                <span className="font-serif font-bold text-base text-slate-900 truncate max-w-xl">
-                  {uploadedFile?.name || "National Student Innovation Grant (NSIG) 2026 – Call for Proposals"}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
-                <span>MoECRT (Directorate General of Higher Education)</span>
-                <span>•</span>
-                <a
-                  href="https://moecrt.go.id/nsig-2026"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-blue-600 hover:underline flex items-center gap-1"
-                >
-                  <span>https://moecrt.go.id/nsig-2026</span>
-                  <ExternalLink size={12} />
-                </a>
-                <span>•</span>
-                <span>Ingested: <strong>Apr 15, 2026</strong></span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono text-[10px] font-semibold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                  <span>Canonical Text Synchronized</span>
-                </span>
-              </div>
+              {/* Issuer, link, date and "synchronized" status exist only for the built-in demo sample.
+                  Real documents show what ClearNotice actually knows: the file name and that the issuer is unverified. */}
+              {isDemo ? (
+                <>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2 py-0.5 bg-slate-900 text-white font-mono text-[10px] tracking-wider uppercase rounded font-bold">
+                      CIRCULAR // 0418-E2
+                    </span>
+                    <span className="font-serif font-bold text-base text-slate-900 truncate max-w-xl">
+                      National Student Innovation Grant (NSIG) 2026 – Call for Proposals
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-mono text-[10px] font-semibold uppercase">Demo sample</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
+                    <span>MoECRT (Directorate General of Higher Education) — fictional demo issuer</span>
+                    <span>•</span>
+                    <span>Sample data, not a real announcement</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-serif font-bold text-base text-slate-900 truncate max-w-xl">
+                      {uploadedFile?.name || "Pasted announcement text"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">
+                    {uploadedFile && <span>{uploadedFile.type || "File"} · {Math.max(1, Math.round(uploadedFile.size / 1024))} KB</span>}
+                    {uploadedFile && <span>•</span>}
+                    <span>Issuer and publication date: not verified by ClearNotice</span>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Mode Toggles */}
