@@ -1,0 +1,19 @@
+{
+  "id": "app-question-source-vs-ledger",
+  "description": "Feature question is answered from verified application knowledge.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "KNOWLEDGE_GAP"
+  },
+  "input": {
+    "message": "Apa perbedaan Source Document dan Evidence Ledger?",
+    "history": []
+  },
+  "expect": {
+    "intent": "APPLICATION_HELP",
+    "systemIncludes": [
+      "Evidence Ledger lists every finding",
+      "Source Document shows the full text"
+    ]
+  }
+}

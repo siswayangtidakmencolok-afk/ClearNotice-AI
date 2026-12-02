@@ -219,3 +219,17 @@ a[href]:active {
     @apply font-sans;
   }
 }
+/* About page: panels slide in from their side and sharpen from a light blur. */
+@keyframes about-panel-in-left {
+  from { opacity: 0; translate: -1.5rem 0; filter: blur(8px) brightness(1.08); }
+  to { opacity: 1; translate: 0 0; filter: blur(0) brightness(1); }
+}
+@keyframes about-panel-in-right {
+  from { opacity: 0; translate: 1.5rem 0; filter: blur(8px) brightness(1.08); }
+  to { opacity: 1; translate: 0 0; filter: blur(0) brightness(1); }
+}
+.about-panel-in-left { animation: about-panel-in-left 0.5s ease-out both; }
+.about-panel-in-right { animation: about-panel-in-right 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .about-panel-in-left, .about-panel-in-right { animation: none; }
+}

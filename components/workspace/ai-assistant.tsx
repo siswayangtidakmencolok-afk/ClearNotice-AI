@@ -4,9 +4,13 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { AlertTriangle, ArrowUp, Bot, Loader2, RefreshCw, RotateCcw, User } from "lucide-react";
 import { WorkspaceShell } from "./workspace-shell";
 import { readJsonResponse } from "@/lib/read-json-response";
-import { answerBasisLabel, describeChatFailure, requireAnswer, type AnswerMode, type ChatAnswerPayload } from "@/lib/assistant-client";
+import { useAnnouncement } from "./announcement-provider";
+import {
+  answerBasisLabel, buildChatRequestBody, buildInvestigation, describeChatFailure, requireAnswer,
+  type AnswerBasis, type AnswerMode, type ChatAnswerPayload, type NoEvidenceReason,
+} from "@/lib/assistant-client";
 
-type Turn = { id: string; role: "user" | "assistant"; text: string; durationMs?: number; mode?: AnswerMode; provider?: string };
+type Turn = { id: string; role: "user" | "assistant"; text: string; durationMs?: number; mode?: AnswerMode; provider?: string; basis?: AnswerBasis[]; noEvidenceReason?: NoEvidenceReason };
 type Failure = { question: string; message: string; documentsOnly: boolean };
 
 const STORAGE_KEY = "clearnotice_navigator_conversation_v1";
@@ -46,6 +50,9 @@ export function AiAssistant() {
   const [elapsed, setElapsed] = useState(0);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [documentsOnly, setDocumentsOnly] = useState(false);
+  // Active announcement analysis from the Workspace (summary fields only, never the document text).
+  const { analysis, isDemo } = useAnnouncement();
+  const investigation = buildInvestigation(analysis, isDemo);
   const inFlight = useRef(false);
   const generation = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
@@ -84,19 +91,13 @@ export function AiAssistant() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: question,
-          conversationId,
-          history: history.slice(-12).map(({ role, text }) => ({ role, text })),
-          consentToAI: true,
-          requireDocuments,
-        }),
+        body: JSON.stringify(buildChatRequestBody({ message: question, conversationId, history, requireDocuments, investigation })),
         signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
       });
       const payload = await readJsonResponse<ChatAnswerPayload>(response, "The AI Assistant could not answer. Please retry.");
       const answer = requireAnswer(payload);
       if (run !== generation.current) return;
-      setTurns((current) => [...current, { id: newId(), role: "assistant", text: answer, durationMs: payload.durationMs, mode: payload.mode, provider: payload.provider }]);
+      setTurns((current) => [...current, { id: newId(), role: "assistant", text: answer, durationMs: payload.durationMs, mode: payload.mode, provider: payload.provider, basis: payload.basis, noEvidenceReason: payload.noEvidenceReason }]);
     } catch (error) {
       if (run !== generation.current) return;
       const message = describeChatFailure(error);
@@ -152,7 +153,7 @@ export function AiAssistant() {
             </button>
           </div>
           <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
-            Ask anything, or ask about announcements and documents. When relevant evidence exists in the shared ClearNotice knowledge base (Astra DB) or your uploaded documents (Neon), the answer is grounded in it with citations; otherwise the assistant answers from general AI knowledge and says so. Questions and relevant excerpts are processed by an external AI provider after consent. Verify important details against the original source.
+            Ask anything, or ask about announcements and documents. When relevant evidence exists in the shared ClearNotice knowledge base (Astra DB) or your uploaded documents (Neon), the answer is grounded in it with citations; otherwise the assistant answers from general AI knowledge and says so. Questions and relevant excerpts are processed by an external AI provider after consent.{investigation ? ` Your active analysis (“${investigation.subject}”) is used as context when your question refers to it.` : ""} Verify important details against the original source.
           </p>
         </section>
 
@@ -179,12 +180,12 @@ export function AiAssistant() {
             {turns.map((turn) => (
               <article key={turn.id} className={`flex gap-3 ${turn.role === "user" ? "justify-end" : ""}`}>
                 {turn.role === "assistant" && <Bot size={18} className="mt-1 shrink-0 text-blue-700" aria-hidden="true" />}
-                <div className={`max-w-[85%] rounded-lg px-4 py-3 text-sm leading-relaxed ${turn.role === "user" ? "bg-slate-900 text-white" : "border border-slate-200 bg-slate-50 text-slate-900"}`}>
+                <div className={`max-w-[85%] rounded-lg px-4 py-3 text-sm leading-relaxed ${turn.role === "user" ? "bg-slate-900 text-white" : turn.mode === "clarification" || turn.mode === "no_evidence" ? "border border-amber-200 bg-amber-50 text-slate-900" : "border border-slate-200 bg-slate-50 text-slate-900"}`}>
                   <span className="sr-only">{turn.role === "user" ? "You:" : "Navigator:"}</span>
                   <p className="whitespace-pre-wrap break-words">{turn.text}</p>
                   {turn.role === "assistant" && (
                     <p className="mt-2 font-mono text-[10px] text-slate-500">
-                      {answerBasisLabel(turn.mode, turn.provider)}{turn.durationMs !== undefined && <> · {Math.round(turn.durationMs / 1000)} s</>}
+                      {answerBasisLabel(turn.mode, turn.provider, turn.basis, turn.noEvidenceReason)}{turn.durationMs !== undefined && <> · {Math.round(turn.durationMs / 1000)} s</>}
                     </p>
                   )}
                 </div>

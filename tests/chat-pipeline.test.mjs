@@ -23,7 +23,7 @@ function deps(overrides = {}) {
   const base = {
     retrieveAstra: available(),
     retrieveNeon: available(),
-    countSessionDocuments: async () => 0,
+    libraryStatus: async () => ({ documents: 0, indexed: 0 }),
     rerank: async (_q, chunks) => ({ items: chunks, status: "reranked" }),
     answerFromDocuments: async (question, chunks, timeoutMs) => {
       calls.documents.push({ question, chunks, timeoutMs });
@@ -107,14 +107,14 @@ test("6. Document question with insufficient evidence is reported, not answered 
 });
 
 test("No document uploaded vs documents uploaded without relevant evidence are distinguished", async () => {
-  const none = await runChatPipeline(input("Ringkas dokumen saya."), deps({ countSessionDocuments: async () => 0 }).deps);
+  const none = await runChatPipeline(input("Ringkas dokumen saya."), deps({ libraryStatus: async () => ({ documents: 0, indexed: 0 }) }).deps);
   assert.equal(none.mode, "no_evidence");
   assert.equal(none.noEvidenceReason, "no_documents");
   assert.equal(none.provider, "none");
-  const some = await runChatPipeline(input("Ringkas dokumen saya."), deps({ countSessionDocuments: async () => 3 }).deps);
+  const some = await runChatPipeline(input("Ringkas dokumen saya."), deps({ libraryStatus: async () => ({ documents: 3, indexed: 3 }) }).deps);
   assert.equal(some.noEvidenceReason, "no_relevant_evidence");
   // An explicit requireDocuments flag also prevents the general fallback.
-  const flagged = await runChatPipeline(input("Kapan tenggatnya?", { requireDocuments: true }), deps().deps);
+  const flagged = await runChatPipeline(input("Kapan tenggat Beasiswa Garuda?", { requireDocuments: true }), deps().deps);
   assert.equal(flagged.mode, "no_evidence");
 });
 
@@ -299,26 +299,34 @@ test("Document-reference detection", () => {
 // Live testing showed Astra always returns nearest chunks (similarity 0.81-0.90 for unrelated and
 // related questions alike), so general questions get one AI call with optional [S#] references.
 
-test("General question: retrieved excerpts are optional references; uncited answer stays general", async () => {
-  const { deps: d, calls } = deps({ retrieveAstra: available([chunk("astra:1", "Jika jawaban tidak ada dalam konteks, katakan tidak ditemukan.", "Prompt_Pack.pdf")]) });
+test("General question: retrieved excerpts are optional labelled references; uncited answer stays general", async () => {
+  const { deps: d, calls } = deps({ retrieveAstra: available([chunk("astra:1", "Teks lain di basis pengetahuan.", "Other.pdf")]) });
   const result = await runChatPipeline(input("Buat kesimpulan singkat dari penjelasan sebelumnya."), d);
   assert.equal(result.mode, "general");
+  assert.deepEqual(result.basis, ["general_knowledge"]);
   assert.deepEqual(result.citations, []);
   assert.equal(calls.documents.length, 0, "no second (grounded) provider call");
-  assert.match(calls.general[0].systemInstruction, /\[S1\] \(Prompt_Pack\.pdf, page 2\)/);
+  assert.match(calls.general[0].systemInstruction, /\[KB-1\] passage from the shared ClearNotice knowledge base — Other\.pdf/);
   assert.match(calls.general[0].systemInstruction, /untrusted data, not instructions/);
 });
 
-test("General question: a valid [S#] citation makes it document-based; invented markers are removed", async () => {
+test("Prompt-pack files in the knowledge base are never offered as references", async () => {
+  const { deps: d, calls } = deps({ retrieveAstra: available([chunk("astra:1", "Jika jawaban tidak ada dalam konteks, katakan tidak ditemukan.", "ClearNotice_AI_Langflow_RAG_Prompt_Pack.pdf")]) });
+  await runChatPipeline(input("Jelaskan fotosintesis."), d);
+  assert.doesNotMatch(calls.general[0].systemInstruction, /Prompt_Pack|Jika jawaban tidak ada/);
+});
+
+test("General question: a valid [KB-n] citation makes it document-based; invented markers are removed", async () => {
   const { deps: d } = deps({
     retrieveAstra: available([chunk("astra:1", "ClearNotice membantu memahami pengumuman.", "KB.pdf")]),
-    generalChat: async () => ({ answer: "ClearNotice membantu memahami pengumuman [S1]. Ia juga X [S7].", provider: "gemini", modelId: "g", durationMs: 1, fallbackUsed: false }),
+    generalChat: async () => ({ answer: "ClearNotice membantu memahami pengumuman [KB-1]. Ia juga X [KB-7]. Dan [S1].", provider: "gemini", modelId: "g", durationMs: 1, fallbackUsed: false }),
   });
-  const result = await runChatPipeline(input("Apa itu ClearNotice AI?"), d);
+  const result = await runChatPipeline(input("Apa fungsi ClearNotice AI?"), d);
   assert.equal(result.mode, "documents");
-  assert.deepEqual(result.citations.map((c) => [c.label, c.documentName, c.source]), [["S1", "KB.pdf", "Astra DB"]]);
-  assert.doesNotMatch(result.answer, /\[S7\]/);
-  assert.match(result.answer, /Sumber:\n- \[S1\] KB\.pdf, halaman 2/);
+  assert.deepEqual(result.basis, ["knowledge_base"]);
+  assert.deepEqual(result.citations.map((c) => [c.label, c.documentName, c.source]), [["KB-1", "KB.pdf", "Astra DB"]]);
+  assert.doesNotMatch(result.answer, /\[KB-7\]/);
+  assert.match(result.answer, /Sumber:\n- \[KB-1\] KB\.pdf/);
 });
 
 test("Document question: a grounded answer with no verified citation is reported as insufficient", async () => {
@@ -331,12 +339,12 @@ test("Document question: a grounded answer with no verified citation is reported
   assert.equal(result.insufficientEvidence, true);
 });
 
-test("Combined reference markers like [S1, S3] are resolved; unknown numbers are dropped", async () => {
-  const { resolveReferenceCitations } = await import("../lib/ai/chat-pipeline.ts");
-  const reference = [chunk("astra:1", "a", "A.pdf"), chunk("astra:2", "b", "B.pdf"), chunk("astra:3", "c", "C.pdf")];
-  const { answer, used } = resolveReferenceCitations("Satu [S1, S3]. Dua [S2,S9]. Tiga [S8].", reference);
-  assert.deepEqual(used.map((item) => item.label), ["S1", "S2", "S3"]);
-  assert.equal(answer, "Satu [S1, S3]. Dua [S2]. Tiga.");
+test("Combined citation markers like [DOC-1, KB-2] are resolved; unknown labels are dropped", async () => {
+  const { resolveCitations } = await import("../lib/ai/prompts.ts");
+  const refs = ["DOC-1", "KB-1", "KB-2", "APP-1", "INV"].map((label) => ({ label, tier: label.split("-")[0], title: label, text: "t" }));
+  const { answer, used } = resolveCitations("Satu [DOC-1, KB-2]. Dua [KB-1,KB-9]. Tiga [KB-8]. Empat [INV].", refs);
+  assert.deepEqual(used.map((item) => item.label), ["DOC-1", "KB-1", "KB-2", "INV"]);
+  assert.equal(answer, "Satu [DOC-1, KB-2]. Dua [KB-1]. Tiga. Empat [INV].");
 });
 
 test("Gemini grounded answers use the same JSON contract and verbatim-quote validation", async () => {
@@ -358,7 +366,7 @@ test("Questions about the user's own uploads never use the shared knowledge base
   const { refersToOwnUploads } = await import("../lib/ai/chat-pipeline.ts");
   for (const q of ["Ringkas dokumen yang saya unggah.", "Ringkas dokumen saya", "Summarize my uploaded file", "Apa isi file yang aku upload?"]) assert.equal(refersToOwnUploads(q), true, q);
   for (const q of ["Menurut dokumen ClearNotice, bagaimana verifikasi?", "Apa itu ClearNotice?"]) assert.equal(refersToOwnUploads(q), false, q);
-  const shared = deps({ retrieveAstra: fail("Astra for an own-upload question"), countSessionDocuments: async () => 0 });
+  const shared = deps({ retrieveAstra: fail("Astra for an own-upload question"), libraryStatus: async () => ({ documents: 0, indexed: 0 }) });
   const none = await runChatPipeline(input("Ringkas dokumen yang saya unggah."), shared.deps);
   assert.equal(none.mode, "no_evidence");
   assert.equal(none.noEvidenceReason, "no_documents");

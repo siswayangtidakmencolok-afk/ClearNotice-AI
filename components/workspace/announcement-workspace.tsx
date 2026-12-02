@@ -103,6 +103,13 @@ export function AnnouncementWorkspace() {
         </span>
       );
     }
+    if (analysis?.provider === "groq" || analysis?.provider === "cloudflare") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[11px] font-semibold">
+          <span>{analysis.provider === "groq" ? "Groq" : "Cloudflare Workers AI"} Fallback ({analysis.modelId})</span>
+        </span>
+      );
+    }
     if (analysis?.provider === "openrouter") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[11px] font-semibold">
@@ -112,7 +119,7 @@ export function AnnouncementWorkspace() {
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-slate-200 text-slate-800 border border-slate-300 font-mono text-[11px] font-semibold">
-        <span>Verified Canonical Simulation</span>
+        <span>Demo sample (simulated)</span>
       </span>
     );
   };

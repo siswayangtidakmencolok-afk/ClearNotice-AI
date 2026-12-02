@@ -36,9 +36,9 @@ export type AnalysisTranslation = {
 };
 
 export type PrototypeAnalysis = {
-  provider?: "local-demo" | "gemini" | "openrouter";
+  provider?: "local-demo" | "gemini" | "openrouter" | "groq" | "cloudflare";
   modelId?: string;
-  fallbackFrom?: "gemini" | "openrouter";
+  fallbackFrom?: "gemini" | "openrouter" | "groq" | "cloudflare";
   fallbackReason?: string;
   durationMs?: number;
   overview?: {

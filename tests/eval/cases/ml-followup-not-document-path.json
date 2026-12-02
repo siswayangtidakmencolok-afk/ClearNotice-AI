@@ -1,0 +1,33 @@
+{
+  "id": "ml-followup-not-document-path",
+  "description": "Live 2026-12-01: general follow-ups were sent to the document path because Astra always returns chunks; they must stay general.",
+  "source": {
+    "origin": "live test 2026-12-01",
+    "errorClass": "RETRIEVAL_FAILURE"
+  },
+  "input": {
+    "message": "Berikan satu contoh penerapannya dalam kehidupan sehari-hari.",
+    "history": [
+      {
+        "role": "user",
+        "text": "Apa itu machine learning?"
+      },
+      {
+        "role": "assistant",
+        "text": "Machine learning adalah ..."
+      }
+    ],
+    "astra": [
+      {
+        "id": "astra:pp1",
+        "name": "ClearNotice_AI_RAG_Knowledge_Base_ID.pdf",
+        "text": "ClearNotice membantu memahami pengumuman."
+      }
+    ]
+  },
+  "expect": {
+    "mode": "general",
+    "providerCalled": true,
+    "groundedCalled": false
+  }
+}

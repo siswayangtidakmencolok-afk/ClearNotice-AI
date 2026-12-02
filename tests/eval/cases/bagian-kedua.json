@@ -1,0 +1,26 @@
+{
+  "id": "bagian-kedua",
+  "description": "\"Bisa jelaskan bagian kedua?\" keeps the previous answer in the history sent to the provider.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "CONTEXT_FAILURE"
+  },
+  "input": {
+    "message": "Bisa jelaskan bagian kedua?",
+    "history": [
+      {
+        "role": "user",
+        "text": "Apa beda machine learning dan deep learning?"
+      },
+      {
+        "role": "assistant",
+        "text": "1. Machine learning ... 2. Deep learning memakai jaringan saraf berlapis."
+      }
+    ]
+  },
+  "expect": {
+    "intent": "FOLLOW_UP",
+    "historyTurnsSent": 2,
+    "mode": "general"
+  }
+}

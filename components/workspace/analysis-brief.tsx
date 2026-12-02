@@ -92,7 +92,7 @@ export function AnalysisBriefPage() {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-blue-50 text-blue-900 border border-blue-200 font-mono text-[11px] font-semibold uppercase tracking-wider">
               <ShieldCheck size={13} className="text-blue-700" />
-              <span>Statutory Legal Intelligence</span>
+              <span>AI-assisted analysis · verify with the issuer</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono text-[11px] font-semibold uppercase tracking-wider">
               <CheckCircle size={13} className="text-emerald-700" />
@@ -101,7 +101,11 @@ export function AnalysisBriefPage() {
                   ? `Google Gemini Analysis (${analysis.modelId})`
                   : analysis.provider === "openrouter"
                     ? `OpenRouter Fallback (${analysis.modelId})`
-                    : "Canonical Synchronized Dossier (Verified)"}
+                    : analysis.provider === "groq"
+                      ? `Groq Fallback (${analysis.modelId})`
+                      : analysis.provider === "cloudflare"
+                        ? `Cloudflare Workers AI Fallback (${analysis.modelId})`
+                    : "Demo sample (simulated analysis)"}
               </span>
             </span>
           </div>

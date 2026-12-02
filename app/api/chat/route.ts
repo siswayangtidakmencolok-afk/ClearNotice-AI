@@ -6,7 +6,7 @@ import { answerFromDocuments, groundedAnswerPrompt, parseGroundedAnswer } from "
 import { generateGeminiChat } from "@/lib/ai/gemini-chat";
 import type { DocumentChunk } from "@/lib/documents/types";
 import { rerankChunks } from "@/lib/documents/rerank";
-import { listDocuments, retrieveChunks } from "@/lib/documents/store";
+import { documentLibraryStatus, retrieveChunks } from "@/lib/documents/store";
 import { getLangflowConfig, runLangflowChat } from "@/lib/ai/langflow-client";
 import { generateAssistantResponse } from "@/lib/ai/assistant-orchestrator";
 import { runChatPipeline, type ChatPipelineDeps, type SourceResult } from "@/lib/ai/chat-pipeline";
@@ -84,11 +84,14 @@ async function chat(request: Request, requestId: string) {
 
   const sessionId = session.id;
   const result = await runChatPipeline(
-    { message: parsed.message, history: parsed.history, requireDocuments: parsed.requireDocuments, sessionId, conversationId: parsed.conversationId, deadline },
+    {
+      message: parsed.message, history: parsed.history, requireDocuments: parsed.requireDocuments, sessionId, conversationId: parsed.conversationId, deadline,
+      investigation: parsed.investigation,
+    },
     {
       retrieveAstra: (question) => loadAstra(question, requestId),
       retrieveNeon: (question) => loadNeon(sessionId, question, requestId),
-      countSessionDocuments: async () => (await listDocuments(sessionId)).length,
+      libraryStatus: () => documentLibraryStatus(sessionId),
       rerank: (question, chunks) => rerankChunks(question, chunks, requestId),
       answerFromDocuments: (question, chunks, timeoutMs, stepDeadline) => groundedAnswer(question, chunks, requestId, timeoutMs, stepDeadline),
       generalChat: (input) => generateAssistantResponse({ ...input, requestId }),

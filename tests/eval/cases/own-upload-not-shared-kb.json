@@ -1,0 +1,25 @@
+{
+  "id": "own-upload-not-shared-kb",
+  "description": "Live 2026-12-02: \"Ringkas dokumen yang saya unggah\" summarised the shared knowledge base; it must search only the user uploads.",
+  "source": {
+    "origin": "live test 2026-12-02",
+    "errorClass": "RETRIEVAL_FAILURE"
+  },
+  "input": {
+    "message": "Ringkas dokumen yang saya unggah.",
+    "history": [],
+    "astra": [
+      {
+        "id": "astra:1",
+        "name": "KB.pdf",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "mode": "no_evidence",
+    "noEvidenceReason": "no_documents",
+    "astraCalled": false,
+    "providerCalled": false
+  }
+}

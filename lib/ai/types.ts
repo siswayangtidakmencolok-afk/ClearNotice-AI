@@ -1,6 +1,6 @@
 import type { GeminiAnalysis } from "@/lib/analysis-schema";
 
-export type AIProviderId = "gemini" | "openrouter";
+export type AIProviderId = "gemini" | "openrouter" | "groq" | "cloudflare";
 export type AIErrorCategory =
   | "configuration"
   | "consent_required"

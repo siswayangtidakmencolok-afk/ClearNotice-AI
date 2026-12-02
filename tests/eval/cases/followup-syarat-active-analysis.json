@@ -1,0 +1,45 @@
+{
+  "id": "followup-syarat-active-analysis",
+  "description": "\"Apa syaratnya?\" with an active scholarship analysis uses the analysis (INV) and searches with its subject, not a generic answer.",
+  "source": {
+    "origin": "brief example",
+    "errorClass": "CONTEXT_FAILURE"
+  },
+  "input": {
+    "message": "Apa syaratnya?",
+    "history": [],
+    "investigation": {
+      "subject": "Beasiswa Unggulan Nusantara 2026",
+      "category": "Scholarship",
+      "organizer": "Yayasan Contoh",
+      "isDemo": false,
+      "dates": [
+        "Pendaftaran ditutup 30 Juni 2026"
+      ],
+      "eligibility": [
+        "Mahasiswa aktif S1 semester 3-6"
+      ],
+      "requirements": [
+        "Transkrip nilai",
+        "Surat rekomendasi dosen"
+      ],
+      "costs": [],
+      "unknowns": [
+        "Jumlah penerima tidak disebutkan"
+      ]
+    }
+  },
+  "expect": {
+    "intent": "FOLLOW_UP|GENERAL_CHAT",
+    "mode": "general",
+    "providerCalled": true,
+    "usedInvestigation": true,
+    "retrievalQueryIncludes": [
+      "Beasiswa Unggulan"
+    ],
+    "systemIncludes": [
+      "[INV]",
+      "Surat rekomendasi dosen"
+    ]
+  }
+}

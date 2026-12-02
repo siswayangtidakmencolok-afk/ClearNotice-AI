@@ -208,9 +208,9 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
 
       const payload = await readJsonResponse<{
         analysis?: PrototypeAnalysis;
-        provider?: "gemini" | "openrouter";
+        provider?: "gemini" | "openrouter" | "groq" | "cloudflare";
         modelId?: string;
-        fallbackFrom?: "gemini" | "openrouter";
+        fallbackFrom?: "gemini" | "openrouter" | "groq" | "cloudflare";
         fallbackReason?: string;
       }>(response, "Analysis failed. Please retry.");
 
