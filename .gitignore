@@ -50,3 +50,6 @@ app.log
 
 # MCP client config can contain credentials
 .mcp.json
+
+# Local Netlify folder
+.netlify

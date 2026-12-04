@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { withApiRequest, withSafeSpan } from "@/lib/sentry-api";
 import { analyzeWithSelectedProvider } from "@/lib/ai/orchestrator";
+import { getDocumentProviderOrder } from "@/lib/ai/provider-order";
 import { analysisErrorResponse, consentResponse } from "@/lib/ai/provider-error-response";
 import { PART_MAX_CHARS, partPrompt } from "@/lib/analysis/chunk-plan";
+import { analysisRunId } from "@/lib/analysis/run-id";
 
 export const maxDuration = 60;
 
 /**
- * Analyses one part of a large document (lib/analysis/chunk-plan.ts) through the provider chain and
- * returns the schema-validated extraction for that part. Evidence is not mapped here: the merge step
- * maps every part's quotes against the whole document, so a part can never cite text outside it.
+ * Analyses one part of a document (lib/analysis/chunk-plan.ts; a short document is a single part) and
+ * returns the schema-validated extraction for that part. Only the document providers receive the text
+ * (getDocumentProviderOrder: no silent fallback). Evidence is not mapped here: the merge step maps
+ * every part's quotes against the whole document, so a part can never cite text outside it.
  */
 async function analyzePart(request: Request, requestId: string) {
   let payload: Record<string, unknown>;
@@ -34,9 +37,10 @@ async function analyzePart(request: Request, requestId: string) {
   }
 
   const prompt = partPrompt({ index, firstParagraph, lastParagraph, text: text.trim() }, total);
-  console.info("[Analysis part]", JSON.stringify({ requestId, index, total, firstParagraph, lastParagraph, chars: text.length }));
+  // Counts and identifiers only; the document text is never logged.
+  console.info("[Analysis part]", JSON.stringify({ requestId, runId: analysisRunId(payload.runId), index, total, firstParagraph, lastParagraph, chars: text.length }));
   try {
-    const result = await withSafeSpan("AI provider request", () => analyzeWithSelectedProvider(prompt, requestId));
+    const result = await withSafeSpan("AI provider request", () => analyzeWithSelectedProvider(prompt, requestId, undefined, { order: getDocumentProviderOrder() }));
     return NextResponse.json({
       index,
       provider: result.provider,

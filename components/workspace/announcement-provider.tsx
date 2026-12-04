@@ -8,8 +8,8 @@ import {
 } from "./demo-analysis";
 import type { PrototypeAnalysis } from "./types";
 import { readJsonResponse } from "@/lib/read-json-response";
-import { PART_TARGET_CHARS } from "@/lib/analysis/chunk-plan";
-import { analyzeInParts, type PartsProgress } from "@/lib/analysis/run-parts";
+import { analyzeInParts, sourceProblem, type PartResultCache, type PartsProgress } from "@/lib/analysis/run-parts";
+import { newAnalysisRunId } from "@/lib/analysis/run-id";
 
 const STORAGE_KEY = "clearnotice_investigation_state_v2";
 
@@ -66,8 +66,13 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
   // documents is discarded instead of being shown against the wrong source.
   const documentRunRef = useRef(0);
   const inFlightRunRef = useRef<number | null>(null);
+  // The analysis job for the current text: one run id for all of its requests, and the part results
+  // that already succeeded, so running the analysis again after a failure only sends what failed (and
+  // the merge). Dropped when the text changes and once a result is shown.
+  const jobRef = useRef<{ source: string; runId: string; parts: PartResultCache } | null>(null);
   const invalidatePendingAnalysis = () => {
     documentRunRef.current += 1;
+    jobRef.current = null;
     setIsLoading(false);
   };
 
@@ -173,11 +178,13 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
   };
 
   const prepareBrief = async () => {
-    if (!source.trim()) {
-      setError("Paste an announcement or upload a document before analyzing.");
+    // Checked before any request: empty text, or text over the limit (nothing is ever cut).
+    const problem = sourceProblem(source);
+    if (problem) {
+      setError(problem);
       return;
     }
-    // One request per document at a time: a double click must not spend provider quota twice.
+    // One analysis per document at a time: a double click must not spend provider quota twice.
     if (inFlightRunRef.current !== null && inFlightRunRef.current === documentRunRef.current) return;
 
     setIsLoading(true);
@@ -200,53 +207,33 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
     setAnalysis(null);
     setActiveEvidenceId(null);
 
+    // Same job while the text is unchanged: same run id, and part results that already succeeded are reused.
+    const job = jobRef.current?.source === source ? jobRef.current : { source, runId: newAnalysisRunId(), parts: new Map() as PartResultCache };
+    jobRef.current = job;
+
     try {
-      // Documents longer than one part are analysed part by part, then merged (lib/analysis/run-parts.ts).
-      if (source.trim().length > PART_TARGET_CHARS) {
-        const merged = await analyzeInParts({
-          source,
-          paragraphPages,
-          onProgress: (value) => { if (isCurrentRun()) setProgress(value); },
-          isCancelled: () => !isCurrentRun(),
-        });
-        if (!merged || !isCurrentRun()) return;
-        setAnalysis(merged.analysis as PrototypeAnalysis);
-        setIsEditing(false);
-        return;
-      }
-      const response = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source,
-          paragraphPages,
-          consentToAI: true,
-          consentToOpenRouter: true,
-        }),
-        signal: AbortSignal.timeout(60_000),
+      // Every document, pasted or uploaded, short or long, goes through the same pipeline: parts (a short
+      // text is one part), then the merge step that maps evidence (lib/analysis/run-parts.ts).
+      const merged = await analyzeInParts({
+        source,
+        paragraphPages,
+        cache: job.parts,
+        runId: job.runId,
+        onProgress: (value) => { if (isCurrentRun()) setProgress(value); },
+        isCancelled: () => !isCurrentRun(),
       });
-
-      const payload = await readJsonResponse<{
-        analysis?: PrototypeAnalysis;
-        provider?: "ariaseta" | "gemini" | "openrouter" | "groq" | "cloudflare";
-        modelId?: string;
-        fallbackFrom?: "ariaseta" | "gemini" | "openrouter" | "groq" | "cloudflare";
-        fallbackReason?: string;
-      }>(response, "Analysis failed. Please retry.");
-
-      if (!payload.analysis) {
-        throw new Error("The server response did not include an analysis. Please retry.");
-      }
-      if (!isCurrentRun()) return;
-
-      setAnalysis(payload.analysis);
+      if (!merged || !isCurrentRun()) return;
+      // A result is shown: running the analysis again later starts a fresh job.
+      if (jobRef.current === job) jobRef.current = null;
+      setAnalysis(merged.analysis as PrototypeAnalysis);
       setIsEditing(false);
     } catch (caughtError) {
       if (!isCurrentRun()) return;
-      console.error("[prepareBrief error]", caughtError);
+      // The message only: it never contains document text.
+      console.error("[prepareBrief error]", caughtError instanceof Error ? caughtError.message : "unknown error");
       const message = caughtError instanceof Error
         ? caughtError.name === "TimeoutError" || caughtError.name === "AbortError"
-          ? "Analysis took too long. Please try again; long documents are analysed in parts, so a retry usually completes."
+          ? "The analysis took too long to finish. Run it again: parts that were already analysed are reused, so only the rest is sent."
           : caughtError.message
         : "The announcement could not be analyzed. Please try again.";
       setError(message);

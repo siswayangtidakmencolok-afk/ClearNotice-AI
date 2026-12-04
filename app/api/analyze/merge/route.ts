@@ -7,6 +7,8 @@ import { createDeadline } from "@/lib/ai/request-deadline";
 import type { AIProviderId } from "@/lib/ai/types";
 import { documentParagraphs } from "@/lib/analysis/chunk-plan";
 import { detectConflicts, mergePartAnalyses, missingTopics, type PartResult } from "@/lib/analysis/merge-parts";
+import { analysisRunId } from "@/lib/analysis/run-id";
+import { singleDocumentResult } from "@/lib/analysis/single-result";
 import { synthesizeSummary } from "@/lib/analysis/synthesize";
 import type { PrototypeAnalysis } from "@/components/workspace/types";
 
@@ -18,14 +20,18 @@ const SUMMARY_DEADLINE_MS = 30_000;
 
 type IncomingPart = {
   index: number; firstParagraph: number; lastParagraph: number;
-  ok: boolean; provider?: string; modelId?: string; fallbackFrom?: string; analysis?: unknown; reason?: string;
+  ok: boolean; provider?: string; modelId?: string; fallbackFrom?: string; analysis?: unknown; reason?: string; durationMs?: unknown;
 };
 
 /**
- * Combines the part results of a large document into one Analysis Brief:
+ * Combines the part results of a document into one Analysis Brief:
  * merge + deduplicate (merge-parts.ts) → short summary from the merged facts → evidence mapping
  * against the whole document (quotes not found verbatim are dropped) → conflict detection →
  * coverage. Parts that failed are reported with their paragraph ranges; the result is then partial.
+ *
+ * A short document is one part that covers every paragraph. Its result is built exactly like a
+ * whole-document analysis (lib/analysis/single-result.ts): same evidence mapping, the model's own
+ * summary, unknowns and next steps, and no second AI call for a summary.
  */
 async function mergeRequest(request: Request, requestId: string) {
   let payload: Record<string, unknown>;
@@ -49,7 +55,7 @@ async function mergeRequest(request: Request, requestId: string) {
   const text = source.trim();
   const totalParagraphs = documentParagraphs(text).length;
   const inRange = (value: unknown) => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= totalParagraphs;
-  const okParts: Array<PartResult & { provider: AIProviderId; modelId: string; fallbackFrom?: AIProviderId }> = [];
+  const okParts: Array<PartResult & { provider: AIProviderId; modelId: string; fallbackFrom?: AIProviderId; durationMs?: number }> = [];
   const failedParts: NonNullable<PrototypeAnalysis["coverage"]>["failedParts"] = [];
   for (const raw of parts as IncomingPart[]) {
     if (!raw || typeof raw !== "object" || !Number.isInteger(raw.index) || !inRange(raw.firstParagraph) || !inRange(raw.lastParagraph) || raw.lastParagraph < raw.firstParagraph) {
@@ -59,13 +65,35 @@ async function mergeRequest(request: Request, requestId: string) {
     const parsed = raw.ok ? geminiAnalysisSchema.safeParse(raw.analysis) : undefined;
     const provider = PROVIDERS.has(raw.provider as AIProviderId) ? raw.provider as AIProviderId : undefined;
     if (parsed?.success && provider) {
-      okParts.push({ index: raw.index, firstParagraph: raw.firstParagraph, lastParagraph: raw.lastParagraph, analysis: parsed.data, provider, modelId: String(raw.modelId ?? "").slice(0, 120), fallbackFrom: PROVIDERS.has(raw.fallbackFrom as AIProviderId) ? raw.fallbackFrom as AIProviderId : undefined });
+      const durationMs = typeof raw.durationMs === "number" && Number.isFinite(raw.durationMs) && raw.durationMs >= 0 && raw.durationMs <= 600_000 ? Math.round(raw.durationMs) : undefined;
+      okParts.push({ index: raw.index, firstParagraph: raw.firstParagraph, lastParagraph: raw.lastParagraph, analysis: parsed.data, provider, modelId: String(raw.modelId ?? "").slice(0, 120), fallbackFrom: PROVIDERS.has(raw.fallbackFrom as AIProviderId) ? raw.fallbackFrom as AIProviderId : undefined, durationMs });
     } else {
       failedParts.push({ index: raw.index, firstParagraph: raw.firstParagraph, lastParagraph: raw.lastParagraph, reason: (raw.ok ? "The part result was invalid." : String(raw.reason ?? "The part could not be analysed.")).slice(0, 300) });
     }
   }
   if (!okParts.length) {
     return NextResponse.json({ error: "No part of the document could be analysed, so no result was produced.", category: "provider_service_failure", failedParts }, { status: 503 });
+  }
+  const runId = analysisRunId(payload.runId);
+
+  // One part covering the whole document: the same result as a whole-document analysis.
+  const only = okParts[0];
+  if (parts.length === 1 && okParts.length === 1 && only.firstParagraph === 1 && only.lastParagraph === totalParagraphs) {
+    try {
+      const analysis = withSafeSpan("Evidence mapping", () => singleDocumentResult({
+        source: text,
+        paragraphPages: (paragraphPages as Array<number | null> | undefined) ?? [],
+        analysis: only.analysis,
+        provider: only.provider,
+        modelId: only.modelId,
+        fallbackFrom: only.fallbackFrom,
+        durationMs: only.durationMs,
+      }));
+      console.info("[Analysis merge]", JSON.stringify({ requestId, runId, parts: 1, failedParts: 0, providers: [only.provider], summary: "single-part", conflicts: analysis.conflicts?.length ?? 0, verified: analysis.quality?.verifiedFindings, omitted: analysis.quality?.omittedFindings }));
+      return NextResponse.json({ provider: only.provider, modelId: only.modelId, fallbackFrom: only.fallbackFrom, analysis });
+    } catch (error) {
+      return analysisErrorResponse(error, requestId);
+    }
   }
 
   try {
@@ -104,7 +132,7 @@ async function mergeRequest(request: Request, requestId: string) {
       overLimitItems: overCap || undefined,
     };
     if (analysis.quality && (failedParts.length || overCap)) analysis.quality.status = "partial";
-    console.info("[Analysis merge]", JSON.stringify({ requestId, parts: analysis.coverage.parts, failedParts: failedParts.length, providers: analysis.coverage.providers, summary: summary ? summary.provider : "first-part", conflicts: analysis.conflicts.length, verified: analysis.quality?.verifiedFindings, omitted: analysis.quality?.omittedFindings }));
+    console.info("[Analysis merge]", JSON.stringify({ requestId, runId, parts: analysis.coverage.parts, failedParts: failedParts.length, providers: analysis.coverage.providers, summary: summary ? summary.provider : "first-part", conflicts: analysis.conflicts.length, verified: analysis.quality?.verifiedFindings, omitted: analysis.quality?.omittedFindings }));
     return NextResponse.json({ provider, modelId, fallbackFrom, analysis });
   } catch (error) {
     return analysisErrorResponse(error, requestId);

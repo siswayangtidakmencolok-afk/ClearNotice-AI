@@ -11,9 +11,8 @@ import type { AIErrorCategory, AIProviderId } from "./types.ts";
 export const DEFAULT_PROVIDER_ORDER: AIProviderId[] = ["ariaseta", "gemini", "groq", "cloudflare", "openrouter"];
 const KNOWN = new Set<AIProviderId>(DEFAULT_PROVIDER_ORDER);
 
-export function getProviderOrder(env: Record<string, string | undefined> = process.env): AIProviderId[] {
-  const raw = env.AI_PROVIDER_ORDER?.trim();
-  if (!raw) return [...DEFAULT_PROVIDER_ORDER];
+/** Known provider names from a comma-separated list, in order, without duplicates. */
+function parseOrder(raw: string): AIProviderId[] {
   const order: AIProviderId[] = [];
   const ignored: string[] = [];
   for (const entry of raw.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean)) {
@@ -23,7 +22,27 @@ export function getProviderOrder(env: Record<string, string | undefined> = proce
   if (ignored.length) {
     console.warn("[AI provider order]", JSON.stringify({ ignored, reason: "not an integrated provider (grok has no integration in ClearNotice)" }));
   }
+  return order;
+}
+
+export function getProviderOrder(env: Record<string, string | undefined> = process.env): AIProviderId[] {
+  const raw = env.AI_PROVIDER_ORDER?.trim();
+  if (!raw) return [...DEFAULT_PROVIDER_ORDER];
+  const order = parseOrder(raw);
   return order.length ? order : [...DEFAULT_PROVIDER_ORDER];
+}
+
+/**
+ * Providers that may receive document text: analysis parts and the merge summary (which is built
+ * from facts extracted from the document). Document text is never handed to a fallback provider
+ * automatically. By default only the primary provider (the first entry of AI_PROVIDER_ORDER, Ariaseta
+ * by default) is used; when it fails, the user sees the error and can retry. A deployment that accepts
+ * fallback for documents lists the providers explicitly in DOCUMENT_PROVIDER_ORDER, e.g. "ariaseta,gemini".
+ */
+export function getDocumentProviderOrder(env: Record<string, string | undefined> = process.env): AIProviderId[] {
+  const raw = env.DOCUMENT_PROVIDER_ORDER?.trim();
+  const explicit = raw ? parseOrder(raw) : [];
+  return explicit.length ? explicit : [getProviderOrder(env)[0]];
 }
 
 /**

@@ -23,7 +23,8 @@ export function withRetryHint(message: string, retryAt: string | undefined, form
   return `${message} You can try again after ${formatTime(time)}.`;
 }
 
-function describeNonJson(status: number) {
+/** Message for a response that is not JSON: a platform error page (gateway timeout, outage) rather than an API answer. */
+export function describeNonJson(status: number) {
   if (status === 502 || status === 503 || status === 504) {
     return `The server did not finish the request in time or was unavailable (HTTP ${status}). No analysis was produced. Please try again.`;
   }

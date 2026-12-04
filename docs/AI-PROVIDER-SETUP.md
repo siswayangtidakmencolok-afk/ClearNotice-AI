@@ -4,16 +4,17 @@
 
 | Workflow | Provider order |
 |---|---|
-| Announcement analysis (`/api/analyze`) | `AI_PROVIDER_ORDER`, default Ariaseta → Gemini → Groq → Cloudflare Workers AI → OpenRouter free models (`lib/ai/orchestrator.ts`) |
-| AI Assistant chat (`/api/chat`), general and grounded answers | Same order (`lib/ai/assistant-orchestrator.ts`); Gemini also retries `GEMINI_FALLBACK_MODEL` |
+| Document analysis, pasted or uploaded (`/api/analyze/part`, the summary in `/api/analyze/merge`, `/api/analyze`) | `DOCUMENT_PROVIDER_ORDER`; default: only the first provider of `AI_PROVIDER_ORDER` (Ariaseta). Document text is never handed to a fallback provider automatically (`getDocumentProviderOrder`, `lib/ai/provider-order.ts`) |
+| AI Assistant chat (`/api/chat`), general and grounded answers | `AI_PROVIDER_ORDER`, default Ariaseta → Gemini → Groq → Cloudflare Workers AI → OpenRouter free models (`lib/ai/assistant-orchestrator.ts`); Gemini also retries `GEMINI_FALLBACK_MODEL` |
 | Ask Your Documents, Multi-Document Investigation | OpenRouter free models only |
 
-The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; empty, malformed, truncated or schema-invalid output counts as a provider failure and the next provider is tried. Quotations that are not found in the source are omitted. A failed analysis is reported as an error only after every configured provider failed or was skipped. No sample or demo analysis is ever substituted for a failed request.
+The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; empty, malformed, truncated or schema-invalid output counts as a provider failure and the next provider is tried. Quotations that are not found in the source are omitted. A failed analysis is reported as an error only after every provider allowed for that request failed or was skipped. No sample or demo analysis is ever substituted for a failed request.
 
 ### Provider order and failure handling (Phase 3, 2026-12-03)
 
-- `AI_PROVIDER_ORDER` (server-side, optional) sets one order for analysis and the Assistant (`lib/ai/provider-order.ts`). Unknown names, including `grok` (no xAI integration exists), are ignored with a warning.
-- Fallback to the next provider happens on timeout, 5xx/unavailable, 429, 402/insufficient balance, model or endpoint not found (404), and empty, malformed or schema-invalid output. Providers are called one at a time, never in parallel, and never twice in one request.
+- `AI_PROVIDER_ORDER` (server-side, optional) sets the order for the Assistant; its first entry is the default document provider (`lib/ai/provider-order.ts`). Unknown names, including `grok` (no xAI integration exists), are ignored with a warning.
+- `DOCUMENT_PROVIDER_ORDER` (server-side, optional) lists the providers that may receive document text. When it is unset, only the primary provider is used, and a failure is reported to the user instead of sending the document elsewhere.
+- When an order lists more than one provider, fallback to the next provider happens on timeout, 5xx/unavailable, 429, 402/insufficient balance, model or endpoint not found (404), and empty, malformed or schema-invalid output. Providers are called one at a time, never in parallel, and never twice in one request.
 - 401/403 (authentication or permission) and 402 (payment required) are not retried: the provider is skipped without a call for 10 minutes on that server instance.
 - Grounded Assistant answers must be valid JSON; citations whose quote is not verbatim in its chunk are dropped, and an answer without a verified citation is marked as insufficient evidence.
 
@@ -58,7 +59,7 @@ OpenRouter states that adding account credits raises the free-model daily limit.
 Measured: Ariaseta writes about 55-60 output tokens per second, so a single request for a long document runs out of time on output, not input. The 27,526-character test guide timed out as one request on every provider. Documents longer than 3,000 characters are therefore analysed in parts:
 
 1. **Plan** (`lib/analysis/chunk-plan.ts`): the text is split on paragraph boundaries (the same paragraph numbering the evidence mapper uses) into parts of about 3,000 characters. A paragraph longer than that is split at sentence, then word boundaries and keeps its paragraph number. Nothing is truncated; the UI limit (120,000 characters) is independent of provider limits.
-2. **Analyse parts** (`/api/analyze/part`, browser-driven by `lib/analysis/run-parts.ts`): up to 5 parts run in parallel, each its own function call with the full provider chain and deadline. This keeps every call under the Netlify 60 s limit. Parts that fail for a retryable reason (timeout, 5xx, 429, network, 413) get one second round as smaller halves. A part that cannot be halved is resent once only for transient failures. Authentication, payment and configuration failures are not retried.
+2. **Analyse parts** (`/api/analyze/part`, browser-driven by `lib/analysis/run-parts.ts`): up to 5 parts run in parallel, each its own function call with the document providers and its own deadline. This keeps every call under the Netlify 60 s limit. Parts that fail for a retryable reason (timeout, 5xx, 429, network, 413) get one second round as smaller halves. A part that cannot be halved is resent once only for transient failures. Authentication, payment and configuration failures are not retried.
 3. **Merge** (`/api/analyze/merge`): part results are re-validated against the schema, merged and de-duplicated (`lib/analysis/merge-parts.ts`), summarised from the extracted facts only (`lib/analysis/synthesize.ts`), and mapped to evidence against the **whole** document. Quotes that are not found verbatim are dropped and counted.
 4. **Conflicts:** when the document states different values for the same deadline or funding maximum in different places (each with its own citation), both statements are kept, marked "needs verification", and listed together in the brief. Conditional add-ons ("tambahan dana hingga ...") are not treated as conflicts.
 5. **Coverage:** the result reports analysed / total paragraphs, the number of parts, the providers used and the paragraph ranges of any part that still failed. A result with failed parts or omitted items is labelled **partial** with the reasons; a run where every part fails produces an error, never a result.
@@ -67,11 +68,26 @@ Live results on 2026-12-03 for the 27,526-character fixture (`tests/fixtures/doc
 
 Limitations: learned size limits and failure blocks are per server instance (in memory). A 120,000-character document needs about 40 parts and takes several minutes. Conflict detection covers deadlines and funding maximums only.
 
+## Pasted and short texts (2026-12-04)
+
+Texts of up to 3,000 characters used to be analysed in one `/api/analyze` request that ran the whole provider chain inside one function call. A failed request was measured at 51 s (Ariaseta timeout 33 s, Gemini 15 s, Groq 3 s), and the request deadline is 55 s, close to the platform's function limit. When the function was stopped, the platform returned its own HTTP 504 page, and there was no retry or partial result.
+
+Now every text, pasted or uploaded, short or long, uses the parts pipeline above:
+
+- A short text is one part. The merge step builds the result exactly like a whole-document analysis (`lib/analysis/single-result.ts`): same evidence mapping and checks, and the model's own summary, unknowns and next steps. It makes no second AI call.
+- A part only goes to the document providers, so one request holds at most one provider attempt (Ariaseta: at most 42 s).
+- A part answered with a platform error page (502/503/504, not JSON) is retried once in smaller pieces, like any other timeout. The pieces are whole paragraphs of about half the size, so usually two or three. The pieces of a one-part text are analysed as parts 1..n of n.
+- Empty text or text over 120,000 characters is rejected in the browser before any request; nothing is cut.
+- Part results that succeeded are kept in the browser for the same text until a result is shown. Running the analysis again after a failure sends only the failed parts and the merge. Changing the text starts a new job.
+- All requests of one job carry the same `runId` (logged with counts only, never text).
+- `/api/analyze` is no longer used by the workspace. It is kept for API clients and returns the same result shape.
+
 ## Environment variables
 
 | Variable | Required | Notes |
 |---|---|---|
 | `AI_PROVIDER_ORDER` | No | Comma-separated provider ids; see above. |
+| `DOCUMENT_PROVIDER_ORDER` | No | Providers that may receive document text, comma-separated. Default: the first provider of `AI_PROVIDER_ORDER` only (no automatic fallback for documents). |
 | `ANALYSIS_DEADLINE_MS` | No | Time budget per analysis request (per part for long documents), 15000-58000 ms, default 55000. Keep it below the platform's function limit. |
 | `ARIASETA_MAX_REQUEST_TOKENS`, `GEMINI_MAX_REQUEST_TOKENS`, `GROQ_MAX_REQUEST_TOKENS`, `CLOUDFLARE_MAX_REQUEST_TOKENS`, `OPENROUTER_MAX_REQUEST_TOKENS` | No | Estimated request size limit per provider (defaults 32000 / 120000 / 8000 / 24000 / 32000). |
 | `ARIASETA_API_KEY` | For Ariaseta | Server-only secret. |
