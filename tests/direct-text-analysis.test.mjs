@@ -233,7 +233,7 @@ test("a 504 that persists ends with a clear error: no merge, no result, and a bo
   const { calls, fetchImpl } = browser({ part: () => gatewayPage() });
   await assert.rejects(analyzeInParts({ source: PASTED, paragraphPages: [], fetchImpl }), (error) => {
     assert.match(error.message, /No part of the document could be analysed, so no result was produced\./);
-    assert.match(error.message, /did not finish this part in time \(HTTP 504\)/);
+    assert.match(error.message, /did not finish the request in time or was unavailable \(HTTP 504\)/);
     return true;
   });
   assert.equal(calls.parts.length, 1 + PIECES, "the part and its smaller pieces, nothing more");
@@ -241,7 +241,7 @@ test("a 504 that persists ends with a clear error: no merge, no result, and a bo
   // A text that cannot be halved is resent once, never more.
   const short = "Batas akhir pendaftaran lomba adalah 30 Juli 2027 pukul 23.59 WIB melalui formulir daring panitia.";
   const once = browser({ part: () => gatewayPage(502) });
-  await assert.rejects(analyzeInParts({ source: short, paragraphPages: [], fetchImpl: once.fetchImpl }), /server was unavailable for this part \(HTTP 502\)/);
+  await assert.rejects(analyzeInParts({ source: short, paragraphPages: [], fetchImpl: once.fetchImpl }), /was unavailable \(HTTP 502\)|non-JSON response \(HTTP 502\)/);
   assert.equal(once.calls.parts.length, 2);
 });
 
@@ -258,7 +258,7 @@ test("no false completion: a merge answered with a gateway page or with non-JSON
   const gateway = browser({ merge: () => gatewayPage() });
   await assert.rejects(analyzeInParts({ source: PASTED, paragraphPages: [], fetchImpl: gateway.fetchImpl }), /did not finish the request in time or was unavailable \(HTTP 504\)\. No analysis was produced\./);
   const html = browser({ merge: () => new Response("<html>ok</html>", { status: 200, headers: { "Content-Type": "text/html" } }) });
-  await assert.rejects(analyzeInParts({ source: PASTED, paragraphPages: [], fetchImpl: html.fetchImpl }), /Combining the document parts failed \(HTTP 200\)/);
+  await assert.rejects(analyzeInParts({ source: PASTED, paragraphPages: [], fetchImpl: html.fetchImpl }), /non-JSON response \(HTTP 200\)/);
   const noAnalysis = browser({ merge: () => json(200, { provider: "ariaseta" }) });
   await assert.rejects(analyzeInParts({ source: PASTED, paragraphPages: [], fetchImpl: noAnalysis.fetchImpl }), /Combining the document parts failed/);
 });

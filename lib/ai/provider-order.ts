@@ -33,16 +33,36 @@ export function getProviderOrder(env: Record<string, string | undefined> = proce
 }
 
 /**
+ * Whether a provider has the credentials it needs, decided from environment variables only (no
+ * network call). Used to pick the document provider when DOCUMENT_PROVIDER_ORDER is not set.
+ */
+export function isProviderConfigured(id: AIProviderId, env: Record<string, string | undefined> = process.env): boolean {
+  const present = (value: string | undefined) => Boolean(value?.trim());
+  switch (id) {
+    case "ariaseta": return present(env.ARIASETA_API_KEY);
+    case "gemini": return present(env.GEMINI_API_KEY);
+    case "groq": return present(env.GROQ_API_KEY);
+    case "cloudflare": return present(env.CLOUDFLARE_API_TOKEN) && present(env.CLOUDFLARE_ACCOUNT_ID);
+    case "openrouter": return present(env.OPENROUTER_API_KEY);
+    default: return false;
+  }
+}
+
+/**
  * Providers that may receive document text: analysis parts and the merge summary (which is built
  * from facts extracted from the document). Document text is never handed to a fallback provider
- * automatically. By default only the primary provider (the first entry of AI_PROVIDER_ORDER, Ariaseta
- * by default) is used; when it fails, the user sees the error and can retry. A deployment that accepts
- * fallback for documents lists the providers explicitly in DOCUMENT_PROVIDER_ORDER, e.g. "ariaseta,gemini".
+ * automatically. By default the first provider of AI_PROVIDER_ORDER that is actually configured is
+ * used — still exactly one provider, so pasted text is never silently re-sent elsewhere, but a
+ * deployment that configures only Gemini/Groq/Cloudflare/OpenRouter can still analyse documents
+ * instead of failing on an unconfigured primary. A deployment that accepts fallback for documents
+ * lists the providers explicitly in DOCUMENT_PROVIDER_ORDER, e.g. "ariaseta,gemini".
  */
 export function getDocumentProviderOrder(env: Record<string, string | undefined> = process.env): AIProviderId[] {
   const raw = env.DOCUMENT_PROVIDER_ORDER?.trim();
   const explicit = raw ? parseOrder(raw) : [];
-  return explicit.length ? explicit : [getProviderOrder(env)[0]];
+  if (explicit.length) return explicit;
+  const order = getProviderOrder(env);
+  return [order.find((id) => isProviderConfigured(id, env)) ?? order[0]];
 }
 
 /**
