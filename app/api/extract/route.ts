@@ -1,4 +1,3 @@
-import mammoth from "mammoth";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -6,6 +5,7 @@ import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
 import { pdfPageParagraphs } from "@/lib/documents/pdf-paragraphs";
+import { docxParagraphs } from "@/lib/documents/docx-text";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const MIN_PDF_TEXT_CHARS = 40;
@@ -57,8 +57,8 @@ async function extractRequest(request: Request) {
         }
       }
     } else if (extension === "docx") {
-      const extracted = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
-      paragraphs = extracted.value.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean);
+      // Table rows stay one paragraph each ("cell | cell | cell"); see lib/documents/docx-text.ts.
+      paragraphs = await docxParagraphs(Buffer.from(bytes));
       paragraphPages = paragraphs.map(() => null);
     } else {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\r\n?/g, "\n");

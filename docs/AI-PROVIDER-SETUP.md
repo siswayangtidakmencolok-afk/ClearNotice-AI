@@ -4,22 +4,31 @@
 
 | Workflow | Provider order |
 |---|---|
-| Announcement analysis (`/api/analyze`) | Gemini → Groq → Cloudflare Workers AI → OpenRouter free models (`lib/ai/orchestrator.ts`) |
-| AI Assistant chat (`/api/chat`) | Gemini (+ `GEMINI_FALLBACK_MODEL`) → OpenRouter; grounded answers Gemini → OpenRouter |
+| Announcement analysis (`/api/analyze`) | `AI_PROVIDER_ORDER`, default Ariaseta → Gemini → Groq → Cloudflare Workers AI → OpenRouter free models (`lib/ai/orchestrator.ts`) |
+| AI Assistant chat (`/api/chat`), general and grounded answers | Same order (`lib/ai/assistant-orchestrator.ts`); Gemini also retries `GEMINI_FALLBACK_MODEL` |
 | Ask Your Documents, Multi-Document Investigation | OpenRouter free models only |
 
 The application sends source text to a provider only after the user gives consent. Every provider response is parsed and validated against the ClearNotice schema; empty, malformed, truncated or schema-invalid output counts as a provider failure and the next provider is tried. Quotations that are not found in the source are omitted. A failed analysis is reported as an error only after every configured provider failed or was skipped. No sample or demo analysis is ever substituted for a failed request.
+
+### Provider order and failure handling (Phase 3, 2026-12-03)
+
+- `AI_PROVIDER_ORDER` (server-side, optional) sets one order for analysis and the Assistant (`lib/ai/provider-order.ts`). Unknown names, including `grok` (no xAI integration exists), are ignored with a warning.
+- Fallback to the next provider happens on timeout, 5xx/unavailable, 429, 402/insufficient balance, model or endpoint not found (404), and empty, malformed or schema-invalid output. Providers are called one at a time, never in parallel, and never twice in one request.
+- 401/403 (authentication or permission) and 402 (payment required) are not retried: the provider is skipped without a call for 10 minutes on that server instance.
+- Grounded Assistant answers must be valid JSON; citations whose quote is not verbatim in its chunk are dropped, and an answer without a verified citation is marked as insufficient evidence.
 
 ### Analysis provider chain
 
 | Order | Provider | Model (verified 2026-12-02) | Request settings | Timeout |
 |---|---|---|---|---|
+| 0 | Ariaseta Router | `qwen3.7-plus` (verified 2026-12-03) | strict `json_schema`, `enable_thinking: false`, `max_tokens: 8000` | 42 s (measured 31–40 s per one-page notice, ~1,700–2,100 output tokens) |
 | 1 | Gemini | `GEMINI_MODEL` | existing SDK call | 19 s while a fallback is usable, else 35 s |
 | 2 | Groq | `openai/gpt-oss-20b` | `reasoning_effort: "low"`, `include_reasoning: false`, `json_schema` with `strict: false` (Groq rejected its own strict-mode output for this schema: `json_validate_failed`) | 20 s |
 | 3 | Cloudflare Workers AI | `@cf/mistralai/mistral-small-3.1-24b-instruct` | strict `json_schema`, `max_tokens: 8000` | 30 s |
 | 4 | OpenRouter | `baidu/ernie-5.5-flash-preview:free` | strict `json_schema`, `reasoning: { effort: "low", exclude: true }` (fixes reasoning using the whole output budget) | up to 45 s |
 
-- All attempts share one 55-second deadline; a provider is not started with less than 8 seconds left, and later providers keep 12 seconds while an earlier one runs.
+- All attempts share one deadline (`ANALYSIS_DEADLINE_MS`, default 55 s). While a usable fallback remains, one attempt gets at most 80 % of the deadline (Ariaseta keeps its 42 s cap), and its timeout leaves the next provider its minimum plus 1 s. Minimums: Ariaseta 15 s, Gemini 10 s, Groq 5 s, Cloudflare 20 s, OpenRouter 15 s. A provider is not started when less than its minimum remains; the failure summary then says "Too little time remained". An attempt's timeout never exceeds the time left.
+- Before a call, the request size is estimated (document + instructions + schema + about 3,000 output tokens, ~3.5 characters per token). A provider whose limit (`<PROVIDER>_MAX_REQUEST_TOKENS`) is lower is skipped without a call and reported as `request_too_large`. An HTTP 413 lowers that provider's limit to 80 % of the rejected estimate for 30 minutes on that server instance, so the same request is never sent to it unchanged again.
 - No provider is retried within a request. Any failure except missing consent moves to the next provider. A provider without credentials or with an invalid/deprecated model is skipped without a network call.
 - A provider-stated daily-quota reset (Gemini, OpenRouter) is remembered per server instance, and that provider is skipped until then.
 - Logs contain provider, category, status, duration and request id only.
@@ -44,10 +53,30 @@ When a daily quota error is received, the server remembers it until the provider
 
 OpenRouter states that adding account credits raises the free-model daily limit. ClearNotice never buys credits or routes to a paid model; raising limits is an account decision for the owner.
 
+## Large documents (Phase 3.1, 2026-12-03)
+
+Measured: Ariaseta writes about 55-60 output tokens per second, so a single request for a long document runs out of time on output, not input. The 27,526-character test guide timed out as one request on every provider. Documents longer than 3,000 characters are therefore analysed in parts:
+
+1. **Plan** (`lib/analysis/chunk-plan.ts`): the text is split on paragraph boundaries (the same paragraph numbering the evidence mapper uses) into parts of about 3,000 characters. A paragraph longer than that is split at sentence, then word boundaries and keeps its paragraph number. Nothing is truncated; the UI limit (120,000 characters) is independent of provider limits.
+2. **Analyse parts** (`/api/analyze/part`, browser-driven by `lib/analysis/run-parts.ts`): up to 5 parts run in parallel, each its own function call with the full provider chain and deadline. This keeps every call under the Netlify 60 s limit. Parts that fail for a retryable reason (timeout, 5xx, 429, network, 413) get one second round as smaller halves. A part that cannot be halved is resent once only for transient failures. Authentication, payment and configuration failures are not retried.
+3. **Merge** (`/api/analyze/merge`): part results are re-validated against the schema, merged and de-duplicated (`lib/analysis/merge-parts.ts`), summarised from the extracted facts only (`lib/analysis/synthesize.ts`), and mapped to evidence against the **whole** document. Quotes that are not found verbatim are dropped and counted.
+4. **Conflicts:** when the document states different values for the same deadline or funding maximum in different places (each with its own citation), both statements are kept, marked "needs verification", and listed together in the brief. Conditional add-ons ("tambahan dana hingga ...") are not treated as conflicts.
+5. **Coverage:** the result reports analysed / total paragraphs, the number of parts, the providers used and the paragraph ranges of any part that still failed. A result with failed parts or omitted items is labelled **partial** with the reasons; a run where every part fails produces an error, never a result.
+
+Live results on 2026-12-03 for the 27,526-character fixture (`tests/fixtures/documents/panduan-hibah-talenta-digital-27k.txt`, 161 paragraphs): 10 parts, 59-65 s end to end, 161/161 paragraphs analysed, 135-156 verified findings with every quote verbatim, and both deliberate conflicts (deadline 14 vs 13 Agustus 2027; funding Rp 50 jt vs Rp 55 jt) detected. One run was labelled partial because one model quote could not be verified and was omitted.
+
+Limitations: learned size limits and failure blocks are per server instance (in memory). A 120,000-character document needs about 40 parts and takes several minutes. Conflict detection covers deadlines and funding maximums only.
+
 ## Environment variables
 
 | Variable | Required | Notes |
 |---|---|---|
+| `AI_PROVIDER_ORDER` | No | Comma-separated provider ids; see above. |
+| `ANALYSIS_DEADLINE_MS` | No | Time budget per analysis request (per part for long documents), 15000-58000 ms, default 55000. Keep it below the platform's function limit. |
+| `ARIASETA_MAX_REQUEST_TOKENS`, `GEMINI_MAX_REQUEST_TOKENS`, `GROQ_MAX_REQUEST_TOKENS`, `CLOUDFLARE_MAX_REQUEST_TOKENS`, `OPENROUTER_MAX_REQUEST_TOKENS` | No | Estimated request size limit per provider (defaults 32000 / 120000 / 8000 / 24000 / 32000). |
+| `ARIASETA_API_KEY` | For Ariaseta | Server-only secret. |
+| `ARIASETA_BASE_URL` | No | Defaults to `https://router.ariaseta.com/v1`; must be HTTPS. |
+| `ARIASETA_MODEL` | No | Defaults to `qwen3.7-plus`. |
 | `GEMINI_API_KEY` | For Gemini | Server-only secret. |
 | `GEMINI_MODEL` | No | Defaults to `gemini-3.8-flash`. |
 | `OPENROUTER_API_KEY` | For the fallback and document Q&A | Server-only secret. |
@@ -71,7 +100,7 @@ In **Site configuration → Environment variables**:
 
 Check before relying on production:
 
-- **Function time limit.** An analysis takes up to ~55 seconds by design. Confirm in the Netlify dashboard (and your plan's limits) that synchronous functions for this site may run that long. If the platform stops the function first, the browser receives a platform error page instead of JSON; the workspace then reports the HTTP status and reference ID rather than a parsing error.
+- **Function time limit.** Each analysis request (and each part of a long document) takes up to ~55 seconds by design; long documents make several such requests from the browser, never one long one. Confirm in the Netlify dashboard (and your plan's limits) that synchronous functions for this site may run that long. If the platform stops the function first, the browser receives a platform error page instead of JSON; the workspace then reports the HTTP status and reference ID rather than a parsing error.
 - **Quota.** With free tiers, the whole site can run roughly 20 Gemini and 50 OpenRouter analyses per day, and each retry also counts.
 
 ## Error categories shown to users
@@ -83,8 +112,13 @@ Check before relying on production:
 | `authentication_or_permission` | Key rejected (401/403) | Check server credentials |
 | `provider_service_failure` | Provider 5xx / outage | Try again later |
 | `timeout` | No response within the budget | Includes the actual limit in seconds |
+| `request_too_large` | HTTP 413, or the estimate exceeds the provider's limit | The request is not resent unchanged; long documents are split into smaller parts |
+| `payment_required` | HTTP 402 / insufficient balance | Provider skipped for 10 minutes |
+| `model_or_endpoint_not_found` | HTTP 404 / invalid or retired model | Provider skipped |
 | `invalid_json`, `json_validation`, `invalid_response` | Output was incomplete or did not match the schema | The result was rejected; retry |
 | `configuration` | Key or model setting missing/invalid | Server configuration message |
+
+Names used in the Phase 3.1 specification map to these categories: rate_limit = `usage_limit`, insufficient_balance = `payment_required`, authentication_failure and model_permission_failure = `authentication_or_permission`, invalid_model = `model_or_endpoint_not_found`, invalid_response = `invalid_json` / `json_validation` / `invalid_response`, provider_service_failure and timeout and request_too_large unchanged.
 
 If every configured provider fails, the API returns one error that names each provider's reason and an `attempts` list (provider, outcome, category, status, symbolic code, reset time). The response includes `Retry-After` when a reset time is known. The client never retries automatically and ignores duplicate submissions while a request is running.
 

@@ -35,6 +35,9 @@ export const geminiAnalysisSchema = z.object({
   })).max(20),
   eligibility: z.array(quotedFinding).max(40),
   requirements: z.array(quotedFinding).max(40),
+  // Added in Phase 3; defaults keep older provider output valid.
+  teamRequirements: z.array(quotedFinding).max(20).default([]),
+  submissionSteps: z.array(quotedFinding).max(30).default([]),
   costsAndFees: z.array(quotedFinding).max(30),
   actionItems: z.array(quotedFinding).max(40),
   warnings: z.array(quotedFinding).max(40),
@@ -83,6 +86,8 @@ export const geminiAnalysisJsonSchema = {
     } },
     eligibility: { type: "array", maxItems: 40, items: { "$ref": "#/$defs/quotedFinding" } },
     requirements: { type: "array", maxItems: 40, items: { "$ref": "#/$defs/quotedFinding" } },
+    teamRequirements: { type: "array", maxItems: 20, items: { "$ref": "#/$defs/quotedFinding" } },
+    submissionSteps: { type: "array", maxItems: 30, items: { "$ref": "#/$defs/quotedFinding" } },
     costsAndFees: { type: "array", maxItems: 30, items: { "$ref": "#/$defs/quotedFinding" } },
     actionItems: { type: "array", maxItems: 40, items: { "$ref": "#/$defs/quotedFinding" } },
     warnings: { type: "array", maxItems: 40, items: { "$ref": "#/$defs/quotedFinding" } },
@@ -99,7 +104,7 @@ export const geminiAnalysisJsonSchema = {
       }, required: ["sourceLanguage", "needed", "summary", "keyPoints"],
     },
   },
-  required: ["overview", "announcementType", "keyFacts", "importantDates", "eligibility", "requirements", "costsAndFees", "actionItems", "warnings", "unknowns", "nextSteps", "benefits", "contacts", "translation"],
+  required: ["overview", "announcementType", "keyFacts", "importantDates", "eligibility", "requirements", "teamRequirements", "submissionSteps", "costsAndFees", "actionItems", "warnings", "unknowns", "nextSteps", "benefits", "contacts", "translation"],
   $defs: {
     quotedFinding: {
       type: "object",

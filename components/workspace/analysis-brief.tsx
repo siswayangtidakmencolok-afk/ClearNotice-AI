@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   FileText,
   CalendarDays,
@@ -11,25 +11,66 @@ import {
   Clock,
   Sparkles,
   Link2,
-  Download,
-  Share2,
   ChevronDown,
   ShieldCheck,
   Check,
   ExternalLink,
-  ArrowRight,
+  Users,
+  Mail,
 } from "lucide-react";
 import { useAnnouncement } from "./announcement-provider";
 import { EvidenceAuditDialog } from "./evidence-audit-dialog";
+import { providerLabel, type EvidenceAnchor, type Finding } from "./types";
+
+const STATUS_LABEL: Record<Finding["status"], { text: string; className: string }> = {
+  supported: { text: "Supported by source", className: "text-emerald-800 bg-emerald-50 border-emerald-200" },
+  "needs-verification": { text: "Needs verification", className: "text-amber-900 bg-amber-50 border-amber-200" },
+  unknown: { text: "Not stated", className: "text-slate-600 bg-slate-100 border-slate-300" },
+};
+
+/** Citation chip + status label for one finding. Findings without a source anchor say so. */
+function Citation({ finding, anchors, onOpen }: { finding: Finding; anchors: Map<string, EvidenceAnchor>; onOpen: (id: string) => void }) {
+  const anchor = finding.evidenceId ? anchors.get(finding.evidenceId) : undefined;
+  const status = STATUS_LABEL[finding.status];
+  return (
+    <span className="flex flex-wrap items-center gap-1.5 pt-1">
+      {anchor ? (
+        <button
+          type="button"
+          onClick={() => onOpen(anchor.id)}
+          title={`“${anchor.quote}”`}
+          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-mono text-[10px] font-bold cursor-pointer"
+        >
+          [{anchor.id}]
+          <span className="font-normal">
+            {anchor.page ? `p.${anchor.page} · ` : ""}¶{anchor.paragraph}
+          </span>
+        </button>
+      ) : finding.status !== "unknown" ? (
+        <span className="font-mono text-[10px] text-slate-500">No source citation</span>
+      ) : null}
+      <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${status.className}`}>
+        {finding.kind === "interpretation" && finding.status !== "unknown" ? "Interpretation · " : ""}
+        {status.text}
+      </span>
+    </span>
+  );
+}
+
+function NotStated({ children }: { children: ReactNode }) {
+  return (
+    <div className="p-3 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-slate-600 text-xs">
+      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 block mb-0.5">Not stated in the document</span>
+      {children}
+    </div>
+  );
+}
 
 export function AnalysisBriefPage() {
   const router = useRouter();
   const {
     analysis,
     isDemo,
-    isLoading,
-    error,
-    activeEvidenceId,
     setActiveEvidenceId,
     loadCanonicalDemo,
   } = useAnnouncement();
@@ -71,6 +112,48 @@ export function AnalysisBriefPage() {
     router.push("/source-document");
   };
 
+  const anchors = new Map(analysis.evidence.map((anchor) => [anchor.id, anchor]));
+  const cite = (finding: Finding) => <Citation finding={finding} anchors={anchors} onOpen={navigateToEvidence} />;
+  // Placeholder findings ("not found in the supplied source") are rendered as explicit not-stated states.
+  const stated = (items: Finding[] | undefined) => (items ?? []).filter((item) => item.status !== "unknown");
+  const missingDetail = (items: Finding[] | undefined, fallback: string) =>
+    (items ?? []).find((item) => item.status === "unknown")?.detail ?? fallback;
+
+  const findingCards = (items: Finding[]) => items.map((item) => (
+    <div key={item.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
+      <span className="font-semibold text-slate-900 block">{item.label}</span>
+      <p className="text-slate-600 leading-relaxed">{item.detail}</p>
+      {cite(item)}
+    </div>
+  ));
+
+  const providerName = analysis.provider && analysis.provider !== "local-demo" ? providerLabel(analysis.provider) : undefined;
+  const dates = stated(analysis.importantDates);
+  const hasExactDeadline = dates.some((date) => date.precision === "exact" && /deadline|closing|close|due|batas|tenggat|penutupan|submission/i.test(date.label));
+  const eligibility = stated(analysis.eligibility);
+  const teamRequirements = stated(analysis.teamRequirements);
+  const requirements = stated(analysis.requirements);
+  const benefits = stated(analysis.benefits);
+  const costs = stated(analysis.costsAndFees);
+  const submissionSteps = stated(analysis.submissionSteps);
+  const actionItems = stated(analysis.actionItems);
+  const nextSteps = stated(analysis.nextSteps);
+  const contacts = analysis.contacts ?? [];
+  // Models sometimes write the not-stated phrase into a free-text field; that is an empty state, not a value.
+  const statedText = (value: string | undefined) => {
+    const text = value?.trim();
+    return text && !/^not stated in the source\.?$/i.test(text) ? text : undefined;
+  };
+  const audience = statedText(analysis.overview?.audience);
+  const category = statedText(analysis.overview?.category);
+  const summary = statedText(analysis.overview?.summary);
+  const organizer = analysis.overview?.organizer;
+  const location = analysis.overview?.location;
+  const quality = analysis.quality;
+  const coverage = analysis.coverage;
+  const conflicts = analysis.conflicts ?? [];
+  const failedParts = coverage?.failedParts ?? [];
+
   const sections = [
     { id: "sec-profile", label: "Announcement Profile" },
     { id: "sec-executive", label: "1. Executive Summary" },
@@ -94,20 +177,27 @@ export function AnalysisBriefPage() {
               <ShieldCheck size={13} className="text-blue-700" />
               <span>AI-assisted analysis · verify with the issuer</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono text-[11px] font-semibold uppercase tracking-wider">
-              <CheckCircle size={13} className="text-emerald-700" />
+            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono text-[11px] font-semibold uppercase tracking-wider ${analysis.fallbackFrom ? "bg-amber-50 text-amber-900 border-amber-200" : "bg-emerald-50 text-emerald-900 border-emerald-200"}`}>
+              <CheckCircle size={13} className={analysis.fallbackFrom ? "text-amber-700" : "text-emerald-700"} />
               <span>
-                {analysis.provider === "gemini"
-                  ? `Google Gemini Analysis (${analysis.modelId})`
-                  : analysis.provider === "openrouter"
-                    ? `OpenRouter Fallback (${analysis.modelId})`
-                    : analysis.provider === "groq"
-                      ? `Groq Fallback (${analysis.modelId})`
-                      : analysis.provider === "cloudflare"
-                        ? `Cloudflare Workers AI Fallback (${analysis.modelId})`
-                    : "Demo sample (simulated analysis)"}
+                {providerName
+                  ? `${providerName}${analysis.fallbackFrom ? " fallback" : " analysis"}${analysis.modelId ? ` (${analysis.modelId})` : ""}`
+                  : "Demo sample (simulated analysis)"}
               </span>
             </span>
+            {coverage && coverage.mode === "parts" && (
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono text-[11px] font-semibold uppercase tracking-wider ${failedParts.length ? "bg-amber-50 text-amber-900 border-amber-200" : "bg-slate-50 text-slate-700 border-slate-200"}`}>
+                {coverage.analyzedParagraphs}/{coverage.totalParagraphs} paragraphs · {coverage.parts} parts · {coverage.providers.map(providerLabel).join(", ")}
+              </span>
+            )}
+            {quality && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono text-[11px] font-semibold uppercase tracking-wider ${quality.status === "partial" ? "bg-amber-50 text-amber-900 border-amber-200" : "bg-slate-50 text-slate-700 border-slate-200"}`}
+              >
+                {quality.verifiedFindings} cited finding{quality.verifiedFindings === 1 ? "" : "s"}
+                {quality.status === "partial" ? ` · ${quality.omittedFindings} omitted` : ""}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
@@ -124,6 +214,26 @@ export function AnalysisBriefPage() {
           </div>
         </div>
 
+        {quality?.status === "partial" && (
+          <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-950 text-xs">
+            <AlertTriangle size={14} className="text-amber-700 shrink-0 mt-0.5" />
+            <div className="space-y-1 leading-relaxed">
+              <p><strong>Partial result.</strong> Everything shown below is linked to the source, but not everything in the document is covered:</p>
+              <ul className="list-disc pl-4 space-y-0.5">
+                {failedParts.map((part) => (
+                  <li key={part.index}>
+                    Paragraphs {part.firstParagraph === part.lastParagraph ? part.firstParagraph : `${part.firstParagraph}-${part.lastParagraph}`} were not analysed: {part.reason}
+                  </li>
+                ))}
+                {quality.omittedFindings > 0 && (
+                  <li>{quality.omittedFindings} item{quality.omittedFindings === 1 ? " was" : "s were"} omitted because the quoted text or contact detail was not found in the document.</li>
+                )}
+                {coverage?.overLimitItems ? <li>{coverage.overLimitItems} further item(s) exceeded the per-section limit and are not shown.</li> : null}
+              </ul>
+            </div>
+          </div>
+        )}
+
         {/* Title and Controls Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1 border-t border-slate-100">
           <div>
@@ -131,7 +241,7 @@ export function AnalysisBriefPage() {
               Analysis Brief
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Understand the requirements, deadlines, and decisions that matter. Derived autonomously from official circular filings.
+              Understand the requirements, deadlines, and decisions that matter. Every cited item links to its paragraph in the uploaded document.
             </p>
           </div>
 
@@ -195,26 +305,43 @@ export function AnalysisBriefPage() {
                 <CheckCircle size={15} className="text-blue-600" />
                 <span>Announcement Profile</span>
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold">
-                ACTIVE NOTICE
-              </span>
+              {category && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold uppercase">
+                  {category}
+                </span>
+              )}
             </div>
             <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
                   Announcement Type
                 </span>
-                <span className="font-semibold text-slate-900 text-sm">
+                <span className="font-semibold text-slate-900 text-sm block">
                   {analysis.announcementType?.detail || (isDemo ? "Statutory Circular / Public Competitive Grant" : "Not stated in the source.")}
                 </span>
+                {analysis.announcementType?.detail && cite(analysis.announcementType)}
               </div>
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
                   Issuing Authority
                 </span>
-                <span className="font-medium text-slate-800">
-                  {analysis.overview?.organizer?.detail || (isDemo ? "Directorate General of Higher Education (MoECRT Indonesia)" : "Not stated in the source.")}
+                <span className="font-medium text-slate-800 block">
+                  {organizer?.detail || (isDemo ? "Directorate General of Higher Education (MoECRT Indonesia)" : "Not stated in the source.")}
                 </span>
+                {organizer && cite(organizer)}
+              </div>
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
+                  Intended Audience
+                </span>
+                <span className="text-slate-800 block">{audience || "Not stated in the source."}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
+                  Location
+                </span>
+                <span className="text-slate-800 block">{location?.detail || "Not stated in the source."}</span>
+                {location && cite(location)}
               </div>
               {isDemo && (
                 <>
@@ -251,38 +378,50 @@ export function AnalysisBriefPage() {
               </h2>
             </div>
             <div className="p-5 space-y-4">
-              <div className="bg-[#fcfbf9] border-l-4 border-blue-600 p-4 rounded-r-lg border border-[#e8e5d8]">
-                <p className="font-serif text-sm leading-relaxed text-slate-800">
-                  {analysis.overview?.summary ||
-                    "The Ministry of Education, Culture, Research, and Technology has published statutory directives governing the 2026 National Student Innovation Grant (NSIG). The program provides competitive non-repayable capital injections of up to IDR 100,000,000 to multidisciplinary undergraduate teams."}
-                  <button
-                    type="button"
-                    onClick={() => navigateToEvidence("E02")}
-                    className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-mono text-[10px] font-bold cursor-pointer"
-                  >
-                    [01]
-                  </button>
-                </p>
-              </div>
+              {summary ? (
+                <div className="bg-[#fcfbf9] border-l-4 border-blue-600 p-4 rounded-r-lg border border-[#e8e5d8]">
+                  <p className="font-serif text-sm leading-relaxed text-slate-800">{summary}</p>
+                  <p className="font-mono text-[10px] text-slate-500 mt-2">AI summary of the document. Supporting claims are cited below.</p>
+                </div>
+              ) : (
+                <NotStated>No summary was produced for this document.</NotStated>
+              )}
 
-              {analysis.keyFacts && analysis.keyFacts.length > 0 && (
-                <div className="space-y-2 pt-2">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Core Operative Claims
+              {analysis.translation?.needed && analysis.translation.summary && (
+                <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1.5 text-xs">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Translation (source language: {analysis.translation.sourceLanguage})
                   </span>
+                  <p className="text-slate-700 leading-relaxed">{analysis.translation.summary}</p>
+                  {analysis.translation.keyPoints.length > 0 && (
+                    <ul className="list-disc pl-4 text-slate-600 space-y-0.5">
+                      {analysis.translation.keyPoints.map((point, i) => <li key={i}>{point}</li>)}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-2 pt-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Core Operative Claims
+                </span>
+                {stated(analysis.keyFacts).length > 0 ? (
                   <ul className="space-y-2 text-xs">
-                    {analysis.keyFacts.map((kf, i) => (
-                      <li key={i} className="flex items-start gap-2 text-slate-800 bg-slate-50 p-2.5 rounded border border-slate-200">
+                    {stated(analysis.keyFacts).map((kf) => (
+                      <li key={kf.id} className="flex items-start gap-2 text-slate-800 bg-slate-50 p-2.5 rounded border border-slate-200">
                         <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
                         <div>
                           <span className="font-semibold block">{kf.label}</span>
                           <span className="text-slate-600 leading-relaxed">{kf.detail}</span>
+                          {cite(kf)}
                         </div>
                       </li>
                     ))}
                   </ul>
-                </div>
-              )}
+                ) : (
+                  <NotStated>No main claims could be verified against the document text.</NotStated>
+                )}
+              </div>
             </div>
           </section>
 
@@ -293,24 +432,34 @@ export function AnalysisBriefPage() {
                 <Clock size={15} className="text-amber-600" />
                 <span>2. Important Dates & Submission Timeline</span>
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
-                STRICT CUTOFF
-              </span>
+              {hasExactDeadline && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
+                  STRICT CUTOFF
+                </span>
+              )}
             </div>
             <div className="p-5 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {analysis.importantDates.map((date, idx) => (
-                  <div key={idx} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">
-                      {date.label}
-                    </span>
-                    <span className="font-bold text-slate-900 block text-sm">{date.detail}</span>
-                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded inline-block">
-                      {date.status === "supported" ? "Verified in circular" : "Needs review"}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {dates.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  {dates.map((date) => (
+                    <div key={date.id} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
+                      <span className="text-[10px] font-mono uppercase text-slate-400 block font-semibold">
+                        {date.label}
+                      </span>
+                      <span className="font-bold text-slate-900 block text-sm">{date.detail}</span>
+                      {conflicts.some((conflict) => conflict.items.some((item) => item.findingId === date.id)) && (
+                        <span className="text-[10px] font-mono text-rose-800 block">Conflicts with another statement — see section 7</span>
+                      )}
+                      {date.precision === "approximate" && (
+                        <span className="text-[10px] font-mono text-amber-800 block">Approximate — no exact day stated</span>
+                      )}
+                      {cite(date)}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <NotStated>The document does not state any dates or deadlines.</NotStated>
+              )}
             </div>
           </section>
 
@@ -323,12 +472,15 @@ export function AnalysisBriefPage() {
               </h2>
             </div>
             <div className="p-5 space-y-2 text-xs">
-              {analysis.eligibility.map((el, i) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <span className="font-semibold text-slate-900 block">{el.label}</span>
-                  <p className="text-slate-600 leading-relaxed">{el.detail}</p>
-                </div>
-              ))}
+              {eligibility.length > 0
+                ? findingCards(eligibility)
+                : <NotStated>{missingDetail(analysis.eligibility, "Eligibility criteria were not found in the document.")}</NotStated>}
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 pt-2">
+                <Users size={12} /> Team requirements
+              </span>
+              {teamRequirements.length > 0
+                ? findingCards(teamRequirements)
+                : <NotStated>No team size or composition rule is stated.</NotStated>}
             </div>
           </section>
 
@@ -341,12 +493,9 @@ export function AnalysisBriefPage() {
               </h2>
             </div>
             <div className="p-5 space-y-2 text-xs">
-              {analysis.requirements.map((req, i) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <span className="font-semibold text-slate-900 block">{req.label}</span>
-                  <p className="text-slate-600 leading-relaxed">{req.detail}</p>
-                </div>
-              ))}
+              {requirements.length > 0
+                ? findingCards(requirements)
+                : <NotStated>{missingDetail(analysis.requirements, "Required documents were not found in the document.")}</NotStated>}
             </div>
           </section>
 
@@ -359,12 +508,21 @@ export function AnalysisBriefPage() {
               </h2>
             </div>
             <div className="p-5 space-y-2 text-xs">
-              {analysis.costsAndFees.map((cost, i) => (
-                <div key={i} className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                  <span className="font-semibold text-slate-900 block">{cost.label}</span>
-                  <p className="text-slate-600 leading-relaxed">{cost.detail}</p>
-                </div>
-              ))}
+              {benefits.length > 0 && (
+                <>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Funding & benefits</span>
+                  {findingCards(benefits)}
+                </>
+              )}
+              {costs.length > 0 && (
+                <>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 block pt-1">Costs, fees & restrictions</span>
+                  {findingCards(costs)}
+                </>
+              )}
+              {benefits.length === 0 && costs.length === 0 && (
+                <NotStated>{missingDetail(analysis.costsAndFees, "Funding amounts, fees and spending restrictions were not found in the document.")}</NotStated>
+              )}
             </div>
           </section>
 
@@ -377,17 +535,58 @@ export function AnalysisBriefPage() {
               <span className="text-[10px] font-mono text-blue-700 font-bold">EXECUTION CHECKLIST</span>
             </div>
             <div className="p-5 space-y-2.5 text-xs">
-              {(analysis.nextSteps || analysis.actionItems).map((step, i) => (
-                <div key={i} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <span className="w-5 h-5 rounded bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <span className="font-semibold text-slate-900 block">{step.label}</span>
-                    <p className="text-slate-600 leading-relaxed">{step.detail}</p>
-                  </div>
+              {[
+                { title: "Submission procedure (in document order)", items: submissionSteps },
+                { title: "Actions required by the document", items: actionItems },
+                { title: "Suggested next steps", items: nextSteps },
+              ].filter((group) => group.items.length > 0).map((group) => (
+                <div key={group.title} className="space-y-2">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{group.title}</span>
+                  {group.items.map((step, i) => (
+                    <div key={step.id} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
+                      <span className="w-5 h-5 rounded bg-blue-600 text-white font-mono font-bold flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <div>
+                        <span className="font-semibold text-slate-900 block">{step.label}</span>
+                        <p className="text-slate-600 leading-relaxed">{step.detail}</p>
+                        {cite(step)}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               ))}
+              {submissionSteps.length + actionItems.length + nextSteps.length === 0 && (
+                <NotStated>{missingDetail(analysis.actionItems, "The document does not describe a submission procedure or required actions.")}</NotStated>
+              )}
+
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 pt-2">
+                <Mail size={12} /> Contacts & submission channels
+              </span>
+              {contacts.length > 0 ? (
+                <ul className="space-y-1.5">
+                  {contacts.map((contact) => {
+                    const anchor = contact.evidenceId ? anchors.get(contact.evidenceId) : undefined;
+                    return (
+                      <li key={contact.id} className="flex flex-wrap items-center gap-2 p-2.5 bg-slate-50 rounded border border-slate-200">
+                        <span className="font-semibold text-slate-900">{contact.label}:</span>
+                        <span className="font-mono text-slate-700 break-all">{contact.value}</span>
+                        {anchor && (
+                          <button
+                            type="button"
+                            onClick={() => navigateToEvidence(anchor.id)}
+                            className="px-1.5 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-mono text-[10px] font-bold cursor-pointer"
+                          >
+                            [{anchor.id}]
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <NotStated>No contact address, link or phone number is written in the document.</NotStated>
+              )}
             </div>
           </section>
 
@@ -400,18 +599,48 @@ export function AnalysisBriefPage() {
               </h2>
             </div>
             <div className="p-5 space-y-3 text-xs">
-              {analysis.warnings.map((warn, i) => (
-                <div key={i} className="p-3 bg-amber-50 border border-amber-300 rounded-lg text-amber-950 space-y-1">
+              {conflicts.map((conflict) => (
+                <div key={conflict.topic} className="p-3 bg-rose-50 border border-rose-300 rounded-lg text-rose-950 space-y-1.5">
+                  <span className="font-bold flex items-center gap-1.5 text-rose-900">
+                    <AlertTriangle size={13} className="text-rose-700" />
+                    <span>Conflicting statements: {conflict.topic}</span>
+                  </span>
+                  <p className="leading-relaxed">The document states different values in different places. Check with the issuer which one applies.</p>
+                  <ul className="space-y-1">
+                    {conflict.items.map((item) => {
+                      const anchor = anchors.get(item.evidenceId);
+                      return (
+                        <li key={item.findingId} className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold">{item.detail}</span>
+                          {anchor && (
+                            <button
+                              type="button"
+                              onClick={() => navigateToEvidence(anchor.id)}
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 font-mono text-[10px] font-bold cursor-pointer"
+                            >
+                              [{anchor.id}] <span className="font-normal">{anchor.page ? `p.${anchor.page} · ` : ""}¶{anchor.paragraph}</span>
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+
+              {analysis.warnings.map((warn) => (
+                <div key={warn.id} className="p-3 bg-amber-50 border border-amber-300 rounded-lg text-amber-950 space-y-1">
                   <span className="font-bold block flex items-center gap-1.5 text-amber-900">
                     <AlertTriangle size={13} className="text-amber-700" />
                     <span>{warn.label}</span>
                   </span>
                   <p className="leading-relaxed">{warn.detail}</p>
+                  {cite(warn)}
                 </div>
               ))}
 
-              {analysis.unknowns.map((unk, i) => (
-                <div key={i} className="p-3 bg-slate-100 border border-slate-300 rounded-lg text-slate-800 space-y-1">
+              {analysis.unknowns.map((unk) => (
+                <div key={unk.id} className="p-3 bg-slate-100 border border-slate-300 rounded-lg text-slate-800 space-y-1">
                   <span className="font-bold block flex items-center gap-1.5 text-slate-700 font-mono text-[11px] uppercase">
                     <Clock size={13} />
                     <span>Missing Information: {unk.label}</span>
@@ -419,6 +648,10 @@ export function AnalysisBriefPage() {
                   <p className="leading-relaxed text-slate-600">{unk.detail}</p>
                 </div>
               ))}
+
+              {analysis.warnings.length === 0 && analysis.unknowns.length === 0 && conflicts.length === 0 && (
+                <NotStated>No risks or missing information were identified.</NotStated>
+              )}
             </div>
           </section>
         </div>
@@ -440,6 +673,9 @@ export function AnalysisBriefPage() {
             </div>
 
             <div className="space-y-2.5 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
+              {analysis.evidence.length === 0 && (
+                <p className="text-xs text-slate-500">No statement could be linked to the document text.</p>
+              )}
               {analysis.evidence.map((anchor) => (
                 <div
                   key={anchor.id}
@@ -450,7 +686,9 @@ export function AnalysisBriefPage() {
                     <span className="px-1.5 py-0.2 rounded bg-blue-600 text-white font-bold">
                       [{anchor.id}]
                     </span>
-                    <span className="text-slate-500">Paragraph {anchor.paragraph}</span>
+                    <span className="text-slate-500">
+                      {anchor.page ? `Page ${anchor.page} · ` : ""}Paragraph {anchor.paragraph}
+                    </span>
                   </div>
                   <blockquote className="font-serif italic text-slate-700 line-clamp-3 leading-snug">
                     “{anchor.quote}”

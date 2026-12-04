@@ -1,37 +1,11 @@
-import { getSourceSentences, type SourceSentence } from "./sentence-segmenter";
 import type { ContactFinding, EvidenceAnchor, Finding, PrototypeAnalysis } from "@/components/workspace/types";
 import type { GeminiAnalysis } from "./analysis-schema";
 import type { AIProviderId } from "./ai/types";
+import { buildSourceIndex, locateQuote, locateValue, normalizeForMatch, type LocatedSpan } from "./evidence/quote-locator";
+import { evaluateClaim } from "./evidence/claim-checks";
 
 /** Whitespace, typographic quotes, and dash variants differ between PDF text and model output. */
-export function normalizeForMatch(value: string) {
-  return value
-    .normalize("NFKC")
-    .replace(/[‘’‚‛′]/g, "'")
-    .replace(/[“”„‟″]/g, "\"")
-    .replace(/[‐-―−]/g, "-")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-const MIN_PARTIAL_QUOTE_CHARS = 20;
-
-/**
- * Finds the source sentence a quote comes from. Accepts an exact sentence, a contiguous part of
- * one sentence (at least 20 characters), or a run of whole sentences copied together. Anything
- * that is not literally present in the source is rejected.
- */
-function locateQuote(quote: string, sentences: Array<SourceSentence & { normalized: string }>, paragraphs: string[]) {
-  const target = normalizeForMatch(quote);
-  if (!target) return undefined;
-  const exact = sentences.find((sentence) => sentence.normalized === target);
-  if (exact) return exact;
-  if (target.length < MIN_PARTIAL_QUOTE_CHARS) return undefined;
-  const containing = sentences.find((sentence) => sentence.normalized.includes(target));
-  if (containing) return containing;
-  return sentences.find((sentence) =>
-    target.startsWith(sentence.normalized) && normalizeForMatch(paragraphs[sentence.paragraph - 1] ?? "").includes(target));
-}
+export { normalizeForMatch };
 
 const MONTH = "(?:jan(?:uary|uari)?|feb(?:ruary|ruari)?|mar(?:ch|et)?|apr(?:il)?|ma[yi]|jun(?:e|i)?|jul(?:y|i)?|aug(?:ust)?|agu(?:stus)?|sep(?:t(?:ember)?)?|oct(?:ober)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?|des(?:ember)?)";
 const SPECIFIC_DAY = new RegExp(`\\b\\d{1,2}\\s+${MONTH}\\b|\\b${MONTH}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}\\b|\\b\\d{4}-\\d{2}-\\d{2}\\b`, "i");
@@ -81,25 +55,30 @@ export function mapGeminiAnalysis(
   durationMs?: number,
 ): PrototypeAnalysis {
   const sourceParagraphs = source.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean);
-  const sourceSentences = getSourceSentences(source).map((sentence) => ({ ...sentence, normalized: normalizeForMatch(sentence.quote) }));
+  const sourceIndex = buildSourceIndex(source);
   const evidenceByQuote = new Map<string, EvidenceAnchor>();
   const unlinked: string[] = [];
 
-  const anchorFor = (sentence: SourceSentence) => {
-    const key = `${sentence.paragraph}\u0000${sentence.quote}`;
+  // One anchor per cited passage; for a table row, per set of cited cells (so each citation highlights
+  // the cells it refers to).
+  const anchorFor = (span: LocatedSpan) => {
+    const key = `${span.paragraph}\u0000${span.quote}\u0000${span.cells?.join(",") ?? ""}`;
     let anchor = evidenceByQuote.get(key);
     if (!anchor) {
       anchor = {
         id: `E${String(evidenceByQuote.size + 1).padStart(2, "0")}`,
-        paragraph: sentence.paragraph,
-        quote: sentence.quote,
-        status: sourceParagraphs[sentence.paragraph - 1] ? "supported" : "needs-verification",
-        page: paragraphPages[sentence.paragraph - 1] ?? undefined,
+        paragraph: span.paragraph,
+        quote: span.quote,
+        status: sourceParagraphs[span.paragraph - 1] ? "supported" : "needs-verification",
+        page: paragraphPages[span.paragraph - 1] ?? undefined,
+        ...(span.cells?.length ? { cells: span.cells } : {}),
+        ...(span.context ? { context: span.context } : {}),
       };
       evidenceByQuote.set(key, anchor);
     }
     return anchor;
   };
+  const evidenceText = (span: LocatedSpan) => (span.context ? `${span.context.quote}\n${span.quote}` : span.quote);
 
   // An evidence anchor describes the source sentence itself: it is "supported" when the quote
   // is found in the source, and only flagged when the source wording is ambiguous or the
@@ -111,9 +90,14 @@ export function mapGeminiAnalysis(
     quote: string | null,
     status: Finding["status"] = "supported",
     sourceWordingAmbiguous = false,
+    /**
+     * The label as a heading for the claim checks; "" for labels this mapper writes itself; null skips
+     * the claim checks (a classification such as the announcement category is not a source claim).
+     */
+    heading?: string | null,
   ): Finding => {
     if (!quote) return { id: `I${String(evidenceByQuote.size + unlinked.length + 1).padStart(2, "0")}`, label, detail, status: "needs-verification", kind: "interpretation" };
-    const matched = locateQuote(quote, sourceSentences, sourceParagraphs);
+    const matched = locateQuote(sourceIndex, quote, `${label} ${detail}`);
     if (!matched) {
       unlinked.push(label);
       return {
@@ -126,13 +110,21 @@ export function mapGeminiAnalysis(
     }
     const anchor = anchorFor(matched);
     if (sourceWordingAmbiguous) anchor.status = "needs-verification";
+    // The claim as the reader sees it (detail, under its label) must be supported by the cited text.
+    if (heading === null) {
+      return { id: `${label}-${anchor.id}`, label, detail, status, evidenceId: anchor.id, kind: status === "needs-verification" ? "interpretation" : "source-stated" };
+    }
+    const evaluation = evaluateClaim(detail, evidenceText(matched), heading ?? label);
+    const finalStatus = evaluation.support === "verified" ? status : "needs-verification";
     return {
       id: `${label}-${anchor.id}`,
       label,
       detail,
-      status,
+      status: finalStatus,
       evidenceId: anchor.id,
-      kind: status === "needs-verification" ? "interpretation" : "source-stated",
+      kind: finalStatus === "needs-verification" ? "interpretation" : "source-stated",
+      support: evaluation.support,
+      ...(evaluation.issues.length ? { supportIssues: evaluation.issues } : {}),
     };
   };
 
@@ -140,13 +132,16 @@ export function mapGeminiAnalysis(
   const mapQuotes = (items: Array<{ label: string; detail: string; sourceQuote: string }>) =>
     verified(items.map((item) => finding(item.label, item.detail, item.sourceQuote)));
 
-  const announcementType = finding("Announcement category", result.announcementType.detail, result.announcementType.sourceQuote, "needs-verification");
+  const announcementType = finding("Announcement category", result.announcementType.detail, result.announcementType.sourceQuote, "needs-verification", false, null);
   // Items without a point in time are kept as key facts instead of appearing on the timeline.
   const datedItems = result.importantDates.filter((date) => isDateLike(`${date.originalWording} ${date.detail}`));
   const undatedItems = result.importantDates.filter((date) => !datedItems.includes(date));
   const keyFacts = mapQuotes([...result.keyFacts, ...undatedItems.map((date) => ({ label: date.label, detail: date.detail, sourceQuote: date.sourceQuote }))]);
   const importantDates = verified(datedItems.map((date) => {
-    const approximate = date.precision === "approximate" || date.status === "ambiguous" || isApproximateDate(date.originalWording || date.detail);
+    // The written wording decides: a specific, unhedged calendar day is exact even when the model
+    // labelled it "ambiguous"; month-only or hedged wording is approximate whatever the model said.
+    const wordingApproximate = isApproximateDate(date.originalWording || date.detail);
+    const approximate = wordingApproximate || date.precision === "approximate" || (date.status === "ambiguous" && date.precision !== "exact");
     return {
       ...finding(
         `${date.label}: ${date.originalWording}`,
@@ -160,6 +155,8 @@ export function mapGeminiAnalysis(
   }));
   const eligibility = mapQuotes(result.eligibility);
   const requirements = mapQuotes(result.requirements);
+  const teamRequirements = mapQuotes(result.teamRequirements ?? []);
+  const submissionSteps = mapQuotes(result.submissionSteps ?? []);
   const costsAndFees = mapQuotes(result.costsAndFees);
   const actionItems = mapQuotes(result.actionItems);
   const warnings = mapQuotes(result.warnings);
@@ -181,10 +178,9 @@ export function mapGeminiAnalysis(
     if (!present) { droppedContacts += 1; continue; }
     if (seenContacts.has(key)) continue;
     seenContacts.add(key);
-    const sentence = (contact.sourceQuote && locateQuote(contact.sourceQuote, sourceSentences, sourceParagraphs))
-      || sourceSentences.find((item) => contact.type === "phone"
-        ? digits(item.quote).includes(digits(value))
-        : item.normalized.toLowerCase().includes(normalizeForMatch(value).toLowerCase()));
+    // Cite the passage holding the value itself (for a table, its row, so the contact keeps its label).
+    const sentence = locateValue(sourceIndex, value, contact.type === "phone")
+      ?? (contact.sourceQuote ? locateQuote(sourceIndex, contact.sourceQuote) : undefined);
     contacts.push({
       id: `C${String(contacts.length + 1).padStart(2, "0")}`,
       type: contact.type,
@@ -195,16 +191,18 @@ export function mapGeminiAnalysis(
   }
 
   const organizer = result.overview.organizer.sourceQuote
-    ? finding("Organizer", result.overview.organizer.detail, result.overview.organizer.sourceQuote)
+    ? finding("Organizer", result.overview.organizer.detail, result.overview.organizer.sourceQuote, "supported", false, "")
     : { id: "U-organizer", label: "Organizer", detail: result.overview.organizer.detail || "Not stated in the source.", status: "unknown" as const, kind: "missing" as const };
   const location = result.overview.location.sourceQuote
-    ? finding("Location", result.overview.location.detail, result.overview.location.sourceQuote)
+    ? finding("Location", result.overview.location.detail, result.overview.location.sourceQuote, "supported", false, "")
     : { id: "U-location", label: "Location", detail: result.overview.location.detail || "Not stated in the source.", status: "unknown" as const, kind: "missing" as const };
   const nextSteps = verified(result.nextSteps.map((item, index) => finding(
     `Suggested next step ${index + 1}`,
     item.detail,
     item.sourceQuote,
     item.sourceQuote ? "supported" : "needs-verification",
+    false,
+    "",
   )));
 
   // One entry per missing topic: the model's own unknowns, then fields this mapping found missing.
@@ -260,8 +258,21 @@ export function mapGeminiAnalysis(
     unknowns,
     benefits,
     contacts,
+    teamRequirements,
+    submissionSteps,
     translation: result.translation,
     evidence: Array.from(evidenceByQuote.values()),
+  };
+  // How much of the model's output survived verification against the source.
+  // A cited finding counts as verified only when its wording passed every claim check.
+  const cited = [...keyFacts, ...importantDates, ...eligibility, ...requirements, ...teamRequirements, ...submissionSteps, ...costsAndFees, ...actionItems, ...warnings, ...benefits, ...nextSteps]
+    .filter((item) => item.evidenceId);
+  mapped.quality = {
+    verifiedFindings: cited.filter((item) => item.support === "verified").length,
+    omittedFindings: unlinked.length + droppedContacts,
+    status: unlinked.length + droppedContacts > 0 ? "partial" : "complete",
+    partiallySupported: cited.filter((item) => item.support === "partial").length,
+    unsupported: cited.filter((item) => item.support === "unsupported").length,
   };
   const modelUnknownLabels = new Set(result.unknowns.map((item) => labelKey(item.label)));
   mapped.unknowns = unknowns.filter((item) => !modelUnknownLabels.has(labelKey(item.label))

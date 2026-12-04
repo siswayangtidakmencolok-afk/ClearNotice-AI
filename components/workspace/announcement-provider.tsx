@@ -8,6 +8,8 @@ import {
 } from "./demo-analysis";
 import type { PrototypeAnalysis } from "./types";
 import { readJsonResponse } from "@/lib/read-json-response";
+import { PART_TARGET_CHARS } from "@/lib/analysis/chunk-plan";
+import { analyzeInParts, type PartsProgress } from "@/lib/analysis/run-parts";
 
 const STORAGE_KEY = "clearnotice_investigation_state_v2";
 
@@ -23,6 +25,8 @@ type AnnouncementContextValue = {
   isEditing: boolean;
   analysis: PrototypeAnalysis | null;
   isLoading: boolean;
+  /** Large documents: which stage the analysis is in and how many parts are done. */
+  progress: PartsProgress | null;
   isExtracting: boolean;
   error: string | null;
   activeEvidenceId: string | null;
@@ -52,6 +56,7 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
   const [isEditing, setIsEditing] = useState(false);
   const [analysis, setAnalysis] = useState<PrototypeAnalysis | null>(canonicalNsigAnalysis);
   const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState<PartsProgress | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeEvidenceId, setActiveEvidenceId] = useState<string | null>("E01");
@@ -72,11 +77,13 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.source) setSource(parsed.source);
-        if (parsed.paragraphPages) setParagraphPages(parsed.paragraphPages);
-        if (parsed.uploadedFile) setUploadedFile(parsed.uploadedFile);
+        // Saved empty values are restored too: pasted text without an analysis must come back as
+        // pasted text, not behind the demo analysis that is the initial state.
+        if (typeof parsed.source === "string") setSource(parsed.source);
+        if (Array.isArray(parsed.paragraphPages)) setParagraphPages(parsed.paragraphPages);
+        if ("uploadedFile" in parsed) setUploadedFile(parsed.uploadedFile ?? null);
         if (typeof parsed.isDemo === "boolean") setIsDemo(parsed.isDemo);
-        if (parsed.analysis) setAnalysis(parsed.analysis);
+        if ("analysis" in parsed) setAnalysis(parsed.analysis ?? null);
         if (typeof parsed.isEditing === "boolean") setIsEditing(parsed.isEditing);
       }
     } catch {
@@ -194,6 +201,19 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
     setActiveEvidenceId(null);
 
     try {
+      // Documents longer than one part are analysed part by part, then merged (lib/analysis/run-parts.ts).
+      if (source.trim().length > PART_TARGET_CHARS) {
+        const merged = await analyzeInParts({
+          source,
+          paragraphPages,
+          onProgress: (value) => { if (isCurrentRun()) setProgress(value); },
+          isCancelled: () => !isCurrentRun(),
+        });
+        if (!merged || !isCurrentRun()) return;
+        setAnalysis(merged.analysis as PrototypeAnalysis);
+        setIsEditing(false);
+        return;
+      }
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -208,9 +228,9 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
 
       const payload = await readJsonResponse<{
         analysis?: PrototypeAnalysis;
-        provider?: "gemini" | "openrouter" | "groq" | "cloudflare";
+        provider?: "ariaseta" | "gemini" | "openrouter" | "groq" | "cloudflare";
         modelId?: string;
-        fallbackFrom?: "gemini" | "openrouter" | "groq" | "cloudflare";
+        fallbackFrom?: "ariaseta" | "gemini" | "openrouter" | "groq" | "cloudflare";
         fallbackReason?: string;
       }>(response, "Analysis failed. Please retry.");
 
@@ -226,13 +246,13 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
       console.error("[prepareBrief error]", caughtError);
       const message = caughtError instanceof Error
         ? caughtError.name === "TimeoutError" || caughtError.name === "AbortError"
-          ? "Analysis took too long. Try again with a shorter announcement."
+          ? "Analysis took too long. Please try again; long documents are analysed in parts, so a retry usually completes."
           : caughtError.message
         : "The announcement could not be analyzed. Please try again.";
       setError(message);
     } finally {
       if (inFlightRunRef.current === run) inFlightRunRef.current = null;
-      if (isCurrentRun()) setIsLoading(false);
+      if (isCurrentRun()) { setIsLoading(false); setProgress(null); }
     }
   };
 
@@ -297,6 +317,7 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
         isEditing,
         analysis,
         isLoading,
+        progress,
         isExtracting,
         error,
         activeEvidenceId,

@@ -2,13 +2,11 @@ import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
 import { AstraRagError, retrieveAstraChunks } from "@/lib/ai/astra-rag";
-import { answerFromDocuments, groundedAnswerPrompt, parseGroundedAnswer } from "@/lib/ai/document-intelligence";
-import { generateGeminiChat } from "@/lib/ai/gemini-chat";
 import type { DocumentChunk } from "@/lib/documents/types";
 import { rerankChunks } from "@/lib/documents/rerank";
 import { documentLibraryStatus, retrieveChunks } from "@/lib/documents/store";
 import { getLangflowConfig, runLangflowChat } from "@/lib/ai/langflow-client";
-import { generateAssistantResponse } from "@/lib/ai/assistant-orchestrator";
+import { generateAssistantResponse, generateGroundedAnswer } from "@/lib/ai/assistant-orchestrator";
 import { runChatPipeline, type ChatPipelineDeps, type SourceResult } from "@/lib/ai/chat-pipeline";
 import { createDeadline, type Deadline } from "@/lib/ai/request-deadline";
 import { parseChatRequest } from "@/lib/chat-request";
@@ -36,28 +34,15 @@ async function loadNeon(sessionId: string, question: string, requestId: string):
   }
 }
 
-/** Time kept for the OpenRouter grounded fallback while Gemini runs. */
-const GROUNDED_FALLBACK_RESERVE_MS = 15_000;
-
 /**
- * Grounded document answer: Gemini first, OpenRouter free models as fallback. Both use the same
- * JSON contract, and citations are kept only when the quote appears verbatim in its chunk.
+ * Grounded document answer through the shared provider chain (AI_PROVIDER_ORDER). Each provider's
+ * JSON is validated and citations are kept only when the quote appears verbatim in its chunk.
  */
-async function groundedAnswer(question: string, chunks: DocumentChunk[], requestId: string, timeoutMs: number, deadline: Deadline) {
-  if (process.env.GEMINI_API_KEY?.trim()) {
-    try {
-      const { systemInstruction, userContent } = groundedAnswerPrompt(question, chunks);
-      const result = await generateGeminiChat(systemInstruction, [], userContent, requestId, { deadline, reserveMs: GROUNDED_FALLBACK_RESERVE_MS });
-      return { ...parseGroundedAnswer(result.text, chunks, "gemini"), provider: "gemini", modelId: result.modelId };
-    } catch (error) {
-      console.warn("[Assistant] Gemini grounded answer failed; trying OpenRouter.", { requestId, errorType: error instanceof Error ? error.name : "UnknownError" });
-    }
-  }
-  const remaining = deadline.stepTimeoutMs("OpenRouter grounded answer", timeoutMs, 1_000);
-  return answerFromDocuments(question, chunks, requestId, true, remaining);
+function groundedAnswer(question: string, chunks: DocumentChunk[], requestId: string, deadline: Deadline) {
+  return generateGroundedAnswer(question, chunks, requestId, deadline);
 }
 
-/** Langflow is used only when fully configured for this deployment; otherwise Gemini/OpenRouter answer. */
+/** Langflow is used only when fully configured for this deployment; otherwise the provider chain answers. */
 function langflowDependency(requestId: string): ChatPipelineDeps["langflow"] {
   try {
     const config = getLangflowConfig();
@@ -93,7 +78,7 @@ async function chat(request: Request, requestId: string) {
       retrieveNeon: (question) => loadNeon(sessionId, question, requestId),
       libraryStatus: () => documentLibraryStatus(sessionId),
       rerank: (question, chunks) => rerankChunks(question, chunks, requestId),
-      answerFromDocuments: (question, chunks, timeoutMs, stepDeadline) => groundedAnswer(question, chunks, requestId, timeoutMs, stepDeadline),
+      answerFromDocuments: (question, chunks, _timeoutMs, stepDeadline) => groundedAnswer(question, chunks, requestId, stepDeadline),
       generalChat: (input) => generateAssistantResponse({ ...input, requestId }),
       langflow: langflowDependency(requestId),
     },

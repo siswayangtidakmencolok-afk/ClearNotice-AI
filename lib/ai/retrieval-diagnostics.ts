@@ -99,6 +99,8 @@ export function astraDataApiErrorCode(payload: unknown) {
 const NEON_AUTH_SQLSTATES = new Set(["28P01", "28000"]);
 const NEON_SCHEMA_SQLSTATES = new Set(["42P01", "42703", "42883", "3F000", "42704"]);
 const SQLSTATE = /^[0-9A-Z]{5}$/;
+const NEON_AUTH_MESSAGE = /password authentication failed|role "?[^"\s]*"? does not exist|no pg_hba\.conf entry|authentication failed/i;
+const NEON_SCHEMA_MESSAGE = /relation "?[^"\s]*"? does not exist|column "?[^"\s]*"? does not exist/i;
 
 /** Neon failure: missing configuration, connection, authentication, SQL schema, or another query error. */
 export function neonDiagnostic(error: unknown, configured: boolean): RetrievalDiagnostic {
@@ -111,6 +113,12 @@ export function neonDiagnostic(error: unknown, configured: boolean): RetrievalDi
   if (sqlState) return compact({ source: "neon", stage: "neon_query", category: "sql_error", errorName, errorCode: sqlState });
   const httpStatus = safeStatus(record.status);
   if (httpStatus === 401 || httpStatus === 403) return compact({ source: "neon", stage: "neon_authentication", category: "authentication", errorName, httpStatus });
+  // The HTTP driver (@neondatabase/serverless 1.x) reports some server errors as NeonDbError with an
+  // empty code and no status (measured: a wrong password). Only the fixed category is kept, never the text.
+  if (errorName === "NeonDbError" && error instanceof Error) {
+    if (NEON_AUTH_MESSAGE.test(error.message)) return compact({ source: "neon", stage: "neon_authentication", category: "authentication", errorName });
+    if (NEON_SCHEMA_MESSAGE.test(error.message)) return compact({ source: "neon", stage: "neon_schema", category: "schema_missing_or_mismatched", errorName });
+  }
   // neon() rejects a malformed connection string synchronously with a TypeError/Error and no code.
   if (error instanceof Error && !("cause" in error && error.cause) && /connection string|database url/i.test(error.message)) {
     return compact({ source: "neon", stage: "neon_configuration", category: "invalid_connection_string", errorName });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, type ReactNode } from "react";
 import {
   FileText,
   Search,
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAnnouncement } from "./announcement-provider";
 import { WorkspaceShell } from "./workspace-shell";
+import { isTableRow, parseRow } from "@/lib/documents/table-units";
 
 export function SourceDocumentPage() {
   const {
@@ -35,6 +36,87 @@ export function SourceDocumentPage() {
   const paragraphs = useMemo(() => {
     return source.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   }, [source]);
+
+  // Evidence anchors of the current analysis, by paragraph. Quotes are verbatim source text (the
+  // evidence mapper drops anything it cannot find), so they are marked where they occur.
+  const anchorsByParagraph = useMemo(() => {
+    const map = new Map<number, Array<{ id: string; quote: string; cells?: number[] }>>();
+    for (const anchor of analysis?.evidence ?? []) {
+      map.set(anchor.paragraph, [...(map.get(anchor.paragraph) ?? []), { id: anchor.id, quote: anchor.quote, cells: anchor.cells }]);
+    }
+    return map;
+  }, [analysis]);
+
+  // Citations whose quoted text is not in the paragraph they point to (an analysis saved against a
+  // different version of the text): they are not highlighted, and the reader is asked to re-run.
+  const staleCitations = useMemo(() => (analysis?.evidence ?? []).filter((anchor) => {
+    const text = paragraphs[anchor.paragraph - 1];
+    return !text || !text.includes(anchor.quote);
+  }).length, [analysis, paragraphs]);
+
+  // A table row: caption, then one box per cell ("Label: value"). Each citation marks the cells it
+  // cites; its first cell is the scroll target for "jump to citation".
+  const renderRow = (text: string, anchors: Array<{ id: string; quote: string; cells?: number[] }>, annotated: boolean) => {
+    const row = parseRow(text)!;
+    const cited = annotated ? anchors.filter((anchor) => anchor.quote === text) : [];
+    const citing = (cell: number) => cited.filter((anchor) => !anchor.cells?.length || anchor.cells.includes(cell));
+    const targetCell = new Map(cited.map((anchor) => [anchor.id, anchor.cells?.length ? Math.min(...anchor.cells) : 0]));
+    return (
+      <div className="space-y-1">
+        {row.caption && <p className="font-mono text-[10px] text-slate-500 leading-snug">{row.caption}</p>}
+        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(row.cells.length, 4)}, minmax(0, 1fr))` }}>
+          {row.cells.map((cell, index) => {
+            const anchorsHere = citing(index);
+            const active = anchorsHere.some((anchor) => anchor.id === activeEvidenceId);
+            const targets = cited.filter((anchor) => targetCell.get(anchor.id) === index);
+            return (
+              <div
+                key={index}
+                data-cell={index}
+                data-evidence-active={active ? "true" : undefined}
+                onClick={anchorsHere.length ? () => setActiveEvidenceId(anchorsHere[0].id) : undefined}
+                className={`rounded border px-2 py-1 text-[13px] leading-snug ${anchorsHere.length ? "cursor-pointer" : ""} ${
+                  active ? "bg-amber-200 border-amber-500 text-amber-950" : anchorsHere.length ? "bg-blue-50 border-blue-300" : "bg-white border-slate-200"
+                }`}
+              >
+                {targets.map((anchor) => <span key={anchor.id} id={`doc-cite-${anchor.id}`} />)}
+                {cell.label && <span className="block font-mono text-[10px] uppercase tracking-wide text-slate-500">{cell.label}</span>}
+                <span>{cell.value}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const annotate = (text: string, anchors: Array<{ id: string; quote: string }>) => {
+    const spans = anchors
+      .map((anchor) => ({ ...anchor, start: text.indexOf(anchor.quote) }))
+      .filter((span) => span.start >= 0 && span.quote)
+      .sort((a, b) => a.start - b.start);
+    const out: ReactNode[] = [];
+    let cursor = 0;
+    for (const span of spans) {
+      if (span.start < cursor) continue; // overlapping quotes: the first one is marked
+      out.push(text.slice(cursor, span.start));
+      const active = span.id === activeEvidenceId;
+      out.push(
+        <mark
+          key={span.id}
+          id={`doc-cite-${span.id}`}
+          data-evidence-active={active ? "true" : undefined}
+          onClick={() => setActiveEvidenceId(span.id)}
+          className={`cursor-pointer px-0.5 rounded border-b transition-colors ${active ? "bg-amber-200 text-amber-950 border-amber-500" : "bg-blue-50 text-inherit border-blue-300 hover:bg-blue-100"}`}
+        >
+          {span.quote}
+        </mark>,
+      );
+      cursor = span.start + span.quote.length;
+    }
+    out.push(text.slice(cursor));
+    return out;
+  };
 
   // Count search matches
   const matchCount = useMemo(() => {
@@ -219,7 +301,8 @@ export function SourceDocumentPage() {
           <section className="lg:col-span-8 p-6 sm:p-10 bg-[#fbfaf6] border-r border-slate-200 overflow-y-auto max-h-[calc(100vh-14rem)] space-y-6">
             {/* Regulatory Paper Sheet */}
             <article className="max-w-2xl mx-auto space-y-6 text-[#292f3b]">
-              {/* Letterhead Crest */}
+              {/* Letterhead Crest: demo sample only. A user's document is shown as written. */}
+              {isDemo && (
               <div className="text-center pb-6 border-b border-[#e2decb] space-y-1 select-none">
                 <div className="w-10 h-10 mx-auto rounded-full bg-slate-200 flex items-center justify-center text-slate-800 font-bold mb-2">
                   <ShieldCheck size={22} />
@@ -234,6 +317,13 @@ export function SourceDocumentPage() {
                   National Student Innovation Grant (NSIG) Fiscal Year 2026 Call for Proposals & Statutory Operational Terms
                 </h1>
               </div>
+              )}
+
+              {staleCitations > 0 && !isDemo && (
+                <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-xs text-amber-950">
+                  {staleCitations} citation(s) in this saved analysis do not match the document text shown here, so they are not highlighted. Run the analysis again to refresh the citations.
+                </div>
+              )}
 
               {/* Paragraphs with citations */}
               {paragraphs.map((paragraphText, idx) => {
@@ -257,7 +347,7 @@ export function SourceDocumentPage() {
                       #P{pNum}
                     </span>
 
-                    {mode === "annotated" && pNum === 3 ? (
+                    {isDemo && mode === "annotated" && pNum === 3 ? (
                       <p>
                         Formal proposal intake opens electronically on April 15, 2026. The official submission window closes irreversibly on{" "}
                         <mark
@@ -283,6 +373,10 @@ export function SourceDocumentPage() {
                           Detailed technical guidelines, budget breakdown sheets, and institutional endorsement portals can be accessed through the official portal.
                         </mark>
                       </p>
+                    ) : isTableRow(paragraphText) ? (
+                      renderRow(paragraphText, anchorsByParagraph.get(pNum) ?? [], !isDemo && mode === "annotated")
+                    ) : !isDemo && mode === "annotated" ? (
+                      <p>{annotate(paragraphText, anchorsByParagraph.get(pNum) ?? [])}</p>
                     ) : (
                       <p>{paragraphText}</p>
                     )}

@@ -36,10 +36,12 @@ export const MAX_INVESTIGATION_BYTES = 4_096;
 
 const findingText = (finding: Finding) => `${finding.label}: ${finding.detail}`.replace(/\s+/g, " ").trim().slice(0, ITEM_CHARS);
 const findings = (items: Finding[] | undefined) => (items ?? []).filter((item) => item.detail?.trim()).slice(0, LIST_ITEMS).map(findingText);
+/** Stated findings only: "not found in the source" placeholders are not facts. */
+const stated = (...groups: Array<Finding[] | undefined>) => findings(groups.flatMap((items) => (items ?? []).filter((item) => item.status !== "unknown")));
 
 /**
  * The active analysis as assistant context: subject, category, organizer, summary, dates,
- * eligibility, requirements, costs and unknowns only. Never the document text itself. Lists are
+ * eligibility (+ team rules), requirements (+ submission steps), funding/costs and unknowns only. Never the document text itself. Lists are
  * shortened until the payload fits MAX_INVESTIGATION_BYTES. Undefined when there is no analysis.
  */
 export function buildInvestigation(analysis: PrototypeAnalysis | null | undefined, isDemo: boolean): InvestigationPayload | undefined {
@@ -51,10 +53,12 @@ export function buildInvestigation(analysis: PrototypeAnalysis | null | undefine
     organizer: analysis.overview?.organizer?.detail?.slice(0, 200) || undefined,
     summary: analysis.overview?.summary?.slice(0, 600) || undefined,
     isDemo,
-    dates: findings(analysis.importantDates),
-    eligibility: findings(analysis.eligibility),
-    requirements: findings(analysis.requirements),
-    costs: findings(analysis.costsAndFees),
+    dates: stated(analysis.importantDates),
+    // Team rules, the submission procedure and funding travel in the existing lists, so the
+    // server-side context format is unchanged.
+    eligibility: stated(analysis.eligibility, analysis.teamRequirements),
+    requirements: stated(analysis.requirements, analysis.submissionSteps),
+    costs: stated(analysis.benefits, analysis.costsAndFees),
     unknowns: findings(analysis.unknowns),
   };
   const keys = ["unknowns", "costs", "eligibility", "requirements", "dates"] as const;
@@ -83,7 +87,7 @@ export function buildChatRequestBody(input: {
   };
 }
 
-const PROVIDER_NAMES: Record<string, string> = { gemini: "Gemini", openrouter: "OpenRouter", langflow: "Langflow" };
+const PROVIDER_NAMES: Record<string, string> = { ariaseta: "Ariaseta", gemini: "Gemini", groq: "Groq", cloudflare: "Cloudflare Workers AI", openrouter: "OpenRouter", langflow: "Langflow" };
 const BASIS_NAMES: Record<AnswerBasis, string> = {
   uploaded_documents: "your documents",
   knowledge_base: "ClearNotice knowledge base",

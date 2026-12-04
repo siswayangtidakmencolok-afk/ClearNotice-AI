@@ -64,11 +64,11 @@ export type ArchitectureItem = {
 };
 
 export const aiProviders: ArchitectureItem[] = [
-  { id: "gemini", name: "Google Gemini", category: "ai-provider", description: "Primary model for announcement analysis and Navigator answers." },
-  { id: "groq", name: "Groq", category: "ai-provider", description: "Analysis fallback (openai/gpt-oss-20b) when Gemini is unavailable." },
+  { id: "ariaseta", name: "Ariaseta", category: "ai-provider", status: "optional", description: "OpenAI-compatible router (qwen3.7-plus); first in the default order for analysis and Navigator answers when its key is configured." },
+  { id: "gemini", name: "Google Gemini", category: "ai-provider", description: "Model for announcement analysis and Navigator answers; next in the default order after Ariaseta." },
+  { id: "groq", name: "Groq", category: "ai-provider", description: "Fallback (openai/gpt-oss-20b) for analysis and Navigator answers." },
   { id: "cloudflare", name: "Cloudflare Workers AI", category: "ai-provider", description: "Analysis fallback (Mistral Small 3.1) after Groq." },
   { id: "openrouter", name: "OpenRouter", category: "ai-provider", description: "Last analysis fallback and Navigator fallback, free models only." },
-  { id: "ariaseta", name: "Ariaseta", category: "ai-provider", status: "not-integrated", description: "Evaluated; not integrated until its official API can be verified." },
 ];
 
 export const database: ArchitectureItem[] = [

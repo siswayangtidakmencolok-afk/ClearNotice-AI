@@ -82,6 +82,7 @@ function publicProviderMessage(category: AIErrorCategory, status: number) {
     case "model_or_endpoint_not_found": return `The configured OpenRouter model or endpoint was not found (HTTP ${status}).`;
     case "usage_limit": return "The OpenRouter free model is temporarily rate-limited (HTTP 429). This is a short-term limit, not the daily quota; try again in a few minutes.";
     case "timeout": return "OpenRouter did not respond before its request timeout.";
+    case "request_too_large": return `OpenRouter rejected the request as too large (HTTP ${status}).`;
     default: return `OpenRouter free model service failed (HTTP ${status}).`;
   }
 }

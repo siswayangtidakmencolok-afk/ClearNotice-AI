@@ -1,0 +1,1908 @@
+{
+ "note": "Raw model answers per document part for tests/fixtures/ecosentra-v2.docx (fictional SIMULASI document), recorded 2026-12-04 with the Step 2A extraction (199 units, table rows as single units) and part prompt. HTTP headers, request IDs and account data are not included.",
+ "run": "run3",
+ "extraction": {
+  "units": 199,
+  "chars": 32034
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "firstParagraph": 20,
+   "lastParagraph": 36,
+   "status": 200,
+   "durationMs": 13595,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "EAC 2027",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan latar belakang, penyelenggara, mitra, dan tiga track kompetisi EAC 2027 beserta divisi peserta yang eligible untuk setiap track.",
+     "audience": "Pelajar dan mahasiswa",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Perkumpulan Ecosentra Inovasi Lestari",
+      "sourceQuote": "Pihak: Perkumpulan Ecosentra Inovasi Lestari (penyelenggara)"
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Informasi umum kompetisi",
+     "sourceQuote": "BAGIAN I — INFORMASI UMUM KOMPETISI"
+    },
+    "keyFacts": [
+     {
+      "label": "Anggaran kompetisi",
+      "detail": "Kompetisi didukung anggaran sebesar Rp640.000.000 dari penyelenggara dan mitra.",
+      "sourceQuote": "Kompetisi didukung anggaran sebesar Rp640.000.000 dari Penyelenggara dan para mitra."
+     },
+     {
+      "label": "Pemilihan track",
+      "detail": "Setiap tim memilih satu track pada saat pendaftaran.",
+      "sourceQuote": "Setiap tim memilih satu track pada saat pendaftaran."
+     },
+     {
+      "label": "Perubahan track",
+      "detail": "Track tidak dapat diubah setelah batas pengumpulan proposal teknis.",
+      "sourceQuote": "Track tidak dapat diubah setelah batas pengumpulan proposal teknis."
+     }
+    ],
+    "importantDates": [],
+    "benefits": [
+     {
+      "label": "Kredit komputasi",
+      "detail": "Kredit komputasi awan disediakan oleh mitra teknologi.",
+      "sourceQuote": "Penyedia kredit komputasi awan, portal leaderboard, dan Program Inkubasi"
+     }
+    ],
+    "contacts": [],
+    "eligibility": [
+     {
+      "label": "Peserta Track 1-2",
+      "detail": "Track 1 dan Track 2 terbuka untuk pelajar dan mahasiswa.",
+      "sourceQuote": "Divisi yang Dapat Memilih: Pelajar dan Mahasiswa"
+     },
+     {
+      "label": "Peserta Track 3",
+      "detail": "Track 3 hanya terbuka untuk mahasiswa.",
+      "sourceQuote": "Divisi yang Dapat Memilih: Mahasiswa saja"
+     }
+    ],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 2,
+   "firstParagraph": 1,
+   "lastParagraph": 19,
+   "status": 200,
+   "durationMs": 16564,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Ecosentra AI Challenge 2027",
+     "category": "Competition",
+     "summary": "Pengumuman ini mengumumkan penyelenggaraan Ecosentra AI Challenge 2027 oleh Perkumpulan Ecosentra Inovasi Lestari untuk mendorong pemanfaatan AI bagi persoalan lingkungan.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Perkumpulan Ecosentra Inovasi Lestari",
+      "sourceQuote": "Perkumpulan Ecosentra Inovasi Lestari"
+     },
+     "location": {
+      "label": "Lokasi Grand Final",
+      "detail": "Balai Konvensi Samudra Lestari, Makassar",
+      "sourceQuote": "Grand Final | 15–17 September 2027, Balai Konvensi Samudra Lestari,"
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Pengumuman",
+     "sourceQuote": "tentang Penyelenggaraan Ecosentra AI Challenge 2027"
+    },
+    "keyFacts": [
+     {
+      "label": "Format kompetisi",
+      "detail": "Kompetisi menggunakan format hibrida dengan tahap awal daring dan final luring.",
+      "sourceQuote": "Format | Hibrida: Tahap 1 dan Tahap 2 daring; Grand Final luring"
+     },
+     {
+      "label": "Tema kompetisi",
+      "detail": "Tema kompetisi adalah AI untuk Kota dan Pesisir yang Tangguh Iklim.",
+      "sourceQuote": "Tema | “AI untuk Kota dan Pesisir yang Tangguh Iklim”"
+     },
+     {
+      "label": "Divisi peserta",
+      "detail": "Kompetisi terbagi menjadi Divisi Pelajar dan Divisi Mahasiswa.",
+      "sourceQuote": "Divisi | Divisi Pelajar dan Divisi Mahasiswa"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Tanggal Grand Final",
+      "detail": "Grand Final berlangsung pada 15–17 September 2027.",
+      "originalWording": "15–17 September 2027",
+      "sourceQuote": "Grand Final | 15–17 September 2027, Balai Konvensi Samudra Lestari,",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [
+     {
+      "label": "Total hadiah",
+      "detail": "Total hadiah uang sebesar Rp88.500.000.",
+      "sourceQuote": "Total Hadiah Uang | Rp88.500.000 (belum termasuk Program Inkubasi,"
+     }
+    ],
+    "contacts": [
+     {
+      "type": "email",
+      "label": "Surel panitia",
+      "value": "panitia@ecosentra-challenge.example",
+      "sourceQuote": "Surel panitia@ecosentra-challenge.example"
+     },
+     {
+      "type": "website",
+      "label": "Laman resmi",
+      "value": "ecosentra-challenge.example",
+      "sourceQuote": "Laman ecosentra-challenge.example"
+     }
+    ],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 3,
+   "firstParagraph": 37,
+   "lastParagraph": 54,
+   "status": 200,
+   "durationMs": 37117,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Ecosentra AI Challenge",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan divisi pelajar dan mahasiswa, persyaratan peserta, komposisi tim, serta ketentuan biaya pendaftaran untuk kompetisi Ecosentra AI Challenge.",
+     "audience": "Siswa SMA/SMK/MA dan mahasiswa D3/D4/S1 di Indonesia.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Komposisi Tim Pelajar",
+      "detail": "Tim Divisi Pelajar terdiri atas 2–3 siswa dari sekolah sama, wajib didampingi 1 guru.",
+      "sourceQuote": "Tim terdiri atas 2–3 siswa dari sekolah yang sama dan wajib didampingi 1 guru pendamping dari sekolah tersebut."
+     },
+     {
+      "label": "Komposisi Tim Mahasiswa",
+      "detail": "Tim Divisi Mahasiswa terdiri atas 3–4 orang, boleh lintas perguruan tinggi.",
+      "sourceQuote": "Tim terdiri atas 3–4 orang dan boleh lintas perguruan tinggi."
+     },
+     {
+      "label": "Batasan Keikutsertaan",
+      "detail": "Setiap peserta hanya terdaftar dalam satu tim, dan setiap tim hanya mengikuti satu track.",
+      "sourceQuote": "Setiap peserta hanya terdaftar dalam satu tim, dan setiap tim hanya mengikuti satu track."
+     },
+     {
+      "label": "Larangan Bagi Panitia",
+      "detail": "Panitia, juri, karyawan mitra, dan keluarga intinya tidak dapat menjadi peserta.",
+      "sourceQuote": "Panitia, juri, karyawan mitra, dan keluarga intinya tidak dapat menjadi peserta."
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Tanggal Referensi Usia",
+      "detail": "Batas usia ditentukan per 13 Juni 2027.",
+      "originalWording": "13 Juni 2027",
+      "sourceQuote": "berusia 15–19 tahun per 13 Juni 2027.",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Periode Early Bird",
+      "detail": "Periode Early Bird: 10–23 Mei 2027.",
+      "originalWording": "10–23 Mei 2027",
+      "sourceQuote": "Periode Early Bird (10–23 Mei 2027)",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Periode Reguler",
+      "detail": "Periode Reguler: 24 Mei–13 Juni 2027.",
+      "originalWording": "24 Mei–13 Juni 2027",
+      "sourceQuote": "Periode Reguler (24 Mei–13 Juni 2027)",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Batas Yudisium Lulusan",
+      "detail": "Tanggal yudisium lulusan baru tidak lebih awal dari 13 Juni 2026.",
+      "originalWording": "13 Juni 2026",
+      "sourceQuote": "tanggal yudisium tidak lebih awal dari 13 Juni 2026",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [
+     {
+      "label": "Syarat Divisi Pelajar",
+      "detail": "Siswa aktif SMA/SMK/MA kelas X–XII tahun ajaran 2026/2027, usia 15–19 tahun per 13 Juni 2027.",
+      "sourceQuote": "Siswa aktif SMA, SMK, MA, atau sederajat kelas X–XII tahun ajaran 2026/2027 pada saat pendaftaran, berusia 15–19 tahun per 13 Juni 2027."
+     },
+     {
+      "label": "Syarat Divisi Mahasiswa",
+      "detail": "Mahasiswa aktif D3, D4, atau S1 di Indonesia, usia maksimal 25 tahun per 13 Juni 2027.",
+      "sourceQuote": "Mahasiswa aktif D3, D4, atau S1 dari program studi apa pun di perguruan tinggi di Indonesia, berusia paling tinggi 25 tahun per 13 Juni 2027."
+     },
+     {
+      "label": "Kewarganegaraan Peserta",
+      "detail": "Peserta merupakan Warga Negara Indonesia.",
+      "sourceQuote": "Peserta merupakan Warga Negara Indonesia."
+     },
+     {
+      "label": "Pengecualian WNA",
+      "detail": "Mahasiswa WNI asing aktif di PT Indonesia boleh masuk Divisi Mahasiswa, maks 1 orang per tim.",
+      "sourceQuote": "mahasiswa Warga Negara Asing yang terdaftar aktif di perguruan tinggi di Indonesia dapat menjadi anggota tim Divisi Mahasiswa, paling banyak 1 orang per tim"
+     },
+     {
+      "label": "Larangan Jenjang Magister/Doktor",
+      "detail": "Mahasiswa magister dan doktor tidak memenuhi syarat.",
+      "sourceQuote": "Mahasiswa magister dan doktor tidak memenuhi syarat."
+     }
+    ],
+    "requirements": [
+     {
+      "label": "Surat Izin Orang Tua",
+      "detail": "Surat izin orang tua/wali bagi peserta Divisi Pelajar yang belum berusia 18 tahun.",
+      "sourceQuote": "Peserta yang belum berusia 18 tahun pada saat pendaftaran wajib mengunggah surat izin orang tua/wali."
+     },
+     {
+      "label": "Surat Rekomendasi Transisi",
+      "detail": "Surat rekomendasi dari sekolah asal atau program studi untuk anggota Jalur Transisi.",
+      "sourceQuote": "wajib mengunggah surat rekomendasi dari sekolah asal atau program studi"
+     }
+    ],
+    "teamRequirements": [
+     {
+      "label": "Aturan Tim Pelajar",
+      "detail": "Tim Divisi Pelajar: 2–3 siswa dari sekolah sama, ditambah 1 guru pendamping.",
+      "sourceQuote": "Tim terdiri atas 2–3 siswa dari sekolah yang sama dan wajib didampingi 1 guru pendamping dari sekolah tersebut."
+     },
+     {
+      "label": "Aturan Tim Mahasiswa",
+      "detail": "Tim Divisi Mahasiswa: 3–4 orang, boleh lintas perguruan tinggi, dosen pendamping opsional.",
+      "sourceQuote": "Tim terdiri atas 3–4 orang dan boleh lintas perguruan tinggi."
+     },
+     {
+      "label": "Aturan Jalur Transisi",
+      "detail": "Anggota Jalur Transisi maks 1 orang per tim, tidak dapat menjadi ketua.",
+      "sourceQuote": "paling banyak 1 orang per tim, dengan batas usia yang sama."
+     },
+     {
+      "label": "Aturan Lulusan Baru",
+      "detail": "Lulusan baru maks 1 orang per tim, tidak dapat menjadi ketua.",
+      "sourceQuote": "paling banyak 1 orang per tim, dan tidak dapat menjadi ketua."
+     }
+    ],
+    "submissionSteps": [],
+    "costsAndFees": [
+     {
+      "label": "Biaya Divisi Pelajar",
+      "detail": "Pendaftaran Divisi Pelajar tidak dipungut biaya.",
+      "sourceQuote": "Pendaftaran Divisi Pelajar tidak dipungut biaya."
+     },
+     {
+      "label": "Biaya Early Bird",
+      "detail": "Divisi Mahasiswa gratis pada Periode Early Bird (10–23 Mei 2027).",
+      "sourceQuote": "Divisi Mahasiswa tidak dipungut biaya pada Periode Early Bird"
+     },
+     {
+      "label": "Biaya Periode Reguler",
+      "detail": "Divisi Mahasiswa dikenai Rp100.000 per tim pada Periode Reguler.",
+      "sourceQuote": "dikenai Rp100.000 per tim pada Periode Reguler"
+     }
+    ],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Larangan Solusi Sama",
+      "detail": "Tim juara 2026 tidak dapat mendaftar dengan solusi yang sama atau pengembangan langsungnya.",
+      "sourceQuote": "tidak dengan solusi yang sama atau pengembangan langsungnya."
+     },
+     {
+      "label": "Verifikasi Pembayaran",
+      "detail": "Pendaftaran tim Reguler Divisi Mahasiswa sah setelah bukti pembayaran diverifikasi.",
+      "sourceQuote": "Pendaftaran tim Reguler Divisi Mahasiswa sah setelah bukti pembayaran diverifikasi"
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 4,
+   "firstParagraph": 106,
+   "lastParagraph": 123,
+   "status": 200,
+   "durationMs": 26163,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Not stated in the source.",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan ketentuan kredit komputasi, format demo daring, tugas benchmark per track, aturan submission prediksi, serta kriteria dan komposisi penilaian Tahap 2 untuk Divisi Mahasiswa dan Pelajar.",
+     "audience": "Semifinalis Divisi Mahasiswa dan Divisi Pelajar.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Peran demo daring",
+      "detail": "Demo daring menjadi dasar penilaian fungsionalitas dan pengalaman pengguna pada Tahap 2.",
+      "sourceQuote": "Demo daring tidak berbobot tersendiri, tetapi menjadi dasar penilaian kriteria fungsionalitas dan pengalaman pengguna pada penilaian Tahap 2 (TG-3)."
+     },
+     {
+      "label": "Kewajiban tugas benchmark",
+      "detail": "Tugas benchmark wajib bagi Divisi Mahasiswa menggunakan Dataset Pendamping; opsional bagi Divisi Pelajar.",
+      "sourceQuote": "Setiap track memiliki satu tugas benchmark yang wajib bagi Divisi Mahasiswa dengan menggunakan Dataset Pendamping."
+     },
+     {
+      "label": "Komposisi perhitungan leaderboard",
+      "detail": "Leaderboard publik dihitung dari 40% data uji; peringkat akhir dari 60% sisanya.",
+      "sourceQuote": "Leaderboard publik dihitung dari 40% data uji; peringkat akhir dihitung dari 60% sisanya (private)."
+     },
+     {
+      "label": "Komponen nilai mahasiswa",
+      "detail": "Skor private menyumbang 40% nilai kinerja model Divisi Mahasiswa; 60% dari metodologi evaluasi.",
+      "sourceQuote": "Skor private dikonversi ke skala 0–100 berdasarkan peringkat relatif dalam track dan menyumbang 40% nilai kriteria kinerja model Divisi Mahasiswa;"
+     },
+     {
+      "label": "Komponen nilai pelajar",
+      "detail": "Nilai Divisi Pelajar dinilai sepenuhnya dari laporan teknis dan demo daring.",
+      "sourceQuote": "Bagi Divisi Pelajar, kriteria tersebut dinilai sepenuhnya dari laporan teknis dan demo daring."
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Masa berlaku kredit",
+      "detail": "Kredit komputasi berlaku hingga 30 September 2027.",
+      "originalWording": "hingga 30 September 2027",
+      "sourceQuote": "berlaku hingga 30 September 2027, tidak dapat diuangkan atau dialihkan.",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [
+     {
+      "label": "Kredit komputasi mahasiswa",
+      "detail": "Kredit layanan PT Nimbus Data Khatulistiwa senilai Rp3.000.000 untuk Divisi Mahasiswa.",
+      "sourceQuote": "Semifinalis memperoleh kredit layanan PT Nimbus Data Khatulistiwa senilai Rp3.000.000 (Divisi Mahasiswa)"
+     },
+     {
+      "label": "Kredit komputasi pelajar",
+      "detail": "Kredit layanan PT Nimbus Data Khatulistiwa senilai Rp1.500.000 untuk Divisi Pelajar.",
+      "sourceQuote": "atau Rp1.500.000 (Divisi Pelajar), berlaku hingga 30 September 2027"
+     }
+    ],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [
+     {
+      "label": "Laporan pemakaian kredit",
+      "detail": "Tim yang menggunakan kredit komputasi wajib melampirkan ringkasan pemakaian kredit dalam laporan teknis.",
+      "sourceQuote": "Tim yang menggunakan kredit komputasi wajib melampirkan ringkasan pemakaian kredit dalam laporan teknis."
+     }
+    ],
+    "teamRequirements": [],
+    "submissionSteps": [
+     {
+      "label": "Batas unggah harian",
+      "detail": "Unggah paling banyak 5 berkas prediksi per hari dengan kuota diatur ulang pukul 00.00 WITA.",
+      "sourceQuote": "Setiap tim dapat mengunggah paling banyak 5 berkas prediksi per hari (kuota diatur ulang pukul 00.00 WITA)"
+     },
+     {
+      "label": "Pemilihan berkas final",
+      "detail": "Pilih paling banyak 2 berkas final; jika tidak, sistem memilih 2 berkas dengan skor publik terbaik.",
+      "sourceQuote": "dan memilih paling banyak 2 berkas final; jika tidak memilih, sistem memilih 2 berkas dengan skor publik terbaik."
+     }
+    ],
+    "costsAndFees": [
+     {
+      "label": "Biaya layanan eksternal",
+      "detail": "Biaya layanan pihak lain, termasuk API model bahasa komersial, ditanggung oleh tim peserta.",
+      "sourceQuote": "Biaya layanan pihak lain, termasuk API model bahasa komersial, ditanggung tim."
+     }
+    ],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Diskualifikasi pelabelan manual",
+      "detail": "Pelabelan manual data uji mengakibatkan diskualifikasi.",
+      "sourceQuote": "Pelabelan manual data uji, penggunaan lebih dari satu akun, dan berbagi prediksi antartim mengakibatkan diskualifikasi."
+     },
+     {
+      "label": "Diskualifikasi multi akun",
+      "detail": "Penggunaan lebih dari satu akun mengakibatkan diskualifikasi.",
+      "sourceQuote": "Pelabelan manual data uji, penggunaan lebih dari satu akun, dan berbagi prediksi antartim mengakibatkan diskualifikasi."
+     },
+     {
+      "label": "Diskualifikasi berbagi prediksi",
+      "detail": "Berbagi prediksi antartim mengakibatkan diskualifikasi.",
+      "sourceQuote": "Pelabelan manual data uji, penggunaan lebih dari satu akun, dan berbagi prediksi antartim mengakibatkan diskualifikasi."
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 5,
+   "firstParagraph": 55,
+   "lastParagraph": 74,
+   "status": 200,
+   "durationMs": 45251,
+   "provider": "groq",
+   "modelId": "openai/gpt-oss-20b",
+   "analysis": {
+    "overview": {
+     "subject": "Not stated in the source.",
+     "category": "Not stated in the source.",
+     "summary": "This section outlines the competition stages, schedule, and rules for team selection and event timing for EAC 2027.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Not stated in the source.",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Not stated in the source.",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Not stated in the source.",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Tahap 1: Seleksi Proposal Teknis",
+      "detail": "Tahap 1 — Seleksi Proposal Teknis",
+      "sourceQuote": "Tahap: 1 — Seleksi Proposal Teknis | Format: Daring | Materi yang Dinilai: Proposal teknis (TG-1) | Tim Lolos: 25 tim per divisi (semifinalis)"
+     },
+     {
+      "label": "Tahap 2: Prototipe dan Demo Daring",
+      "detail": "Tahap 2 — Prototipe dan Demo Daring",
+      "sourceQuote": "Tahap: 2 — Prototipe dan Demo Daring | Format: Daring | Materi yang Dinilai: Repositori, video, laporan teknis, demo daring, dan benchmark Divisi Mahasiswa (TG-2, TG-3) | Tim Lolos: 8 tim per divisi (finalis)"
+     },
+     {
+      "label": "Tahap 3: Grand Final",
+      "detail": "Tahap 3 — Grand Final",
+      "sourceQuote": "Tahap: 3 — Grand Final | Format: Luring, Makassar | Materi yang Dinilai: Demo langsung, presentasi, dan tanya jawab (TG-5) | Tim Lolos: Juara dan penghargaan"
+     },
+     {
+      "label": "Team limit per institution",
+      "detail": "Paling banyak 2 tim per divisi dari institusi yang sama dapat ditetapkan sebagai finalis",
+      "sourceQuote": "Paling banyak 2 tim per divisi dari institusi yang sama dapat ditetapkan sebagai finalis"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Webinar pembukaan",
+      "detail": "Sabtu, 8 Mei 2027",
+      "originalWording": "Tanggal: Sabtu, 8 Mei 2027 | Waktu (WITA): 09.00–11.30",
+      "sourceQuote": "Tanggal: Sabtu, 8 Mei 2027 | Waktu (WITA): 09.00–11.30",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Early Bird registration period",
+      "detail": "10–23 Mei 2027",
+      "originalWording": "Tanggal: 10–23 Mei 2027 | Waktu (WITA): s.d. 23.59",
+      "sourceQuote": "Tanggal: 10–23 Mei 2027 | Waktu (WITA): s.d. 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Regular registration period",
+      "detail": "24 Mei – 13 Juni 2027",
+      "originalWording": "Tanggal: 24 Mei – 13 Juni 2027 | Waktu (WITA): s.d. 23.59",
+      "sourceQuote": "Tanggal: 24 Mei – 13 Juni 2027 | Waktu (WITA): s.d. 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Proposal submission deadline",
+      "detail": "Minggu, 20 Juni 2027",
+      "originalWording": "Tanggal: Minggu, 20 Juni 2027 | Waktu (WITA): 23.59",
+      "sourceQuote": "Tanggal: Minggu, 20 Juni 2027 | Waktu (WITA): 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Judging Stage 1",
+      "detail": "21 Juni – 2 Juli 2027",
+      "originalWording": "Tanggal: 21 Juni – 2 Juli 2027 | Waktu (WITA): –",
+      "sourceQuote": "Tanggal: 21 Juni – 2 Juli 2027 | Waktu (WITA): –",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Semifinal announcement",
+      "detail": "Senin, 5 Juli 2027",
+      "originalWording": "Tanggal: Senin, 5 Juli 2027 | Waktu (WITA): 16.00",
+      "sourceQuote": "Tanggal: Senin, 5 Juli 2027 | Waktu (WITA): 16.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Technical Meeting Semifinal",
+      "detail": "Rabu, 7 Juli 2027",
+      "originalWording": "Tanggal: Rabu, 7 Juli 2027 | Waktu (WITA): 19.00–21.00",
+      "sourceQuote": "Tanggal: Rabu, 7 Juli 2027 | Waktu (WITA): 19.00–21.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Mentoring clinic",
+      "detail": "12–30 Juli 2027",
+      "originalWording": "Tanggal: 12–30 Juli 2027 | Waktu (WITA): –",
+      "sourceQuote": "Tanggal: 12–30 Juli 2027 | Waktu (WITA): –",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Leaderboard benchmark closing",
+      "detail": "Sabtu, 31 Juli 2027",
+      "originalWording": "Tanggal: Sabtu, 31 Juli 2027 | Waktu (WITA): 23.59",
+      "sourceQuote": "Tanggal: Sabtu, 31 Juli 2027 | Waktu (WITA): 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Prototype submission deadline",
+      "detail": "Minggu, 1 Agustus 2027",
+      "originalWording": "Tanggal: Minggu, 1 Agustus 2027 | Waktu (WITA): 23.59",
+      "sourceQuote": "Tanggal: Minggu, 1 Agustus 2027 | Waktu (WITA): 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Semifinal demo period",
+      "detail": "9–13 Agustus 2027",
+      "originalWording": "Tanggal: 9–13 Agustus 2027 | Waktu (WITA): –",
+      "sourceQuote": "Tanggal: 9–13 Agustus 2027 | Waktu (WITA): –",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 6,
+   "firstParagraph": 75,
+   "lastParagraph": 87,
+   "status": 503,
+   "durationMs": 45783,
+   "category": "provider_service_failure"
+  },
+  {
+   "attempt": 7,
+   "firstParagraph": 88,
+   "lastParagraph": 105,
+   "status": 200,
+   "durationMs": 36303,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Kriteria Penilaian Tahap 1 dan Komponen Pengumpulan Tahap 2",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan kriteria penilaian Tahap 1 dengan bobot masing-masing, komponen pengumpulan wajib dan opsional untuk Tahap 2 bagi pelajar dan mahasiswa, serta persyaratan teknis reproducibilitas dan batas waktu pengumpulan.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi kegiatan",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Bobot relevansi masalah",
+      "detail": "Bobot penilaian relevansi masalah terhadap tema dan track adalah 25%.",
+      "sourceQuote": "[Tabel 6. Kriteria Penilaian Tahap 1 (kedua divisi)] Kriteria: Relevansi masalah terhadap tema dan track | Bobot: 25%"
+     },
+     {
+      "label": "Bobot pendekatan teknis",
+      "detail": "Bobot penilaian kelayakan pendekatan teknis adalah 30%.",
+      "sourceQuote": "[Tabel 6. Kriteria Penilaian Tahap 1 (kedua divisi)] Kriteria: Kelayakan pendekatan teknis | Bobot: 30%"
+     },
+     {
+      "label": "Bobot rencana data",
+      "detail": "Bobot penilaian rencana data, privasi, dan etika adalah 20%.",
+      "sourceQuote": "[Tabel 6. Kriteria Penilaian Tahap 1 (kedua divisi)] Kriteria: Rencana data, privasi, dan etika | Bobot: 20%"
+     },
+     {
+      "label": "Bobot potensi dampak",
+      "detail": "Bobot penilaian potensi dampak adalah 15%.",
+      "sourceQuote": "[Tabel 6. Kriteria Penilaian Tahap 1 (kedua divisi)] Kriteria: Potensi dampak | Bobot: 15%"
+     },
+     {
+      "label": "Bobot kualitas penulisan",
+      "detail": "Bobot penilaian kejelasan dan kualitas penulisan adalah 10%.",
+      "sourceQuote": "[Tabel 6. Kriteria Penilaian Tahap 1 (kedua divisi)] Kriteria: Kejelasan dan kualitas penulisan | Bobot: 10%"
+     },
+     {
+      "label": "Syarat reproducibilitas solusi",
+      "detail": "Solusi harus dapat dipasang dan dijalankan juri dalam 30 menit pada lingkungan acuan Linux 64-bit.",
+      "sourceQuote": "Solusi harus dapat dipasang dan dijalankan juri dalam 30 menit pada lingkungan acuan: Linux 64-bit, Python 3.10 atau lebih baru, RAM 16 GB, tanpa GPU."
+     },
+     {
+      "label": "Dokumentasi prototipe hardware",
+      "detail": "Tim prototipe perangkat keras wajib menyertakan dokumentasi pengujian berupa foto atau video, data hasil uji, dan catatan keselamatan kelistrikan.",
+      "sourceQuote": "Tim yang mengajukan prototipe berbasis perangkat keras wajib menyertakan dokumentasi pengujian berupa foto atau video pengujian, data hasil uji, dan catatan keselamatan kelistrikan sebagai lampiran laporan teknis."
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Batas akhir commit",
+      "detail": "Batas waktu commit terakhir repositori",
+      "originalWording": "1 Agustus 2027 pukul 23.59 WITA",
+      "sourceQuote": "Juri menilai commit terakhir sebelum 1 Agustus 2027 pukul 23.59 WITA berdasarkan stempel waktu repositori.",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Batas akses demo",
+      "detail": "Akses tautan demo untuk juri",
+      "originalWording": "tautan demo yang dapat diakses juri hingga 20 September 2027",
+      "sourceQuote": "Solusi yang memerlukan GPU untuk inferensi wajib menyediakan salah satu dari: Dockerfile beserta petunjuk, tautan demo yang dapat diakses juri hingga 20 September 2027, atau video inferensi utuh tanpa penyuntingan.",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [
+     {
+      "label": "Repositori kode sumber",
+      "detail": "Repositori kode GitHub/GitLab publik atau privat dengan akses juri (Wajib Pelajar/Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: Repositori kode | Ketentuan: GitHub/GitLab; publik, atau privat dengan akses untuk akun juri yang diumumkan pada TM Semifinal | Pelajar: Wajib | Mahasiswa: Wajib"
+     },
+     {
+      "label": "Dokumen README",
+      "detail": "README berisi deskripsi, kebutuhan sistem, instalasi, cara menjalankan, sumber data, lisensi (Wajib Pelajar/Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: README | Ketentuan: Deskripsi, kebutuhan sistem, instalasi, cara menjalankan, sumber data, lisensi | Pelajar: Wajib | Mahasiswa: Wajib"
+     },
+     {
+      "label": "Video demonstrasi",
+      "detail": "Video demo minimal 720p, visibilitas unlisted, maks 5 menit (Pelajar) atau 7 menit (Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: Video demo | Ketentuan: Minimal 720p; visibilitas tidak publik (unlisted) | Pelajar: Maks. 5 menit | Mahasiswa: Maks. 7 menit"
+     },
+     {
+      "label": "Laporan teknis PDF",
+      "detail": "Laporan teknis PDF memuat AI Usage Declaration, maks 10 halaman (Pelajar) atau 15 halaman (Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: Laporan teknis (PDF) | Ketentuan: Memuat AI Usage Declaration sebagai lampiran (TG-4.1) | Pelajar: Maks. 10 halaman | Mahasiswa: Maks. 15 halaman"
+     },
+     {
+      "label": "Model dan data card",
+      "detail": "Model card dan data card menggunakan templat 1 halaman (Opsional Pelajar, Wajib Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: Model card dan data card | Ketentuan: Templat 1 halaman per kartu di laman resmi | Pelajar: Opsional | Mahasiswa: Wajib"
+     },
+     {
+      "label": "Notices pihak ketiga",
+      "detail": "THIRD_PARTY_NOTICES berisi daftar komponen pihak ketiga dan lisensinya (Wajib Pelajar/Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: THIRD_PARTY_NOTICES | Ketentuan: Daftar komponen pihak ketiga dan lisensinya (TG-4.2) | Pelajar: Wajib | Mahasiswa: Wajib"
+     },
+     {
+      "label": "Berkas prediksi benchmark",
+      "detail": "Berkas prediksi benchmark CSV melalui portal leaderboard (Opsional/Tidak dinilai Pelajar, Wajib Mahasiswa).",
+      "sourceQuote": "[Tabel 7. Komponen Pengumpulan Tahap 2] Komponen: Berkas prediksi benchmark | Ketentuan: CSV melalui portal leaderboard (TG-3) | Pelajar: Opsional, tidak dinilai | Mahasiswa: Wajib"
+     }
+    ],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Konsekuensi keterlambatan",
+      "detail": "Portal ditutup otomatis dan pengumpulan terlambat tidak diterima, kecuali gangguan portal yang diumumkan resmi.",
+      "sourceQuote": "Portal ditutup otomatis dan pengumpulan terlambat tidak diterima, kecuali terjadi gangguan portal yang diumumkan resmi oleh Panitia."
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 8,
+   "firstParagraph": 193,
+   "lastParagraph": 199,
+   "status": 200,
+   "durationMs": 13536,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Ecosentra AI Challenge 2027",
+     "category": "Circular",
+     "summary": "Bagian ini menjelaskan pertimbangan format hibrida Grand Final, ketiadaan batas tim per institusi pada tahap awal, serta hak panitia mengubah jadwal karena keadaan kahar.",
+     "audience": "Finalis dan peserta Ecosentra AI Challenge 2027",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Panitia Pelaksana Ecosentra AI Challenge 2027",
+      "sourceQuote": "Ketua Panitia Pelaksana Ecosentra AI Challenge 2027,"
+     },
+     "location": {
+      "label": "Lokasi penerbitan",
+      "detail": "Makassar",
+      "sourceQuote": "Makassar, 20 April 2027"
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Pengumuman",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Format Grand Final",
+      "detail": "Grand Final mungkin diselenggarakan secara hibrida tergantung kesiapan tempat dan jumlah finalis luar daerah",
+      "sourceQuote": "Panitia mempertimbangkan kemungkinan penyelenggaraan Grand Final secara hibrida dengan memperhatikan kesiapan tempat dan jumlah finalis dari luar daerah."
+     },
+     {
+      "label": "Batas tim per institusi",
+      "detail": "Tidak ada batas jumlah tim dari satu institusi untuk pendaftaran dan semifinal",
+      "sourceQuote": "Tidak ada batas pada pendaftaran maupun semifinal. Pembatasan hanya berlaku pada penetapan finalis sesuai Bagian 5."
+     },
+     {
+      "label": "Hak perubahan jadwal",
+      "detail": "Panitia berhak mengubah jadwal jika terjadi keadaan kahar atau darurat",
+      "sourceQuote": "Panitia berhak mengubah jadwal apabila terjadi keadaan kahar dengan pemberitahuan paling lambat 7 hari kalender sebelum kegiatan yang terdampak, kecuali dalam keadaan darurat."
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Batas waktu pemberitahuan perubahan",
+      "detail": "Pemberitahuan perubahan jadwal paling lambat 7 hari kalender sebelum kegiatan",
+      "originalWording": "paling lambat 7 hari kalender sebelum kegiatan yang terdampak",
+      "sourceQuote": "dengan pemberitahuan paling lambat 7 hari kalender sebelum kegiatan yang terdampak, kecuali dalam keadaan darurat.",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 9,
+   "firstParagraph": 140,
+   "lastParagraph": 155,
+   "status": 200,
+   "durationMs": 24607,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "TG-5 Grand Final: Demo dan Presentasi",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan teknis pelaksanaan Grand Final termasuk jadwal registrasi, durasi presentasi per divisi, fasilitas yang disediakan panitia, aturan demo, kriteria penilaian, perhitungan nilai akhir, serta ketentuan Hak Kekayaan Intelektual.",
+     "audience": "Finalis Divisi Mahasiswa dan Finalis Divisi Pelajar.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Panitia.",
+      "sourceQuote": "Panitia menyediakan meja 2 × 1 meter, 2 titik daya 220 V"
+     },
+     "location": {
+      "label": "Lokasi grand final",
+      "detail": "Akan diumumkan kemudian melalui laman resmi dan Technical Meeting Final.",
+      "sourceQuote": "Tempat penyelenggaraan Grand Final akan diumumkan kemudian melalui laman resmi"
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Rumus nilai akhir",
+      "detail": "Nilai akhir dihitung dari 70% nilai Grand Final dan 30% nilai Tahap 2.",
+      "sourceQuote": "Nilai akhir finalis = (70% × nilai Grand Final) + (30% × nilai Tahap 2)"
+     },
+     {
+      "label": "Kepemilikan hak intelektual",
+      "detail": "HKI atas solusi tetap milik tim dan/atau institusi asal sesuai kebijakan masing-masing.",
+      "sourceQuote": "HKI atas solusi tetap milik tim dan/atau institusi asal sesuai kebijakan masing-masing"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Tanggal registrasi ulang",
+      "detail": "Registrasi ulang di lokasi Grand Final pada 15 September 2027 pukul 10.00–14.00 WITA.",
+      "originalWording": "Rabu, 15 September 2027 pukul 10.00–14.00 WITA",
+      "sourceQuote": "Registrasi ulang di lokasi Grand Final dilaksanakan Rabu, 15 September 2027 pukul 10.00–14.00 WITA",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Tanggal voting publik",
+      "detail": "Pemungutan suara Penghargaan Pilihan Publik pada 16 September 2027.",
+      "originalWording": "16 September 2027",
+      "sourceQuote": "pemungutan suara pengunjung pameran pada 16 September 2027 dan tidak memengaruhi nilai akhir",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [
+     {
+      "label": "Penghargaan publik",
+      "detail": "Penghargaan Pilihan Publik ditentukan melalui pemungutan suara pengunjung pameran.",
+      "sourceQuote": "Penghargaan Pilihan Publik ditentukan melalui pemungutan suara pengunjung pameran"
+     }
+    ],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [
+     {
+      "label": "Dokumen identitas",
+      "detail": "Kartu pelajar atau mahasiswa.",
+      "sourceQuote": "membawa kartu pelajar/mahasiswa dan surat tugas institusi"
+     },
+     {
+      "label": "Surat tugas institusi",
+      "detail": "Surat tugas dari institusi.",
+      "sourceQuote": "membawa kartu pelajar/mahasiswa dan surat tugas institusi"
+     },
+     {
+      "label": "Perangkat keras mandiri",
+      "detail": "Laptop dan perangkat lain harus dibawa sendiri oleh tim.",
+      "sourceQuote": "Laptop dan perangkat lain dibawa sendiri oleh tim"
+     }
+    ],
+    "teamRequirements": [
+     {
+      "label": "Komposisi tim mahasiswa",
+      "detail": "Finalis Divisi Mahasiswa wajib hadir paling sedikit 2 anggota.",
+      "sourceQuote": "finalis Divisi Mahasiswa wajib hadir paling sedikit 2 anggota"
+     },
+     {
+      "label": "Komposisi tim pelajar",
+      "detail": "Finalis Divisi Pelajar wajib hadir paling sedikit 2 siswa beserta guru pendamping.",
+      "sourceQuote": "finalis Divisi Pelajar wajib hadir paling sedikit 2 siswa beserta guru pendamping"
+     }
+    ],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Larangan fitur baru",
+      "detail": "Fitur baru setelah code freeze tidak dinilai.",
+      "sourceQuote": "Perubahan setelahnya hanya untuk perbaikan galat yang dicatat dalam CHANGELOG; fitur baru tidak dinilai"
+     },
+     {
+      "label": "Sanksi gangguan perangkat",
+      "detail": "Nilai aspek demo langsung maksimal 50% jika gangguan berasal dari perangkat tim.",
+      "sourceQuote": "Apabila gangguan berasal dari perangkat tim, nilai aspek demo langsung paling tinggi 50%"
+     },
+     {
+      "label": "Larangan penerbangan drone",
+      "detail": "Drone tidak boleh diterbangkan di dalam ruangan.",
+      "sourceQuote": "Drone tidak boleh diterbangkan di dalam ruangan"
+     },
+     {
+      "label": "Larangan bahan berbahaya",
+      "detail": "Bahan kimia berbahaya, gas bertekanan, dan baterai litium di atas 100 Wh dilarang.",
+      "sourceQuote": "bahan kimia berbahaya, gas bertekanan, dan baterai litium di atas 100 Wh dilarang"
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 10,
+   "firstParagraph": 124,
+   "lastParagraph": 139,
+   "status": 200,
+   "durationMs": 32521,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Ketentuan Penggunaan AI, Data, dan Open-Source",
+     "category": "Regulasi",
+     "summary": "Bagian ini mengatur penggunaan model AI, lisensi open-source, privasi data, dan proyek terdahulu bagi peserta kompetisi.",
+     "audience": "Peserta kompetisi yang menggunakan AI, data, dan open-source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Panitia",
+      "sourceQuote": "setelah pemberitahuan Panitia"
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Ketentuan Penggunaan AI, Data, dan Open-Source",
+     "sourceQuote": "TG-4 Ketentuan Penggunaan AI, Data, dan Open-Source"
+    },
+    "keyFacts": [
+     {
+      "label": "Penggunaan AI generatif",
+      "detail": "Asisten AI generatif boleh digunakan untuk menulis kode, dokumentasi, atau materi presentasi dengan deklarasi wajib.",
+      "sourceQuote": "Asisten AI generatif boleh digunakan untuk menulis kode, dokumentasi, atau materi presentasi, dan wajib dinyatakan dalam AI Usage Declaration"
+     },
+     {
+      "label": "Kewajiban penjelasan tim",
+      "detail": "Seluruh anggota tim harus mampu menjelaskan cara kerja solusi kepada juri.",
+      "sourceQuote": "Seluruh anggota tim harus mampu menjelaskan cara kerja solusi."
+     },
+     {
+      "label": "Syarat lisensi inkubasi",
+      "detail": "Pemenang Program Inkubasi wajib mengganti komponen berlisensi nonkomersial dengan yang mengizinkan penggunaan komersial.",
+      "sourceQuote": "pemenang yang akan mengikuti Program Inkubasi wajib menggantinya dengan komponen yang mengizinkan penggunaan komersial sebelum perjanjian inkubasi ditandatangani."
+     },
+     {
+      "label": "Anonimisasi data pribadi",
+      "detail": "Data pribadi wajib dianonimkan sebelum digunakan untuk pelatihan atau ditampilkan dalam demo.",
+      "sourceQuote": "Data yang memuat informasi pribadi (wajah, pelat nomor, nama, nomor telepon, lokasi rumah) wajib dianonimkan sebelum digunakan"
+     },
+     {
+      "label": "Syarat pengumpulan data pelajar",
+      "detail": "Pengumpulan data lapangan Divisi Pelajar wajib didampingi guru pendamping dan seizin pengelola lokasi.",
+      "sourceQuote": "Pengumpulan data lapangan Divisi Pelajar wajib didampingi guru pendamping dan seizin pengelola lokasi."
+     },
+     {
+      "label": "Bukti izin data pihak ketiga",
+      "detail": "Tim yang menggunakan data pihak ketiga wajib melampirkan bukti izin penggunaan data pada lampiran laporan teknis.",
+      "sourceQuote": "Tim yang menggunakan data pihak ketiga selain Dataset Pendamping wajib melampirkan bukti izin penggunaan data, berupa lisensi terbuka,"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Batas hapus komponen",
+      "detail": "Batas waktu menghapus komponen tanpa lisensi jelas setelah pemberitahuan Panitia adalah 3 x 24 jam.",
+      "originalWording": "paling lambat 3 x 24 jam setelah pemberitahuan Panitia",
+      "sourceQuote": "Komponen tanpa lisensi yang jelas atau yang melarang penggunaan dalam kompetisi wajib dihapus paling lambat 3 x 24 jam setelah pemberitahuan Panitia;",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Batas hapus dataset",
+      "detail": "Dataset Pendamping wajib dihapus paling lambat 30 hari setelah hari terakhir Grand Final.",
+      "originalWording": "paling lambat 30 hari setelah hari terakhir Grand Final",
+      "sourceQuote": "Dataset Pendamping hanya untuk keperluan Kompetisi, tidak boleh didistribusikan ulang, dan wajib dihapus paling lambat 30 hari setelah hari terakhir Grand Final.",
+      "status": "ambiguous",
+      "precision": "approximate"
+     },
+     {
+      "label": "Tanggal batas pengembangan",
+      "detail": "Bagian proyek yang dikembangkan sebelum 10 Mei 2027 harus dinyatakan.",
+      "originalWording": "bagian yang dikembangkan sebelum 10 Mei 2027",
+      "sourceQuote": "Proyek yang telah ada sebelumnya, termasuk dari kompetisi lain, boleh dilanjutkan dengan menyatakan bagian yang dikembangkan sebelum 10 Mei 2027.",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [
+     {
+      "label": "Kelayakan solusi",
+      "detail": "Solusi yang hanya membungkus produk atau API pihak ketiga tanpa komponen analitik atau integrasi data yang dikembangkan tim tidak memenuhi syarat untuk dinilai.",
+      "sourceQuote": "Solusi yang hanya membungkus produk atau API pihak ketiga tanpa komponen analitik atau integrasi data yang dikembangkan tim tidak memenuhi syarat untuk dinilai."
+     }
+    ],
+    "requirements": [
+     {
+      "label": "Deklarasi penggunaan AI",
+      "detail": "AI Usage Declaration yang memuat alat yang digunakan, bagian pekerjaan yang dibantu, dan perkiraan proporsinya.",
+      "sourceQuote": "wajib dinyatakan dalam AI Usage Declaration yang memuat alat yang digunakan, bagian pekerjaan yang dibantu, dan perkiraan proporsinya."
+     },
+     {
+      "label": "Notices pihak ketiga",
+      "detail": "THIRD_PARTY_NOTICES yang mencantumkan seluruh komponen pihak ketiga, termasuk model dan dataset.",
+      "sourceQuote": "seluruh komponen pihak ketiga, termasuk model dan dataset, wajib dicantumkan dalam THIRD_PARTY_NOTICES."
+     },
+     {
+      "label": "Dokumentasi web scraping",
+      "detail": "Data card (Mahasiswa) atau laporan teknis (Pelajar) untuk data hasil web scraping.",
+      "sourceQuote": "dicantumkan dalam data card (Mahasiswa) atau laporan teknis (Pelajar)."
+     },
+     {
+      "label": "Bukti izin data",
+      "detail": "Bukti izin penggunaan data berupa lisensi terbuka, surat izin, atau perjanjian penggunaan data.",
+      "sourceQuote": "wajib melampirkan bukti izin penggunaan data, berupa lisensi terbuka, surat izin dari pemilik data, atau perjanjian penggunaan data,"
+     }
+    ],
+    "teamRequirements": [
+     {
+      "label": "Kemampuan penjelasan tim",
+      "detail": "Seluruh anggota tim harus mampu menjelaskan cara kerja solusi.",
+      "sourceQuote": "Seluruh anggota tim harus mampu menjelaskan cara kerja solusi."
+     }
+    ],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Sanksi ketidakmampuan menjelaskan",
+      "detail": "Tim yang tidak mampu menjelaskan bagian inti solusi saat diminta juri dapat dikurangi paling banyak 20 poin.",
+      "sourceQuote": "Tim yang tidak mampu menjelaskan bagian inti solusi saat diminta juri dapat dikurangi paling banyak 20 poin"
+     },
+     {
+      "label": "Sanksi ketidaksesuaian deklarasi",
+      "detail": "Ketidaksesuaian yang disengaja antara AI Usage Declaration dan temuan juri diproses sesuai Bagian 9.",
+      "sourceQuote": "Ketidaksesuaian yang disengaja antara AI Usage Declaration dan temuan juri diproses sesuai Bagian 9."
+     },
+     {
+      "label": "Diskualifikasi komponen ilegal",
+      "detail": "Tim didiskualifikasi jika komponen tanpa lisensi jelas tidak dihapus dalam 3 x 24 jam setelah pemberitahuan.",
+      "sourceQuote": "jika tidak, tim didiskualifikasi."
+     },
+     {
+      "label": "Larangan hak dialihkan",
+      "detail": "Solusi yang haknya telah dialihkan kepada pihak lain tidak dapat diikutsertakan.",
+      "sourceQuote": "Solusi yang haknya telah dialihkan kepada pihak lain tidak dapat diikutsertakan."
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 11,
+   "firstParagraph": 172,
+   "lastParagraph": 192,
+   "status": 200,
+   "durationMs": 39602,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Ecosentra AI Challenge 2028",
+     "category": "Circular",
+     "summary": "Bagian ini menjelaskan aturan bantuan transportasi untuk finalis, kode etik dan sanksi pelanggaran, kontak panitia, serta jawaban atas pertanyaan umum mengenai penggunaan dataset, perangkat keras, penggantian anggota tim, dan distribusi sertifikat.",
+     "audience": "Peserta Ecosentra AI Challenge 2028",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Panitia Ecosentra AI Challenge",
+      "sourceQuote": "Kontak Panitia"
+     },
+     "location": {
+      "label": "Lokasi kegiatan",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Mekanisme pembayaran transport",
+      "detail": "Bantuan transportasi dibayarkan setelah Grand Final berdasarkan bukti tiket dan boarding pass.",
+      "sourceQuote": "dibayarkan setelah Grand Final berdasarkan bukti tiket dan boarding pass."
+     },
+     {
+      "label": "Pengecualian bantuan transport",
+      "detail": "Finalis dari institusi di Sulawesi Selatan tidak menerima bantuan transportasi.",
+      "sourceQuote": "Finalis dari institusi di Sulawesi Selatan tidak memperoleh bantuan transportasi."
+     },
+     {
+      "label": "Biaya tidak ditanggung",
+      "detail": "Kelebihan bagasi, transportasi lokal di Makassar, dan perjalanan semifinal tidak ditanggung.",
+      "sourceQuote": "Kelebihan bagasi, transportasi lokal di Makassar, dan perjalanan tahap semifinal tidak ditanggung."
+     },
+     {
+      "label": "Kewajiban benchmark mahasiswa",
+      "detail": "Divisi Mahasiswa wajib mengikuti tugas benchmark TG-3.",
+      "sourceQuote": "Divisi Mahasiswa wajib mengikuti tugas benchmark TG-3"
+     },
+     {
+      "label": "Kewajiban dataset Track 3",
+      "detail": "Tim Track 3 wajib menggunakan minimal satu subset Dataset Pendamping dalam evaluasi.",
+      "sourceQuote": "tim Track 3 wajib menggunakan paling sedikit satu subset Dataset Pendamping dalam evaluasi"
+     },
+     {
+      "label": "Izin solusi perangkat lunak",
+      "detail": "Solusi perangkat lunak saja diperkenankan pada seluruh track kompetisi.",
+      "sourceQuote": "Solusi perangkat lunak saja diperkenankan pada seluruh track."
+     },
+     {
+      "label": "Pengiriman e-sertifikat",
+      "detail": "E-sertifikat dikirim ke surel ketua tim paling lambat 30 hari setelah pengumuman pemenang.",
+      "sourceQuote": "Paling lambat 30 hari setelah pengumuman pemenang pada 17 September 2027, dikirim ke surel ketua tim."
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Batas ganti anggota",
+      "detail": "Batas akhir penggantian anggota tim sebelum pengumuman semifinalis.",
+      "originalWording": "5 Juli 2027",
+      "sourceQuote": "Penggantian paling banyak 1 orang hanya dapat dilakukan sebelum pengumuman semifinalis pada 5 Juli 2027",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Pengumuman pemenang",
+      "detail": "Tanggal pengumuman pemenang kompetisi.",
+      "originalWording": "17 September 2027",
+      "sourceQuote": "Paling lambat 30 hari setelah pengumuman pemenang pada 17 September 2027",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Layanan teknis khusus",
+      "detail": "Periode layanan surel teknis hingga pukul 23.59 WITA.",
+      "originalWording": "31 Juli–1 Agustus 2027 dan 4–6 September 2027",
+      "sourceQuote": "kecuali pada 31 Juli–1 Agustus 2027 dan 4–6 September 2027, ketika surel teknis dilayani",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [
+     {
+      "label": "Bantuan transport mahasiswa",
+      "detail": "Bantuan transportasi pulang-pergi maksimal Rp3.000.000 per tim untuk finalis Mahasiswa dari luar Sulawesi Selatan.",
+      "sourceQuote": "Finalis yang institusinya berada di luar Provinsi Sulawesi Selatan memperoleh bantuan transportasi pulang-pergi paling banyak Rp3.000.000 per tim (Mahasiswa)"
+     },
+     {
+      "label": "Bantuan transport pelajar",
+      "detail": "Bantuan transportasi pulang-pergi maksimal Rp2.500.000 per tim untuk finalis Pelajar dari luar Sulawesi Selatan.",
+      "sourceQuote": "Finalis yang institusinya berada di luar Provinsi Sulawesi Selatan memperoleh bantuan transportasi pulang-pergi paling banyak ... Rp2.500.000 per tim (Pelajar)"
+     }
+    ],
+    "contacts": [
+     {
+      "type": "email",
+      "label": "Surel umum panitia",
+      "value": "panitia@ecosentra-challenge.example",
+      "sourceQuote": "panitia@ecosentra-challenge.example"
+     },
+     {
+      "type": "email",
+      "label": "Surel teknis panitia",
+      "value": "teknis@ecosentra-challenge.example",
+      "sourceQuote": "teknis@ecosentra-challenge.example"
+     },
+     {
+      "type": "phone",
+      "label": "Kontak Divisi Pelajar",
+      "value": "+62 800-0000-2701",
+      "sourceQuote": "+62 800-0000-2701"
+     },
+     {
+      "type": "phone",
+      "label": "Kontak Divisi Mahasiswa",
+      "value": "+62 800-0000-2702",
+      "sourceQuote": "+62 800-0000-2702"
+     }
+    ],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [
+     {
+      "label": "Aturan ganti anggota",
+      "detail": "Penggantian anggota tim maksimal 1 orang hanya boleh dilakukan sebelum 5 Juli 2027.",
+      "sourceQuote": "Penggantian paling banyak 1 orang hanya dapat dilakukan sebelum pengumuman semifinalis pada 5 Juli 2027"
+     }
+    ],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Sanksi plagiarisme",
+      "detail": "Plagiarisme atau pemalsuan data mengakibatkan diskualifikasi dan larangan mengikuti Ecosentra AI Challenge 2028.",
+      "sourceQuote": "Tim yang didiskualifikasi karena plagiarisme atau pemalsuan tidak dapat mengikuti Ecosentra AI Challenge 2028."
+     },
+     {
+      "label": "Sanksi pasca-kompetisi",
+      "detail": "Pelanggaran yang ditemukan hingga 6 bulan setelah Grand Final mengakibatkan pencabutan gelar dan pengembalian hadiah.",
+      "sourceQuote": "Pelanggaran yang ditemukan sampai 6 bulan setelah hari terakhir Grand Final mengakibatkan pencabutan gelar dan pengembalian hadiah uang"
+     },
+     {
+      "label": "Batas waktu pengembalian hadiah",
+      "detail": "Pengembalian hadiah uang harus dilakukan paling lambat 30 hari kalender sejak keputusan dicabut.",
+      "sourceQuote": "pengembalian hadiah uang paling lambat 30 hari kalender sejak keputusan"
+     },
+     {
+      "label": "Sanksi perilaku buruk",
+      "detail": "Perilaku tidak pantas, pelecehan, atau diskriminasi dikenai sanksi mulai dari teguran hingga dikeluarkan.",
+      "sourceQuote": "Perilaku tidak pantas, pelecehan, atau diskriminasi dikenai sanksi mulai dari teguran sampai dikeluarkan dari kegiatan."
+     },
+     {
+      "label": "Batas waktu keberatan",
+      "detail": "Keberatan atas hasil tahap kompetisi harus diajukan paling lambat 3 x 24 jam setelah pengumuman.",
+      "sourceQuote": "Keberatan atas hasil setiap tahap diajukan ketua tim melalui surel resmi paling lambat 3 x 24 jam setelah pengumuman"
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 12,
+   "firstParagraph": 156,
+   "lastParagraph": 171,
+   "status": 200,
+   "durationMs": 41674,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "Hadiah dan Fasilitas",
+     "category": "Competition",
+     "summary": "Bagian ini menjelaskan rincian hadiah uang, fasilitas inkubasi, dan akomodasi untuk pemenang serta peserta kompetisi, termasuk ketentuan lisensi dan hak negosiasi.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Lisensi Publikasi",
+      "detail": "Tim memberikan lisensi noneksklusif dan bebas royalti kepada Penyelenggara dan mitra untuk publikasi nonkomersial selama 2 tahun.",
+      "sourceQuote": "Tim memberikan lisensi noneksklusif dan bebas royalti kepada Penyelenggara dan mitra untuk menggunakan nama tim, nama anggota, foto, ringkasan solusi, dan video demo bagi publikasi nonkomersial selama 2 tahun sejak hari terakhir Grand Final."
+     },
+     {
+      "label": "Pengecualian Lisensi",
+      "detail": "Lisensi tidak mencakup kode sumber dan bobot model.",
+      "sourceQuote": "Lisensi ini tidak mencakup kode sumber dan bobot model."
+     },
+     {
+      "label": "Hak Negosiasi Pertama",
+      "detail": "PT Nimbus Data Khatulistiwa memperoleh hak negosiasi pertama atas solusi Juara 1 dan 2 Divisi Mahasiswa selama 6 bulan.",
+      "sourceQuote": "PT Nimbus Data Khatulistiwa memperoleh hak negosiasi pertama (right of first negotiation) atas solusi Juara 1 dan Juara 2 Divisi Mahasiswa selama 6 bulan sejak hari terakhir Grand Final."
+     },
+     {
+      "label": "Batasan Hak Negosiasi",
+      "detail": "Hak negosiasi pertama tidak berlaku bagi Divisi Pelajar dan tidak mewajibkan tim menerima tawaran.",
+      "sourceQuote": "Hak ini tidak mewajibkan tim menerima tawaran dan tidak berlaku bagi Divisi Pelajar."
+     },
+     {
+      "label": "Batasan Penerimaan Hadiah",
+      "detail": "Satu tim tidak dapat menerima lebih dari satu hadiah uang.",
+      "sourceQuote": "Satu tim tidak dapat menerima lebih dari satu hadiah uang."
+     },
+     {
+      "label": "Pengecualian Batasan Hadiah",
+      "detail": "Penghargaan Pilihan Publik dapat diterima bersamaan dengan penghargaan lain.",
+      "sourceQuote": "Penghargaan Pilihan Publik dapat diterima bersamaan dengan penghargaan lain."
+     },
+     {
+      "label": "Cakupan Program Inkubasi",
+      "detail": "Program Inkubasi meliputi pendampingan bisnis, akses infrastruktur komputasi, serta temu investor.",
+      "sourceQuote": "meliputi pendampingan bisnis, akses infrastruktur komputasi, serta temu investor,"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Check-in Penginapan",
+      "detail": "Penginapan finalis masuk 14 September 2027.",
+      "originalWording": "masuk 14 September",
+      "sourceQuote": "Finalis memperoleh penginapan 3 malam (masuk 14 September, keluar 17 September 2027)",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Check-out Penginapan",
+      "detail": "Penginapan finalis keluar 17 September 2027.",
+      "originalWording": "keluar 17 September 2027",
+      "sourceQuote": "Finalis memperoleh penginapan 3 malam (masuk 14 September, keluar 17 September 2027)",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Mulai Inkubasi",
+      "detail": "Program Inkubasi dimulai paling lambat Januari 2028.",
+      "originalWording": "dimulai paling lambat Januari 2028",
+      "sourceQuote": "Program Inkubasi berlangsung 6 bulan, dimulai paling lambat Januari 2028,",
+      "status": "ambiguous",
+      "precision": "approximate"
+     }
+    ],
+    "benefits": [
+     {
+      "label": "Hadiah Juara 1 Mahasiswa",
+      "detail": "Juara 1 Divisi Mahasiswa menerima Rp25.000.000 dan Program Inkubasi 6 bulan.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 1 | Divisi Mahasiswa: Rp25.000.000 dan Program Inkubasi 6 bulan"
+     },
+     {
+      "label": "Hadiah Juara 1 Pelajar",
+      "detail": "Juara 1 Divisi Pelajar menerima Rp12.500.000 dan beasiswa pelatihan AI daring 3 bulan bagi setiap anggota.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 1 | ... Divisi Pelajar: Rp12.500.000 dan beasiswa pelatihan AI daring 3 bulan bagi setiap anggota"
+     },
+     {
+      "label": "Hadiah Juara 2 Mahasiswa",
+      "detail": "Juara 2 Divisi Mahasiswa menerima Rp15.000.000.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 2 | Divisi Mahasiswa: Rp15.000.000"
+     },
+     {
+      "label": "Hadiah Juara 2 Pelajar",
+      "detail": "Juara 2 Divisi Pelajar menerima Rp8.000.000.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 2 | ... Divisi Pelajar: Rp8.000.000"
+     },
+     {
+      "label": "Hadiah Juara 3 Mahasiswa",
+      "detail": "Juara 3 Divisi Mahasiswa menerima Rp10.000.000.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 3 | Divisi Mahasiswa: Rp10.000.000"
+     },
+     {
+      "label": "Hadiah Juara 3 Pelajar",
+      "detail": "Juara 3 Divisi Pelajar menerima Rp5.000.000.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Juara 3 | ... Divisi Pelajar: Rp5.000.000"
+     },
+     {
+      "label": "Hadiah Best Track Mahasiswa",
+      "detail": "Best Track Divisi Mahasiswa menerima Rp3.000.000 untuk setiap track (T1, T2, T3).",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Best Track | Divisi Mahasiswa: Rp3.000.000 untuk setiap track (T1, T2, T3)"
+     },
+     {
+      "label": "Hadiah Best Track Pelajar",
+      "detail": "Best Track Divisi Pelajar menerima Rp2.000.000 untuk setiap track (T1, T2).",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Best Track | ... Divisi Pelajar: Rp2.000.000 untuk setiap track (T1, T2)"
+     },
+     {
+      "label": "Hadiah Pilihan Publik",
+      "detail": "Penghargaan Pilihan Publik berupa trofi dan hadiah dari mitra untuk satu penghargaan lintas divisi.",
+      "sourceQuote": "[Tabel 11. Hadiah per Divisi] Penghargaan: Pilihan Publik | Divisi Mahasiswa / Divisi Pelajar: Satu penghargaan untuk seluruh finalis lintas divisi, berupa trofi dan hadiah dari mitra"
+     },
+     {
+      "label": "Nilai Fasilitas Inkubasi",
+      "detail": "Program Inkubasi bernilai fasilitas hingga Rp150.000.000 per tim yang tidak diberikan dalam bentuk uang tunai.",
+      "sourceQuote": "dengan nilai fasilitas hingga Rp150.000.000 per tim yang tidak diberikan dalam bentuk uang tunai."
+     },
+     {
+      "label": "E-sertifikat Partisipasi",
+      "detail": "Seluruh tim yang mengumpulkan proposal lengkap memperoleh e-sertifikat.",
+      "sourceQuote": "Seluruh tim yang mengumpulkan proposal lengkap memperoleh e-sertifikat;"
+     },
+     {
+      "label": "Fasilitas Semifinalis",
+      "detail": "Semifinalis memperoleh kredit komputasi, akses Dataset Pendamping dan leaderboard, serta klinik mentoring opsional.",
+      "sourceQuote": "semifinalis memperoleh kredit komputasi, akses Dataset Pendamping dan leaderboard, serta klinik mentoring opsional."
+     },
+     {
+      "label": "Fasilitas Finalis",
+      "detail": "Finalis memperoleh penginapan 3 malam, konsumsi selama Grand Final, dan booth pameran.",
+      "sourceQuote": "Finalis memperoleh penginapan 3 malam (masuk 14 September, keluar 17 September 2027) untuk paling banyak 4 orang per tim termasuk guru atau dosen pendamping, konsumsi selama Grand Final, dan booth pameran."
+     }
+    ],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Tanggung Jawab Klaim",
+      "detail": "Klaim pihak ketiga atas pelanggaran hak menjadi tanggung jawab tim.",
+      "sourceQuote": "klaim pihak ketiga menjadi tanggung jawab tim."
+     },
+     {
+      "label": "Kondisi Pembatalan Best Track",
+      "detail": "Jika tidak ada finalis lain pada track tersebut, Best Track tidak diberikan.",
+      "sourceQuote": "Jika tidak ada finalis lain pada track tersebut, Best Track tidak diberikan."
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 13,
+   "firstParagraph": 83,
+   "lastParagraph": 85,
+   "status": 200,
+   "durationMs": 16492,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "PEDOMAN TEKNIS (TECHNICAL GUIDELINES)",
+     "category": "Pedoman",
+     "summary": "Bagian ini mengatur kewajiban kehadiran Technical Meeting, sanksi ketidakhadiran pada Final, ketersediaan rekaman, dan aturan penerapan ketentuan untuk Divisi Pelajar serta Mahasiswa.",
+     "audience": "Peserta Divisi Pelajar dan Divisi Mahasiswa",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Kehadiran wajib",
+      "detail": "Setiap Technical Meeting wajib dihadiri paling sedikit 1 perwakilan tim.",
+      "sourceQuote": "Setiap Technical Meeting wajib dihadiri paling sedikit 1 perwakilan tim"
+     },
+     {
+      "label": "Konsekuensi ketidakhadiran umum",
+      "detail": "Tim yang tidak hadir dianggap telah memahami seluruh materi.",
+      "sourceQuote": "tim yang tidak hadir dianggap telah memahami seluruh materi"
+     },
+     {
+      "label": "Sanksi ketidakhadiran Final",
+      "detail": "Ketidakhadiran tanpa pemberitahuan tertulis sebelum kegiatan dimulai mengakibatkan pengurangan 5 poin pada nilai Grand Final.",
+      "sourceQuote": "ketidakhadiran tanpa pemberitahuan tertulis sebelum kegiatan dimulai mengakibatkan pengurangan 5 poin pada nilai Grand Final"
+     },
+     {
+      "label": "Ketersediaan rekaman",
+      "detail": "Rekaman tersedia paling lambat 24 jam setelah kegiatan.",
+      "sourceQuote": "Rekaman tersedia paling lambat 24 jam setelah kegiatan"
+     },
+     {
+      "label": "Perbedaan ketentuan divisi",
+      "detail": "Ketentuan yang berbeda antara Divisi Pelajar dan Divisi Mahasiswa dinyatakan secara eksplisit.",
+      "sourceQuote": "Ketentuan yang berbeda antara Divisi Pelajar dan Divisi Mahasiswa dinyatakan secara eksplisit"
+     },
+     {
+      "label": "Ketentuan umum divisi",
+      "detail": "Ketentuan yang tidak menyebutkan divisi berlaku untuk kedua divisi.",
+      "sourceQuote": "Ketentuan yang tidak menyebutkan divisi berlaku untuk kedua divisi"
+     }
+    ],
+    "importantDates": [],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [
+     {
+      "label": "Representasi tim",
+      "detail": "Paling sedikit 1 perwakilan tim wajib hadir setiap Technical Meeting.",
+      "sourceQuote": "Setiap Technical Meeting wajib dihadiri paling sedikit 1 perwakilan tim"
+     }
+    ],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Sanksi poin Grand Final",
+      "detail": "Pengurangan 5 poin pada nilai Grand Final jika tidak hadir tanpa pemberitahuan tertulis sebelum kegiatan dimulai.",
+      "sourceQuote": "mengakibatkan pengurangan 5 poin pada nilai Grand Final"
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 14,
+   "firstParagraph": 86,
+   "lastParagraph": 87,
+   "status": 200,
+   "durationMs": 24769,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "TG-1 Proposal Teknis (Tahap 1)",
+     "category": "Guideline",
+     "summary": "Bagian ini menjelaskan ketentuan teknis pengunggahan proposal Tahap 1 termasuk format, batas halaman, nama berkas, dan konsekuensi penilaian.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi kegiatan",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [
+     {
+      "label": "Format dan ukuran berkas",
+      "detail": "Format file PDF maksimal 10 MB, maksimal 8 halaman isi dan 4 halaman lampiran, kertas A4, huruf 11 pt.",
+      "sourceQuote": "dalam format PDF paling besar 10 MB, paling banyak 8 halaman isi dan 4 halaman lampiran, kertas A4, huruf 11 pt,"
+     },
+     {
+      "label": "Bahasa dan nama berkas",
+      "detail": "Bahasa proposal harus Indonesia atau Inggris dengan pola nama berkas EAC27_[DIV]_[TRACK]_[NamaTim]_Proposal.pdf.",
+      "sourceQuote": "dalam bahasa Indonesia atau Inggris. Nama berkas: EAC27_[DIV]_[TRACK]_[NamaTim]_Proposal.pdf, dengan [DIV] berisi PLJ atau MHS"
+     },
+     {
+      "label": "Konsekuensi kelebihan halaman",
+      "detail": "Halaman yang melebihi batas jumlah halaman tidak akan dibaca oleh penilai.",
+      "sourceQuote": "Halaman yang melebihi batas tidak dibaca."
+     },
+     {
+      "label": "Sanksi komponen hilang",
+      "detail": "Proposal tanpa rencana data atau analisis etika mendapat nilai 0 pada kriteria terkait namun tetap dinilai lainnya.",
+      "sourceQuote": "Proposal tanpa rencana data atau analisis etika dan privasi memperoleh nilai 0 pada kriteria terkait, tetapi tetap dinilai"
+     }
+    ],
+    "importantDates": [
+     {
+      "label": "Tenggat waktu proposal",
+      "detail": "Batas akhir unggah proposal teknis Tahap 1",
+      "originalWording": "Selasa, 22 Juni 2027 pukul 23.59 WITA",
+      "sourceQuote": "Proposal teknis diunggah melalui portal paling lambat Selasa, 22 Juni 2027 pukul 23.59 WITA dalam format PDF",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [
+     {
+      "label": "Isi rumusan masalah",
+      "detail": "Rumusan masalah dan pengguna sasaran wajib dimuat dalam proposal.",
+      "sourceQuote": "Proposal wajib memuat rumusan masalah dan pengguna sasaran, rencana data (sumber, lisensi, pengumpulan),"
+     },
+     {
+      "label": "Isi rencana data",
+      "detail": "Rencana data mencakup sumber, lisensi, dan pengumpulan data.",
+      "sourceQuote": "rencana data (sumber, lisensi, pengumpulan), rancangan solusi dan arsitektur, rencana evaluasi dan metrik,"
+     },
+     {
+      "label": "Isi rancangan solusi",
+      "detail": "Rancangan solusi dan arsitektur sistem wajib disertakan.",
+      "sourceQuote": "rancangan solusi dan arsitektur, rencana evaluasi dan metrik, analisis risiko etika dan privasi, serta"
+     },
+     {
+      "label": "Isi rencana evaluasi",
+      "detail": "Rencana evaluasi dan metrik pengukuran kinerja wajib disertakan.",
+      "sourceQuote": "rencana evaluasi dan metrik, analisis risiko etika dan privasi, serta rencana kerja Tahap 2."
+     },
+     {
+      "label": "Isi analisis etika",
+      "detail": "Analisis risiko etika dan privasi wajib disertakan.",
+      "sourceQuote": "analisis risiko etika dan privasi, serta rencana kerja Tahap 2."
+     },
+     {
+      "label": "Isi rencana tahap 2",
+      "detail": "Rencana kerja untuk Tahap 2 wajib disertakan.",
+      "sourceQuote": "serta rencana kerja Tahap 2."
+     }
+    ],
+    "teamRequirements": [],
+    "submissionSteps": [
+     {
+      "label": "Unggah proposal teknis",
+      "detail": "Unggah proposal teknis melalui portal dalam format PDF sesuai ketentuan nama dan ukuran.",
+      "sourceQuote": "Proposal teknis diunggah melalui portal paling lambat Selasa, 22 Juni 2027 pukul 23.59 WITA dalam format PDF"
+     }
+    ],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [
+     {
+      "label": "Peringatan kelebihan halaman",
+      "detail": "Halaman yang melebihi batas jumlah halaman yang ditentukan tidak akan dibaca.",
+      "sourceQuote": "Halaman yang melebihi batas tidak dibaca."
+     },
+     {
+      "label": "Peringatan nilai nol",
+      "detail": "Nilai 0 diberikan pada kriteria terkait jika rencana data atau analisis etika tidak ada.",
+      "sourceQuote": "Proposal tanpa rencana data atau analisis etika dan privasi memperoleh nilai 0 pada kriteria terkait,"
+     }
+    ],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  },
+  {
+   "attempt": 15,
+   "firstParagraph": 75,
+   "lastParagraph": 82,
+   "status": 200,
+   "durationMs": 26672,
+   "provider": "ariaseta",
+   "modelId": "qwen3.7-plus",
+   "analysis": {
+    "overview": {
+     "subject": "EAC 2027",
+     "category": "Competition",
+     "summary": "Bagian ini mencantumkan jadwal kegiatan EAC 2027 termasuk pengumuman finalis, technical meeting, batas konfirmasi, code freeze, dan rangkaian acara Grand Final pada bulan Agustus dan September 2027.",
+     "audience": "Not stated in the source.",
+     "organizer": {
+      "label": "Penyelenggara",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     },
+     "location": {
+      "label": "Lokasi",
+      "detail": "Not stated in the source.",
+      "sourceQuote": ""
+     }
+    },
+    "announcementType": {
+     "label": "Jenis pengumuman",
+     "detail": "Not stated in the source.",
+     "sourceQuote": ""
+    },
+    "keyFacts": [],
+    "importantDates": [
+     {
+      "label": "Pengumuman finalis",
+      "detail": "Pengumuman finalis dan peringkat akhir benchmark melalui laman resmi pada Rabu, 18 Agustus 2027 pukul 16.00 WITA.",
+      "originalWording": "Rabu, 18 Agustus 2027",
+      "sourceQuote": "Pengumuman finalis dan peringkat akhir benchmark melalui laman resmi | Tanggal: Rabu, 18 Agustus 2027 | Waktu (WITA): 16.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Pemberitahuan individual",
+      "detail": "Pemberitahuan individual kepada finalis melalui surel paling lambat Kamis, 19 Agustus 2027.",
+      "originalWording": "Paling lambat Kamis, 19 Agustus 2027",
+      "sourceQuote": "Pemberitahuan individual kepada finalis melalui surel, beserta formulir konfirmasi kehadiran | Tanggal: Paling lambat Kamis, 19 Agustus 2027",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Technical Meeting Final",
+      "detail": "Technical Meeting Final yang wajib dan daring pada Sabtu, 21 Agustus 2027 pukul 09.00–11.00 WITA.",
+      "originalWording": "Sabtu, 21 Agustus 2027",
+      "sourceQuote": "Technical Meeting Final (wajib, daring) | Tanggal: Sabtu, 21 Agustus 2027 | Waktu (WITA): 09.00–11.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Batas konfirmasi kehadiran",
+      "detail": "Batas konfirmasi kehadiran dan data perjalanan finalis pada Rabu, 25 Agustus 2027 pukul 23.59 WITA.",
+      "originalWording": "Rabu, 25 Agustus 2027",
+      "sourceQuote": "Batas konfirmasi kehadiran dan data perjalanan finalis | Tanggal: Rabu, 25 Agustus 2027 | Waktu (WITA): 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Code freeze dan pengumpulan",
+      "detail": "Code freeze dan pengumpulan versi final pada Senin, 6 September 2027 pukul 23.59 WITA.",
+      "originalWording": "Senin, 6 September 2027",
+      "sourceQuote": "Code freeze dan pengumpulan versi final | Tanggal: Senin, 6 September 2027 | Waktu (WITA): 23.59",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Grand Final Hari 1",
+      "detail": "Grand Final Hari 1: registrasi ulang, pemasangan booth, gladi pada Rabu, 15 September 2027 pukul 10.00–17.00 WITA.",
+      "originalWording": "Rabu, 15 September 2027",
+      "sourceQuote": "Grand Final Hari 1: registrasi ulang, pemasangan booth, gladi | Tanggal: Rabu, 15 September 2027 | Waktu (WITA): 10.00–17.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Grand Final Hari 2",
+      "detail": "Grand Final Hari 2: demo langsung, presentasi, pameran terbuka untuk umum pada Kamis, 16 September 2027 pukul 08.00–17.00 WITA.",
+      "originalWording": "Kamis, 16 September 2027",
+      "sourceQuote": "Grand Final Hari 2: demo langsung, presentasi, pameran terbuka untuk umum | Tanggal: Kamis, 16 September 2027 | Waktu (WITA): 08.00–17.00",
+      "status": "stated",
+      "precision": "exact"
+     },
+     {
+      "label": "Grand Final Hari 3",
+      "detail": "Grand Final Hari 3: pengumuman pemenang dan penutupan pada Jumat, 17 September 2027 pukul 09.00–12.00 WITA.",
+      "originalWording": "Jumat, 17 September 2027",
+      "sourceQuote": "Grand Final Hari 3: pengumuman pemenang dan penutupan | Tanggal: Jumat, 17 September 2027 | Waktu (WITA): 09.00–12.00",
+      "status": "stated",
+      "precision": "exact"
+     }
+    ],
+    "benefits": [],
+    "contacts": [],
+    "eligibility": [],
+    "requirements": [],
+    "teamRequirements": [],
+    "submissionSteps": [],
+    "costsAndFees": [],
+    "actionItems": [],
+    "warnings": [],
+    "unknowns": [],
+    "nextSteps": [],
+    "translation": {
+     "sourceLanguage": "Indonesian",
+     "needed": false,
+     "summary": "",
+     "keyPoints": []
+    }
+   }
+  }
+ ]
+}
