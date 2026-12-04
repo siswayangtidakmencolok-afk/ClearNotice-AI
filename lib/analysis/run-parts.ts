@@ -151,9 +151,9 @@ export async function analyzeInParts(options: {
         body: JSON.stringify({ text: part.text, index: part.index, total: request.total, firstParagraph: part.firstParagraph, lastParagraph: part.lastParagraph, consentToAI: true, runId: options.runId }),
         signal: AbortSignal.timeout(PART_REQUEST_TIMEOUT_MS),
       });
-      if (!isJson(response) && response.status >= 500) {
-        // A platform error page instead of an API answer: the function was stopped (gateway timeout) or unavailable.
-        return { ...base, ok: false, category: response.status === 504 ? "timeout" : "provider_service_failure", reason: response.status === 504 ? "The server did not finish this part in time (HTTP 504)." : `The server was unavailable for this part (HTTP ${response.status}).` };
+      if (!isJson(response)) {
+        // A platform error page or proxy page instead of an API answer. Never treated as a result.
+        return { ...base, ok: false, category: response.status === 504 ? "timeout" : response.status >= 500 ? "provider_service_failure" : undefined, reason: describeNonJson(response.status) };
       }
       const body = await readBody(response);
       if (response.ok && body.analysis) {
@@ -245,7 +245,7 @@ export async function analyzeInParts(options: {
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw error;
     throw new Error(`Combining the analysed parts failed: the server could not be reached.${kept}`);
   }
-  if (!isJson(response) && response.status >= 500) throw new Error(`${describeNonJson(response.status)}${kept}`);
+  if (!isJson(response)) throw new Error(`${describeNonJson(response.status)}${kept}`);
   const body = await readBody(response);
   if (!response.ok || !body.analysis) throw new Error(`${typeof body.error === "string" ? body.error : `Combining the document parts failed (HTTP ${response.status}).`}${kept}`);
   return body as { analysis: unknown; provider?: string; modelId?: string; fallbackFrom?: string };
