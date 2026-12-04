@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
+import { libraryFailure, logLibraryFailure } from "@/lib/documents/library-errors";
 import { rerankChunks } from "@/lib/documents/rerank";
 import { retrieveChunks, sessionIdFromRequest, withSessionCookie } from "@/lib/documents/store";
 import { answerFromDocuments } from "@/lib/ai/document-intelligence";
@@ -29,7 +30,9 @@ export function POST(request: Request) {
       Sentry.getIsolationScope().setTag("failure_kind", "document_question_failure");
       if (error instanceof Error && "category" in error) return withSessionCookie(NextResponse.json({ error: error.message, category: error.category, provider: "provider" in error ? error.provider : undefined, providerStatus: "providerStatus" in error ? error.providerStatus : undefined, providerCode: "providerCode" in error ? error.providerCode : undefined, errorStage: "errorStage" in error ? error.errorStage : undefined }, { status: "status" in error && typeof error.status === "number" ? error.status : 502 }), request, sessionId);
       Sentry.captureException(new Error("Document question failed"));
-      return withSessionCookie(NextResponse.json({ error: error instanceof Error && error.message.startsWith("Document library is not configured") ? error.message : "The document question could not be completed." }, { status: 503 }), request, sessionId);
+      const failure = libraryFailure(error);
+      logLibraryFailure(requestId, "ask", failure);
+      return withSessionCookie(NextResponse.json({ error: failure.error, category: failure.category }, { status: 503 }), request, sessionId);
     }
   });
 }

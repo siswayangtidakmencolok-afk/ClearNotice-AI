@@ -17,6 +17,8 @@ export function DocumentLibrary() {
   const [consentToOpenRouter, setConsentToOpenRouter] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  /** Why the saved-document list could not be loaded; shown once, in the list section. */
+  const [loadError, setLoadError] = useState("");
   const [answer, setAnswer] = useState<{ answer?: string; summary?: string; citations?: Citation[]; comparisons?: Array<{ topic: string; assessment: string; status: string; citations: Citation[] }>; provider?: string; modelId?: string } | null>(null);
 
   const refresh = useCallback(async () => {
@@ -26,8 +28,8 @@ export function DocumentLibrary() {
       const body = await response.json() as { documents?: DocumentItem[]; error?: string };
       if (!response.ok) throw new Error(body.error || "Document library is unavailable.");
       setDocuments(body.documents ?? []);
-      setNotice("");
-    } catch (error) { setNotice(error instanceof Error ? error.message : "Document library is unavailable."); }
+      setLoadError("");
+    } catch (error) { setLoadError(error instanceof Error ? error.message : "Document library is unavailable."); }
     finally { setLoading(false); }
   }, []);
 
@@ -36,9 +38,9 @@ export function DocumentLibrary() {
     fetch("/api/documents", { cache: "no-store" }).then(async (response) => {
       const body = await response.json() as { documents?: DocumentItem[]; error?: string };
       if (!response.ok) throw new Error(body.error || "Document library is unavailable.");
-      if (active) { setDocuments(body.documents ?? []); setNotice(""); }
+      if (active) { setDocuments(body.documents ?? []); setLoadError(""); }
     }).catch((error: unknown) => {
-      if (active) setNotice(error instanceof Error ? error.message : "Document library is unavailable.");
+      if (active) setLoadError(error instanceof Error ? error.message : "Document library is unavailable.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
@@ -92,9 +94,10 @@ export function DocumentLibrary() {
           <div><h3 className="text-lg font-semibold text-slate-950">Saved in this session</h3><p className="mt-1 text-sm text-slate-700">Select one document for questions or two to ten for comparison.</p></div>
           <button className="min-h-10 rounded-md border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50" onClick={() => void refresh()} type="button">Refresh</button>
         </div>
+        {loadError && !loading ? <p className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-4 text-sm text-amber-950" role="alert">{loadError}</p> : null}
         {loading ? <p className="mt-4 text-sm text-slate-600" role="status">Loading documents…</p> : documents.length ? <ul className="mt-4 divide-y divide-slate-200">
           {documents.map((document) => <li className="flex items-center gap-3 py-3" key={document.id}><input aria-label={`Select ${document.name}`} checked={selected.includes(document.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, document.id] : current.filter((id) => id !== document.id))} type="checkbox" /><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-900">{document.name}</p><p className="text-xs text-slate-600">{document.fileType} · {document.chunkCount} searchable passages</p></div></li>)}
-        </ul> : <p className="mt-4 rounded-md bg-slate-50 px-3 py-4 text-sm text-slate-700">{notice || "No saved documents in this session yet."}</p>}
+        </ul> : loadError ? null : <p className="mt-4 rounded-md bg-slate-50 px-3 py-4 text-sm text-slate-700">No saved documents in this session yet.</p>}
       </section>
       <section className="rounded-xl border border-slate-300 bg-white p-5 sm:p-7">
         <label className="block text-sm font-semibold text-slate-900" htmlFor="document-question">Question or comparison focus</label>

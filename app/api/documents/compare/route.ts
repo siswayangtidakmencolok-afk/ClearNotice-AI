@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
+import { libraryFailure, logLibraryFailure } from "@/lib/documents/library-errors";
 import { rerankChunks } from "@/lib/documents/rerank";
 import { loadDocumentChunks, sessionIdFromRequest, withSessionCookie } from "@/lib/documents/store";
 import { compareFromDocuments } from "@/lib/ai/document-intelligence";
@@ -26,7 +27,9 @@ export function POST(request: Request) {
       Sentry.getIsolationScope().setTag("failure_kind", "document_comparison_failure");
       if (error instanceof Error && "category" in error) return withSessionCookie(NextResponse.json({ error: error.message, category: error.category, provider: "provider" in error ? error.provider : undefined, providerStatus: "providerStatus" in error ? error.providerStatus : undefined, providerCode: "providerCode" in error ? error.providerCode : undefined, errorStage: "errorStage" in error ? error.errorStage : undefined }, { status: "status" in error && typeof error.status === "number" ? error.status : 502 }), request, sessionId);
       Sentry.captureException(new Error("Document comparison failed"));
-      return withSessionCookie(NextResponse.json({ error: error instanceof Error && error.message.startsWith("Document library is not configured") ? error.message : "The selected documents could not be compared." }, { status: 503 }), request, sessionId);
+      const failure = libraryFailure(error);
+      logLibraryFailure(requestId, "compare", failure);
+      return withSessionCookie(NextResponse.json({ error: failure.error, category: failure.category }, { status: 503 }), request, sessionId);
     }
   });
 }

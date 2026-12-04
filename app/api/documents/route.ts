@@ -4,15 +4,19 @@ import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
 import { chunkDocument } from "@/lib/documents/chunk";
 import { listDocuments, saveDocument, sessionIdFromRequest, withSessionCookie } from "@/lib/documents/store";
+import { libraryFailure, logLibraryFailure } from "@/lib/documents/library-errors";
 
 export function GET(request: Request) {
-  return withApiRequest(request, "/api/documents", async () => {
+  return withApiRequest(request, "/api/documents", async (requestId) => {
     const sessionId = sessionIdFromRequest(request);
     try { return withSessionCookie(NextResponse.json({ documents: await listDocuments(sessionId) }), request, sessionId); }
     catch (error) {
+      const failure = libraryFailure(error);
+      logLibraryFailure(requestId, "list", failure);
       Sentry.getIsolationScope().setTag("failure_kind", "document_library_failure");
-      Sentry.captureException(new Error("Document library request failed"));
-      return withSessionCookie(NextResponse.json({ error: error instanceof Error && error.message.startsWith("Document library is not configured") ? error.message : "Document library is unavailable." }, { status: 503 }), request, sessionId);
+      Sentry.getIsolationScope().setTag("library_failure_category", failure.category);
+      Sentry.captureException(new Error(`Document library request failed: ${failure.category}`));
+      return withSessionCookie(NextResponse.json({ error: failure.error, category: failure.category }, { status: 503 }), request, sessionId);
     }
   });
 }
@@ -34,11 +38,13 @@ export function POST(request: Request) {
       const id = await saveDocument(sessionId, input.name, input.fileType.toUpperCase(), input.source, chunks);
       console.info("[Document library diagnostic]", JSON.stringify({ requestId, durationMs: 0, outcome: "saved", chunkCount: chunks.length }));
       return withSessionCookie(NextResponse.json({ documentId: id, chunkCount: chunks.length }, { status: 201 }), request, sessionId);
-    } catch {
-      console.info("[Document library diagnostic]", JSON.stringify({ requestId, outcome: "save_failed" }));
+    } catch (error) {
+      const failure = libraryFailure(error);
+      logLibraryFailure(requestId, "save", failure);
       Sentry.getIsolationScope().setTag("failure_kind", "document_save_failure");
-      Sentry.captureException(new Error("Document save failed"));
-      return withSessionCookie(NextResponse.json({ error: "Document could not be saved. Confirm DATABASE_URL and apply the document library migration." }, { status: 503 }), request, sessionId);
+      Sentry.getIsolationScope().setTag("library_failure_category", failure.category);
+      Sentry.captureException(new Error(`Document save failed: ${failure.category}`));
+      return withSessionCookie(NextResponse.json({ error: failure.error.replace(/^Document library is unavailable:/, "The document could not be saved:"), category: failure.category }, { status: 503 }), request, sessionId);
     }
   });
 }
