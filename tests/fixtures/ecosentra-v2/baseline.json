@@ -1,0 +1,237 @@
+{
+ "description": "Pre-Step-2A baseline for tests/fixtures/ecosentra-v2.docx, measured on commit 0ee4ecb (before any Step 2A code change) during the Phase 3.2 Step 1 diagnosis.",
+ "fixture": {
+  "sha256": "5f76608043bccba63382043700d2bf92b88dab07718258709291ffe344e05a19",
+  "bytes": 28207
+ },
+ "deterministic": {
+  "extraction": {
+   "paragraphs": 377,
+   "chars": 27526,
+   "tables": 13,
+   "tableRows": 82,
+   "tableCells": 250,
+   "tableCellParagraphs": 251,
+   "bodyParagraphs": 126,
+   "nestedTables": 0
+  },
+  "partPlan": {
+   "targetChars": 3000,
+   "firstPass": [
+    [
+     1,
+     34
+    ],
+    [
+     35,
+     70
+    ],
+    [
+     71,
+     132
+    ],
+    [
+     133,
+     204
+    ],
+    [
+     205,
+     253
+    ],
+    [
+     254,
+     290
+    ],
+    [
+     291,
+     313
+    ],
+    [
+     314,
+     344
+    ],
+    [
+     345,
+     369
+    ],
+    [
+     370,
+     377
+    ]
+   ],
+   "tableRowsCutByPlan": 4,
+   "partsStartingInsideTableWithoutHeader": 4
+  },
+  "replay": {
+   "run1": {
+    "recording": "recorded/run1.json",
+    "findings": 151,
+    "omitted": 41,
+    "omittedByClass": {
+     "Table-cell or row-context loss (quote joins table cells that are separate paragraphs)": 35,
+     "Other: crosses a sentence boundary mid-sentence (verbatim, one paragraph)": 5,
+     "Normalization mismatch (letter case)": 1
+    },
+    "omittedByList": {
+     "keyFacts": 14,
+     "importantDates": 16,
+     "requirements": 7,
+     "teamRequirements": 2,
+     "benefits": 1,
+     "overview.location": 1
+    },
+    "citations": 119
+   },
+   "run2": {
+    "recording": "recorded/run2.json",
+    "findings": 145,
+    "omitted": 46,
+    "omittedByClass": {
+     "Table-cell or row-context loss (quote joins table cells that are separate paragraphs)": 37,
+     "Normalization mismatch (letter case)": 3,
+     "Other: crosses a sentence boundary mid-sentence (verbatim, one paragraph)": 5,
+     "Truncated quote (ellipsis)": 1
+    },
+    "omittedByList": {
+     "keyFacts": 14,
+     "importantDates": 20,
+     "eligibility": 1,
+     "requirements": 3,
+     "teamRequirements": 2,
+     "submissionSteps": 3,
+     "actionItems": 1,
+     "benefits": 1,
+     "overview.location": 1
+    },
+    "citations": 107
+   }
+  }
+ },
+ "live": {
+  "run1": {
+   "durationSec": 120,
+   "status": "partial",
+   "findings": 151,
+   "omitted": 41,
+   "citations": 119,
+   "conflicts": 0,
+   "parts": 12,
+   "failedParts": 0,
+   "has20Juni": false,
+   "has22Juni": true,
+   "location": {
+    "status": "unknown",
+    "detail": "This item could not be verified against the source."
+   },
+   "tableFactsMissing": [
+    "Schedule rows (T5): Webinar pembukaan dan sosialisasi (darin",
+    "Schedule rows (T5): Pendaftaran tim — Periode Reguler",
+    "Schedule rows (T5): Batas pengumpulan proposal teknis",
+    "Schedule rows (T5): Pengumuman semifinalis",
+    "Schedule rows (T5): Penutupan leaderboard benchmark",
+    "Schedule rows (T5): Batas pengumpulan prototipe Tahap 2",
+    "Schedule rows (T5): Pengumuman finalis dan peringkat akhir b",
+    "Schedule rows (T5): Technical Meeting Final (wajib, daring)",
+    "Schedule rows (T5): Batas konfirmasi kehadiran dan data perj",
+    "Schedule rows (T5): Code freeze dan pengumpulan versi final",
+    "Schedule rows (T5): Grand Final Hari 2: demo langsung, prese",
+    "Schedule rows (T5): Grand Final Hari 3: pengumuman pemenang ",
+    "Scoring weights: T6 Relevansi masalah terhadap tem",
+    "Scoring weights: T6 Kelayakan pendekatan teknis",
+    "Scoring weights: T6 Rencana data, privasi, dan eti",
+    "Scoring weights: T6 Potensi dampak",
+    "Scoring weights: T6 Kejelasan dan kualitas penulis",
+    "Scoring weights: T10 Demo langsung (fungsionalitas ",
+    "Scoring weights: T10 Presentasi dan tanya jawab",
+    "Scoring weights: T10 Inovasi dan orisinalitas",
+    "Scoring weights: T10 Dampak, kelayakan implementasi",
+    "Scoring weights: T10 Kepatuhan etika, privasi, dan ",
+    "Scoring weights: T9 Fungsionalitas dan kualit (Mahasiswa)",
+    "Scoring weights: T9 Fungsionalitas dan kualit (Pelajar)",
+    "Scoring weights: T9 Kinerja model dan evaluas (Mahasiswa)",
+    "Scoring weights: T9 Kinerja model dan evaluas (Pelajar)",
+    "Scoring weights: T9 Reproducibility dan kuali (Mahasiswa)",
+    "Scoring weights: T9 Reproducibility dan kuali (Pelajar)",
+    "Scoring weights: T9 Dampak dan skalabilitas (Mahasiswa)",
+    "Scoring weights: T9 Dampak dan skalabilitas (Pelajar)",
+    "Scoring weights: T9 Pengalaman pengguna (UX) (Mahasiswa)",
+    "Scoring weights: T9 Pengalaman pengguna (UX) (Pelajar)",
+    "Prize table: Pilihan Publik (Mahasiswa)",
+    "Prize pool: Total Hadiah Uang",
+    "Program budget: Anggaran penyelenggaraan",
+    "Track-specific restriction: Track 3: Mahasiswa saja",
+    "Conditional requirement: GPU solutions: Dockerfile / demo link / ...",
+    "Intentionally not stated: Grand Final venue to be announced"
+   ]
+  },
+  "run2": {
+   "durationSec": 130,
+   "status": "partial",
+   "findings": 145,
+   "omitted": 46,
+   "citations": 107,
+   "conflicts": 0,
+   "parts": 14,
+   "failedParts": 0,
+   "has20Juni": false,
+   "has22Juni": true,
+   "location": {
+    "status": "unknown",
+    "detail": "This item could not be verified against the source."
+   },
+   "tableFactsMissing": [
+    "Schedule rows (T5): Webinar pembukaan dan sosialisasi (darin",
+    "Schedule rows (T5): Pendaftaran tim — Periode Reguler",
+    "Schedule rows (T5): Batas pengumpulan proposal teknis",
+    "Schedule rows (T5): Penjurian Tahap 1",
+    "Schedule rows (T5): Pengumuman semifinalis",
+    "Schedule rows (T5): Technical Meeting Semifinal (wajib, dari",
+    "Schedule rows (T5): Klinik mentoring (opsional, daring; jadw",
+    "Schedule rows (T5): Penutupan leaderboard benchmark",
+    "Schedule rows (T5): Batas pengumpulan prototipe Tahap 2",
+    "Schedule rows (T5): Demo daring semifinal (sesuai jadwal und",
+    "Schedule rows (T5): Pengumuman finalis dan peringkat akhir b",
+    "Schedule rows (T5): Pemberitahuan individual kepada finalis ",
+    "Schedule rows (T5): Technical Meeting Final (wajib, daring)",
+    "Schedule rows (T5): Batas konfirmasi kehadiran dan data perj",
+    "Schedule rows (T5): Code freeze dan pengumpulan versi final",
+    "Schedule rows (T5): Grand Final Hari 2: demo langsung, prese",
+    "Schedule rows (T5): Grand Final Hari 3: pengumuman pemenang ",
+    "Scoring weights: T6 Relevansi masalah terhadap tem",
+    "Scoring weights: T6 Kelayakan pendekatan teknis",
+    "Scoring weights: T6 Rencana data, privasi, dan eti",
+    "Scoring weights: T6 Potensi dampak",
+    "Scoring weights: T6 Kejelasan dan kualitas penulis",
+    "Scoring weights: T10 Demo langsung (fungsionalitas ",
+    "Scoring weights: T10 Presentasi dan tanya jawab",
+    "Scoring weights: T10 Inovasi dan orisinalitas",
+    "Scoring weights: T10 Dampak, kelayakan implementasi",
+    "Scoring weights: T10 Kepatuhan etika, privasi, dan ",
+    "Scoring weights: T9 Fungsionalitas dan kualit (Mahasiswa)",
+    "Scoring weights: T9 Fungsionalitas dan kualit (Pelajar)",
+    "Scoring weights: T9 Kinerja model dan evaluas (Mahasiswa)",
+    "Scoring weights: T9 Kinerja model dan evaluas (Pelajar)",
+    "Scoring weights: T9 Reproducibility dan kuali (Mahasiswa)",
+    "Scoring weights: T9 Reproducibility dan kuali (Pelajar)",
+    "Scoring weights: T9 Dampak dan skalabilitas (Mahasiswa)",
+    "Scoring weights: T9 Dampak dan skalabilitas (Pelajar)",
+    "Scoring weights: T9 Pengalaman pengguna (UX) (Mahasiswa)",
+    "Scoring weights: T9 Pengalaman pengguna (UX) (Pelajar)",
+    "Prize table: Juara 1 (Mahasiswa)",
+    "Prize table: Juara 1 (Pelajar)",
+    "Prize table: Juara 2 (Mahasiswa)",
+    "Prize table: Juara 2 (Pelajar)",
+    "Prize table: Juara 3 (Mahasiswa)",
+    "Prize table: Juara 3 (Pelajar)",
+    "Prize table: Best Track (Mahasiswa)",
+    "Prize table: Best Track (Pelajar)",
+    "Prize table: Pilihan Publik (Mahasiswa)",
+    "Prize pool: Total Hadiah Uang",
+    "Program budget: Anggaran penyelenggaraan",
+    "Track-specific restriction: Track 3: Mahasiswa saja",
+    "Conditional requirement: GPU solutions: Dockerfile / demo link / ...",
+    "Intentionally not stated: Grand Final venue to be announced"
+   ]
+  }
+ }
+}

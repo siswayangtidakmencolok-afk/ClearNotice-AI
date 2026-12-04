@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAnnouncement } from "./announcement-provider";
 import { WorkspaceShell } from "./workspace-shell";
+import { isTableRow, parseRow } from "@/lib/documents/table-units";
 
 export function SourceDocumentPage() {
   const {
@@ -39,12 +40,55 @@ export function SourceDocumentPage() {
   // Evidence anchors of the current analysis, by paragraph. Quotes are verbatim source text (the
   // evidence mapper drops anything it cannot find), so they are marked where they occur.
   const anchorsByParagraph = useMemo(() => {
-    const map = new Map<number, Array<{ id: string; quote: string }>>();
+    const map = new Map<number, Array<{ id: string; quote: string; cells?: number[] }>>();
     for (const anchor of analysis?.evidence ?? []) {
-      map.set(anchor.paragraph, [...(map.get(anchor.paragraph) ?? []), { id: anchor.id, quote: anchor.quote }]);
+      map.set(anchor.paragraph, [...(map.get(anchor.paragraph) ?? []), { id: anchor.id, quote: anchor.quote, cells: anchor.cells }]);
     }
     return map;
   }, [analysis]);
+
+  // Citations whose quoted text is not in the paragraph they point to (an analysis saved against a
+  // different version of the text): they are not highlighted, and the reader is asked to re-run.
+  const staleCitations = useMemo(() => (analysis?.evidence ?? []).filter((anchor) => {
+    const text = paragraphs[anchor.paragraph - 1];
+    return !text || !text.includes(anchor.quote);
+  }).length, [analysis, paragraphs]);
+
+  // A table row: caption, then one box per cell ("Label: value"). Each citation marks the cells it
+  // cites; its first cell is the scroll target for "jump to citation".
+  const renderRow = (text: string, anchors: Array<{ id: string; quote: string; cells?: number[] }>, annotated: boolean) => {
+    const row = parseRow(text)!;
+    const cited = annotated ? anchors.filter((anchor) => anchor.quote === text) : [];
+    const citing = (cell: number) => cited.filter((anchor) => !anchor.cells?.length || anchor.cells.includes(cell));
+    const targetCell = new Map(cited.map((anchor) => [anchor.id, anchor.cells?.length ? Math.min(...anchor.cells) : 0]));
+    return (
+      <div className="space-y-1">
+        {row.caption && <p className="font-mono text-[10px] text-slate-500 leading-snug">{row.caption}</p>}
+        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(row.cells.length, 4)}, minmax(0, 1fr))` }}>
+          {row.cells.map((cell, index) => {
+            const anchorsHere = citing(index);
+            const active = anchorsHere.some((anchor) => anchor.id === activeEvidenceId);
+            const targets = cited.filter((anchor) => targetCell.get(anchor.id) === index);
+            return (
+              <div
+                key={index}
+                data-cell={index}
+                data-evidence-active={active ? "true" : undefined}
+                onClick={anchorsHere.length ? () => setActiveEvidenceId(anchorsHere[0].id) : undefined}
+                className={`rounded border px-2 py-1 text-[13px] leading-snug ${anchorsHere.length ? "cursor-pointer" : ""} ${
+                  active ? "bg-amber-200 border-amber-500 text-amber-950" : anchorsHere.length ? "bg-blue-50 border-blue-300" : "bg-white border-slate-200"
+                }`}
+              >
+                {targets.map((anchor) => <span key={anchor.id} id={`doc-cite-${anchor.id}`} />)}
+                {cell.label && <span className="block font-mono text-[10px] uppercase tracking-wide text-slate-500">{cell.label}</span>}
+                <span>{cell.value}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   const annotate = (text: string, anchors: Array<{ id: string; quote: string }>) => {
     const spans = anchors
@@ -275,6 +319,12 @@ export function SourceDocumentPage() {
               </div>
               )}
 
+              {staleCitations > 0 && !isDemo && (
+                <div role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-xs text-amber-950">
+                  {staleCitations} citation(s) in this saved analysis do not match the document text shown here, so they are not highlighted. Run the analysis again to refresh the citations.
+                </div>
+              )}
+
               {/* Paragraphs with citations */}
               {paragraphs.map((paragraphText, idx) => {
                 const pNum = idx + 1;
@@ -323,6 +373,8 @@ export function SourceDocumentPage() {
                           Detailed technical guidelines, budget breakdown sheets, and institutional endorsement portals can be accessed through the official portal.
                         </mark>
                       </p>
+                    ) : isTableRow(paragraphText) ? (
+                      renderRow(paragraphText, anchorsByParagraph.get(pNum) ?? [], !isDemo && mode === "annotated")
                     ) : !isDemo && mode === "annotated" ? (
                       <p>{annotate(paragraphText, anchorsByParagraph.get(pNum) ?? [])}</p>
                     ) : (

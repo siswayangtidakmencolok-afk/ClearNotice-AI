@@ -5,6 +5,10 @@ export type SourceSentence = {
 
 const SENTENCE_END = /[.!?]/;
 const CLOSING = /["'”’)\]]/;
+/** A list marker on its own ("5.", "b.", "iv.") is not a sentence: it belongs to the text after it. */
+const LIST_MARKER = /^(?:\d{1,3}|[a-z]|[ivx]{1,4})[.)]$/i;
+/** Abbreviations and honorifics whose full stop does not end a sentence ("Sdri. Nurul", "Jl. Pesisir", "No. 120"). */
+const ABBREVIATION = /(?:^|[\s(])(?:sdri|sdra|sdr|bpk|yth|dr|drs|dra|prof|ir|jl|jln|no|telp|tel|hlm|maks|min|mr|mrs|ms|st|vs|ttd)\.$/i;
 
 /**
  * Splits a paragraph into sentences. Punctuation only ends a sentence when it is followed by
@@ -27,6 +31,10 @@ export function splitSentences(paragraph: string): string[] {
       continue;
     }
     const sentence = paragraph.slice(start, end).trim();
+    if (next !== undefined && paragraph[index] === "." && (LIST_MARKER.test(sentence) || ABBREVIATION.test(sentence))) {
+      index = end - 1;
+      continue;
+    }
     if (sentence) sentences.push(sentence);
     start = end;
     index = end - 1;

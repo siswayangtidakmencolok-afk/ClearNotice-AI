@@ -13,6 +13,10 @@ export type EvidenceAnchor = {
   quote: string;
   status: Exclude<EvidenceStatus, "unknown">;
   page?: number;
+  /** Table-row evidence: 0-based indexes of the cited cells in the row (cells are separated by " | "). */
+  cells?: number[];
+  /** Text this passage depends on: the sentence it refers back to, or the question an answer belongs to. */
+  context?: { paragraph: number; quote: string };
 };
 
 export type Finding = {
@@ -24,6 +28,13 @@ export type Finding = {
   kind?: "source-stated" | "interpretation" | "missing";
   /** Dates only: whether the source states a specific calendar day or an approximate time. */
   precision?: "exact" | "approximate";
+  /**
+   * How well the finding's own wording is supported by its cited evidence (lib/evidence/claim-checks.ts):
+   * "verified" only when every check passes. Absent on analyses made before these checks existed.
+   */
+  support?: "verified" | "partial" | "unsupported";
+  /** Why a finding is not verified, e.g. "number-not-in-evidence". */
+  supportIssues?: string[];
 };
 
 export type ContactFinding = {
@@ -78,7 +89,14 @@ export type PrototypeAnalysis = {
    * "partial" when some model findings were omitted because their quotations or contact values
    * were not found in the source; the rest of the result is still verified.
    */
-  quality?: { verifiedFindings: number; omittedFindings: number; status: "complete" | "partial" };
+  quality?: {
+    verifiedFindings: number;
+    omittedFindings: number;
+    status: "complete" | "partial";
+    /** Cited findings whose wording is only partly supported, or not supported, by their evidence. */
+    partiallySupported?: number;
+    unsupported?: number;
+  };
   /**
    * How much of the document was analysed. Large documents are analysed in parts; a part that could
    * not be analysed is listed with its paragraph range, and the result is then "partial".

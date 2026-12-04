@@ -47,7 +47,10 @@ test("a partial or multi-sentence quote anchors to its source sentence; invented
       { label: "Invented", detail: "x", sourceQuote: "A fee of USD 50 applies to late applications." },
     ],
   }));
-  assert.equal(result.costsAndFees[0].evidenceId, "E01");
+  const quoteOf = (id) => result.evidence.find((anchor) => anchor.id === id)?.quote;
+  // Phase 3.2: a quote that spans sentences cites every sentence it touches, not only the first.
+  assert.equal(quoteOf(result.costsAndFees[0].evidenceId), "There is no application fee.");
+  assert.equal(quoteOf(result.keyFacts[0].evidenceId), "There is no application fee. Applications open on January 10, 2027.");
   assert.equal(result.eligibility[0].status, "unknown");
   assert.deepEqual(result.keyFacts.map((item) => item.label), ["Both"]);
   assert.equal(result.evidence[0].page, 2);
