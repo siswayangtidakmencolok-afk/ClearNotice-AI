@@ -1,10 +1,12 @@
 import type { GeminiAnalysis } from "@/lib/analysis-schema";
 
-export type AIProviderId = "gemini" | "openrouter" | "groq" | "cloudflare";
+export type AIProviderId = "ariaseta" | "gemini" | "openrouter" | "groq" | "cloudflare";
 export type AIErrorCategory =
   | "configuration"
   | "consent_required"
   | "invalid_request_or_config"
+  /** HTTP 413 or a request estimated to exceed the provider's configured size limit. Never resent unchanged. */
+  | "request_too_large"
   | "authentication_or_permission"
   | "payment_required"
   | "invalid_response"

@@ -8,12 +8,9 @@ import {
   AlertTriangle,
   Clock,
   Sparkles,
-  ArrowRight,
-  Upload,
   Copy,
   ExternalLink,
   ShieldCheck,
-  RotateCcw,
   Search,
   ChevronRight,
   Link2,
@@ -22,7 +19,8 @@ import { useAnnouncement } from "./announcement-provider";
 import { EvidenceAuditDialog } from "./evidence-audit-dialog";
 import { WorkspaceShell } from "./workspace-shell";
 import { LiveDossier } from "./live-dossier";
-import type { EvidenceAnchor } from "./types";
+import { providerLabel, type EvidenceAnchor } from "./types";
+import { AnalysisProgressPanel, IngestPanel } from "./ingest-panel";
 
 /** Wraps each evidence quote found in a paragraph in a clickable <mark> anchored as doc-cite-<id>. */
 function HighlightedParagraph({ text, anchors, activeEvidenceId, onSelect }: { text: string; anchors: EvidenceAnchor[]; activeEvidenceId: string | null; onSelect: (id: string) => void }) {
@@ -59,15 +57,9 @@ export function AnnouncementWorkspace() {
     isDemo,
     analysis,
     isLoading,
-    isExtracting,
-    error,
     activeEvidenceId,
     copyMessage,
-    changeSource,
-    loadCanonicalDemo,
     startNewInvestigation,
-    prepareBrief,
-    uploadDocument,
     setActiveEvidenceId,
     copyText,
   } = useAnnouncement();
@@ -75,7 +67,6 @@ export function AnnouncementWorkspace() {
   const [auditOpen, setAuditOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"all" | "evidence" | "dossier">("all");
   const [fileHover, setFileHover] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
 
   // Jump to highlighted paragraph when activeEvidenceId changes
@@ -87,33 +78,13 @@ export function AnnouncementWorkspace() {
     }
   }, [activeEvidenceId]);
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      void uploadDocument(file);
-    }
-  };
-
   const providerBadge = () => {
-    if (analysis?.provider === "gemini") {
+    if (analysis?.provider && analysis.provider !== "local-demo") {
+      const fallback = Boolean(analysis.fallbackFrom);
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-300 font-mono text-[11px] font-semibold">
-          <Sparkles size={12} className="text-blue-700" />
-          <span>Google Gemini ({analysis.modelId || "gemini-3.8-flash"})</span>
-        </span>
-      );
-    }
-    if (analysis?.provider === "groq" || analysis?.provider === "cloudflare") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[11px] font-semibold">
-          <span>{analysis.provider === "groq" ? "Groq" : "Cloudflare Workers AI"} Fallback ({analysis.modelId})</span>
-        </span>
-      );
-    }
-    if (analysis?.provider === "openrouter") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 font-mono text-[11px] font-semibold">
-          <span>OpenRouter Fallback ({analysis.modelId || "openrouter/free"})</span>
+        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded border font-mono text-[11px] font-semibold ${fallback ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-blue-100 text-blue-900 border-blue-300"}`}>
+          <Sparkles size={12} className={fallback ? "text-amber-700" : "text-blue-700"} />
+          <span>{providerLabel(analysis.provider)}{fallback ? " fallback" : ""}{analysis.modelId ? ` (${analysis.modelId})` : ""}</span>
         </span>
       );
     }
@@ -165,7 +136,11 @@ export function AnnouncementWorkspace() {
             )}
             <button
               type="button"
-              onClick={startNewInvestigation}
+              onClick={() => {
+                // Unsaved pasted text is only discarded after confirmation.
+                if (!analysis && source.trim() && !window.confirm("Discard the current announcement text and start a new notice?")) return;
+                startNewInvestigation();
+              }}
               className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
             >
               <span>+ New Notice</span>
@@ -177,126 +152,12 @@ export function AnnouncementWorkspace() {
         {/* 2. MAIN WORKSPACE VIEWPORT                                                */}
         {/* ========================================================================= */}
         <div className="flex-1 flex overflow-hidden relative">
-          {/* STATE: PROCESSING PIPELINE */}
-          {isLoading && (
-            <div className="absolute inset-0 z-20 bg-white/95 backdrop-blur-xs flex items-center justify-center p-6">
-              <div className="bg-white border border-slate-300 rounded-xl p-8 max-w-lg w-full text-center space-y-5 shadow-lg">
-                <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mx-auto border border-blue-200 animate-spin">
-                  <RotateCcw size={24} />
-                </div>
-                <div className="space-y-1">
-                  <h2 className="font-serif font-bold text-xl text-slate-900">
-                    Executing Multi-Provider Verification...
-                  </h2>
-                  <p className="text-xs text-slate-500 font-mono">
-                    Calibrating evidence quotations against source text
-                  </p>
-                </div>
-                <div className="space-y-2 text-left text-xs font-mono">
-                  <div className="p-2.5 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded flex items-center justify-between">
-                    <span>[1/3] Character Normalization & Ingestion</span>
-                    <span className="font-bold">COMPLETE</span>
-                  </div>
-                  <div className="p-2.5 bg-blue-50 text-blue-900 border border-blue-200 rounded flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
-                      <span>[2/3] AI Reasoning & Extraction</span>
-                    </span>
-                    <span className="font-bold">IN PROGRESS</span>
-                  </div>
-                  <div className="p-2.5 bg-slate-50 text-slate-400 border border-slate-200 rounded flex items-center justify-between">
-                    <span>[3/3] Bi-Directional Citation Mapping</span>
-                    <span>QUEUED</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {/* STATE: PROCESSING PIPELINE (real stages and part counts) */}
+          {isLoading && <AnalysisProgressPanel />}
 
           {/* STATE: EMPTY / INGEST INPUT */}
           {!analysis || !source.trim() ? (
-            <div className="w-full h-full overflow-y-auto p-6 md:p-10 flex items-center justify-center bg-[#f7f9fb]">
-              <div className="bg-white border border-slate-300 rounded-xl p-6 sm:p-8 max-w-2xl w-full text-center space-y-6 shadow-sm">
-                <div className="w-12 h-12 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center mx-auto border border-blue-200">
-                  <FileText size={24} />
-                </div>
-                <div className="space-y-1">
-                  <h2 className="font-serif font-bold text-2xl text-slate-900">
-                    Ingest New Announcement Corpus
-                  </h2>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
-                    Paste an official decree, scholarship notice, or upload a PDF/DOCX to generate a verified, evidence-linked decision dossier.
-                  </p>
-                </div>
-
-                {error && (
-                  <div className="p-3 bg-rose-50 border border-rose-300 rounded-lg text-left text-xs text-rose-900 flex items-start gap-2">
-                    <AlertTriangle size={16} className="text-rose-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold">Analysis Notice</p>
-                      <p>{error}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Textarea Input */}
-                <div className="text-left space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="block font-mono text-xs text-slate-700 uppercase font-semibold">
-                      Raw Announcement Text / Circular
-                    </label>
-                    <span className="text-[11px] font-mono text-slate-400">
-                      {source.length} / 120,000 chars
-                    </span>
-                  </div>
-                  <textarea
-                    value={source}
-                    onChange={(e) => changeSource(e.target.value)}
-                    rows={8}
-                    placeholder="Paste full announcement or legal decree text here for evidence anchoring and claim extraction..."
-                    className="w-full text-xs font-mono p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all leading-relaxed"
-                  />
-                </div>
-
-                {/* Upload or Load Canonical Preset */}
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-200">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileUpload}
-                      accept=".pdf,.docx,.txt"
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-2 border border-slate-300 hover:bg-slate-50 rounded-lg text-xs font-medium text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Upload size={14} />
-                      <span>{isExtracting ? "Extracting..." : "Upload Document"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={loadCanonicalDemo}
-                      className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      Load NSIG 2026 Sample
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => void prepareBrief()}
-                    disabled={!source.trim() || isLoading}
-                    className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-lg font-semibold text-xs shadow-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <span>Run Verification Pipeline</span>
-                    <ArrowRight size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
+            <IngestPanel />
           ) : (
             /* STATE: ACTIVE INVESTIGATION MODE (DUAL PANE) */
             <div className="w-full h-full flex flex-col lg:flex-row overflow-hidden">

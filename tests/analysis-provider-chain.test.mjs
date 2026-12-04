@@ -1,4 +1,4 @@
-// Announcement-analysis provider chain: Gemini → Groq → Cloudflare Workers AI → OpenRouter.
+// Announcement-analysis provider chain (default order Ariaseta → Gemini → Groq → Cloudflare Workers AI → OpenRouter).
 // All provider HTTP is mocked; no network calls, no real keys.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -7,6 +7,7 @@ import { analyzeWithCompatibleProvider, getCloudflareConfig, getGroqConfig, CLOU
 import { AIProviderError } from "../lib/ai/types.ts";
 import { GeminiServiceError } from "../lib/gemini.ts";
 import { resetQuotaBlocks } from "../lib/ai/provider-quota.ts";
+import { resetPersistentFailures } from "../lib/ai/provider-order.ts";
 
 const ACCOUNT = "0123456789abcdef0123456789abcdef";
 const SECRET = { GEMINI_API_KEY: "gem-secret-placeholder", GROQ_API_KEY: "groq-secret-placeholder", CLOUDFLARE_API_TOKEN: "cf-secret-placeholder", OPENROUTER_API_KEY: "or-secret-placeholder" };
@@ -19,11 +20,12 @@ const validAnalysis = {
 };
 const chatResponse = (content, extra = {}) => new Response(JSON.stringify({ model: extra.model, choices: [{ message: { content, ...(extra.message ?? {}) }, finish_reason: extra.finish ?? "stop" }] }), { status: extra.status ?? 200, headers: { "Content-Type": "application/json" } });
 
-const ENV_KEYS = ["GEMINI_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY", "GROQ_BASE_URL", "GROQ_MODEL", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_BASE_URL", "CLOUDFLARE_MODEL"];
+const ENV_KEYS = ["GEMINI_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY", "GROQ_BASE_URL", "GROQ_MODEL", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_BASE_URL", "CLOUDFLARE_MODEL", "ARIASETA_API_KEY", "ARIASETA_BASE_URL", "ARIASETA_MODEL", "AI_PROVIDER_ORDER"];
 async function withEnv(env, run) {
   const saved = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
   for (const key of ENV_KEYS) { if (env[key] === undefined) delete process.env[key]; else process.env[key] = env[key]; }
   resetQuotaBlocks();
+  resetPersistentFailures();
   try { return await run(); }
   finally { for (const key of ENV_KEYS) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; } }
 }
@@ -130,7 +132,7 @@ test("5. Missing or invalid credentials skip a provider without any call", async
     const result = await run();
     assert.equal(result.error.category, "configuration");
     assert.equal(calls.length, 0);
-    assert.deepEqual(result.error.attempts.map((a) => [a.provider, a.outcome]), [["gemini", "skipped"], ["groq", "skipped"], ["cloudflare", "skipped"], ["openrouter", "skipped"]]);
+    assert.deepEqual(result.error.attempts.map((a) => [a.provider, a.outcome]), [["ariaseta", "skipped"], ["gemini", "skipped"], ["groq", "skipped"], ["cloudflare", "skipped"], ["openrouter", "skipped"]]);
   });
 });
 
@@ -165,7 +167,7 @@ test("7. All providers failing gives one clear error listing each provider, and 
     assert.equal(result.error.providerCode, "ALL_PROVIDERS_FAILED");
     assert.match(result.error.message, /No AI provider could complete the analysis/);
     for (const name of ["Gemini:", "Groq:", "Cloudflare Workers AI:", "OpenRouter:"]) assert.ok(result.error.message.includes(name), name);
-    assert.deepEqual(result.error.attempts.map((a) => [a.provider, a.category]), [["gemini", "quota_exhausted"], ["groq", "usage_limit"], ["cloudflare", "provider_service_failure"], ["openrouter", "invalid_response"]]);
+    assert.deepEqual(result.error.attempts.map((a) => [a.provider, a.category]), [["ariaseta", "configuration"], ["gemini", "quota_exhausted"], ["groq", "usage_limit"], ["cloudflare", "provider_service_failure"], ["openrouter", "invalid_response"]]);
   });
 });
 

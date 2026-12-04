@@ -5,6 +5,7 @@ import { AIProviderError } from "../lib/ai/types.ts";
 import { GeminiServiceError, geminiQuotaDetails } from "../lib/gemini.ts";
 import { recordQuotaExhausted, quotaBlock, resetQuotaBlocks } from "../lib/ai/provider-quota.ts";
 import { withRetryHint } from "../lib/read-json-response.ts";
+import { resetPersistentFailures } from "../lib/ai/provider-order.ts";
 
 const RESET = new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString();
 const analysisStub = { overview: { subject: "ok" } };
@@ -18,6 +19,8 @@ const dailyOpenRouterError = () => {
 async function run({ gemini, openrouter, geminiKey = true, openRouterKey = true }) {
   const calls = { gemini: 0, openrouter: 0, geminiTimeoutMs: "unset" };
   const saved = { g: process.env.GEMINI_API_KEY, o: process.env.OPENROUTER_API_KEY };
+  // Only Gemini and OpenRouter take part; a developer shell with other provider keys must not reach the network.
+  for (const key of ["ARIASETA_API_KEY", "GROQ_API_KEY", "CLOUDFLARE_API_TOKEN", "AI_PROVIDER_ORDER"]) delete process.env[key];
   if (geminiKey) process.env.GEMINI_API_KEY = "test-placeholder"; else delete process.env.GEMINI_API_KEY;
   if (openRouterKey) process.env.OPENROUTER_API_KEY = "test-placeholder"; else delete process.env.OPENROUTER_API_KEY;
   const deps = {
@@ -33,9 +36,9 @@ async function run({ gemini, openrouter, geminiKey = true, openRouterKey = true 
   }
 }
 
-test.beforeEach(() => resetQuotaBlocks());
+test.beforeEach(() => { resetQuotaBlocks(); resetPersistentFailures(); });
 
-// Groq and Cloudflare are not configured in these tests; they appear in attempts as skipped (configuration).
+// Ariaseta, Groq and Cloudflare are not configured in these tests; they appear in attempts as skipped (configuration).
 const geminiAndOpenRouter = (attempts) => attempts.filter((a) => a.provider === "gemini" || a.provider === "openrouter");
 
 test("Gemini healthy + OpenRouter daily quota exhausted: Gemini result is returned, OpenRouter is not called", async () => {

@@ -31,6 +31,7 @@ export function categoryForStatus(status: number): AIErrorCategory {
   if (status === 400 || status === 422) return "invalid_request_or_config";
   if (status === 401 || status === 403) return "authentication_or_permission";
   if (status === 402) return "payment_required";
+  if (status === 413) return "request_too_large";
   if (status === 404) return "model_or_endpoint_not_found";
   if (status === 408 || status === 504) return "timeout";
   if (status === 429) return "usage_limit";
@@ -43,6 +44,7 @@ export function apiStatus(category: AIErrorCategory, providerStatus: number) {
   if (category === "usage_limit") return 429;
   if (category === "timeout") return 504;
   if (category === "invalid_request_or_config") return 400;
+  if (category === "request_too_large") return 413;
   if (category === "model_or_endpoint_not_found") return 404;
   if (category === "provider_service_failure" && [500, 502, 503].includes(providerStatus)) return providerStatus;
   return 502;

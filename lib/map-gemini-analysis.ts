@@ -146,7 +146,10 @@ export function mapGeminiAnalysis(
   const undatedItems = result.importantDates.filter((date) => !datedItems.includes(date));
   const keyFacts = mapQuotes([...result.keyFacts, ...undatedItems.map((date) => ({ label: date.label, detail: date.detail, sourceQuote: date.sourceQuote }))]);
   const importantDates = verified(datedItems.map((date) => {
-    const approximate = date.precision === "approximate" || date.status === "ambiguous" || isApproximateDate(date.originalWording || date.detail);
+    // The written wording decides: a specific, unhedged calendar day is exact even when the model
+    // labelled it "ambiguous"; month-only or hedged wording is approximate whatever the model said.
+    const wordingApproximate = isApproximateDate(date.originalWording || date.detail);
+    const approximate = wordingApproximate || date.precision === "approximate" || (date.status === "ambiguous" && date.precision !== "exact");
     return {
       ...finding(
         `${date.label}: ${date.originalWording}`,
@@ -160,6 +163,8 @@ export function mapGeminiAnalysis(
   }));
   const eligibility = mapQuotes(result.eligibility);
   const requirements = mapQuotes(result.requirements);
+  const teamRequirements = mapQuotes(result.teamRequirements ?? []);
+  const submissionSteps = mapQuotes(result.submissionSteps ?? []);
   const costsAndFees = mapQuotes(result.costsAndFees);
   const actionItems = mapQuotes(result.actionItems);
   const warnings = mapQuotes(result.warnings);
@@ -260,8 +265,18 @@ export function mapGeminiAnalysis(
     unknowns,
     benefits,
     contacts,
+    teamRequirements,
+    submissionSteps,
     translation: result.translation,
     evidence: Array.from(evidenceByQuote.values()),
+  };
+  // How much of the model's output survived verification against the source.
+  const citedFindings = [announcementType, ...keyFacts, ...importantDates, ...eligibility, ...requirements, ...teamRequirements, ...submissionSteps, ...costsAndFees, ...actionItems, ...warnings, ...benefits, ...nextSteps]
+    .filter((item) => item.evidenceId).length;
+  mapped.quality = {
+    verifiedFindings: citedFindings,
+    omittedFindings: unlinked.length + droppedContacts,
+    status: unlinked.length + droppedContacts > 0 ? "partial" : "complete",
   };
   const modelUnknownLabels = new Set(result.unknowns.map((item) => labelKey(item.label)));
   mapped.unknowns = unknowns.filter((item) => !modelUnknownLabels.has(labelKey(item.label))

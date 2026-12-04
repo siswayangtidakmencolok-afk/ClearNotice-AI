@@ -20,6 +20,8 @@ function withTsExtension(url) {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // next/server has no "exports" map; Next's bundler resolves it to next/server.js.
+    if (specifier === "next/server") return nextResolve("next/server.js", context);
     if (specifier.startsWith("@/")) {
       return nextResolve(withTsExtension(new URL(specifier.slice(2), projectRoot).href), context);
     }

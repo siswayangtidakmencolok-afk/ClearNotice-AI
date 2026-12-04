@@ -22,7 +22,7 @@ import { ANALYSIS_INSTRUCTIONS } from "./analysis-instructions";
  *    @cf/meta/llama-3.2-3b-instruct is no longer listed; neither is used.
  */
 
-export type CompatibleProviderId = "groq" | "cloudflare";
+export type CompatibleProviderId = "ariaseta" | "groq" | "cloudflare";
 
 export type CompatibleProviderConfig = {
   provider: CompatibleProviderId;
@@ -38,6 +38,8 @@ export type CompatibleProviderConfig = {
 
 type Env = Record<string, string | undefined>;
 
+export const ARIASETA_DEFAULT_BASE_URL = "https://router.ariaseta.com/v1";
+export const ARIASETA_DEFAULT_MODEL = "qwen3.7-plus";
 export const GROQ_DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
 export const GROQ_DEFAULT_MODEL = "openai/gpt-oss-20b";
 export const CLOUDFLARE_DEFAULT_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
@@ -52,13 +54,42 @@ export class ProviderNotConfiguredError extends Error {
   }
 }
 
+/** Reads an https base URL, or throws ProviderNotConfiguredError naming the variable. */
+function httpsBase(provider: CompatibleProviderId, variable: string, value: string | undefined, fallback: string) {
+  const base = (value?.trim() || fallback).replace(/\/+$/, "");
+  let url: URL;
+  try { url = new URL(base); } catch { throw new ProviderNotConfiguredError(provider, `${variable} is not a valid URL.`); }
+  if (url.protocol !== "https:") throw new ProviderNotConfiguredError(provider, `${variable} must use HTTPS.`);
+  return base;
+}
+
+/**
+ * Ariaseta router: OpenAI-compatible Chat Completions (verified 2026-12-03: /v1/models lists
+ * qwen3.7-plus; chat/completions honours strict json_schema; a bad key returns 401
+ * authentication_error). qwen3.7-plus reasons by default (~850-1100 reasoning tokens, ~19 s);
+ * `enable_thinking: false` turns that off (~3 s), while reasoning_effort and reasoning.exclude are
+ * ignored by this router. Reasoning text is never read or returned.
+ */
+export function getAriasetaConfig(env: Env = process.env): CompatibleProviderConfig {
+  const apiKey = env.ARIASETA_API_KEY?.trim();
+  if (!apiKey) throw new ProviderNotConfiguredError("ariaseta", "Ariaseta is not configured (ARIASETA_API_KEY).");
+  const base = httpsBase("ariaseta", "ARIASETA_BASE_URL", env.ARIASETA_BASE_URL, ARIASETA_DEFAULT_BASE_URL);
+  const model = env.ARIASETA_MODEL?.trim() || ARIASETA_DEFAULT_MODEL;
+  return {
+    provider: "ariaseta",
+    label: "Ariaseta",
+    url: `${base}/chat/completions`,
+    apiKey,
+    model,
+    strictSchema: true,
+    extraBody: { max_tokens: 8_000, enable_thinking: false },
+  };
+}
+
 export function getGroqConfig(env: Env = process.env): CompatibleProviderConfig {
   const apiKey = env.GROQ_API_KEY?.trim();
   if (!apiKey) throw new ProviderNotConfiguredError("groq", "Groq is not configured (GROQ_API_KEY).");
-  const base = (env.GROQ_BASE_URL?.trim() || GROQ_DEFAULT_BASE_URL).replace(/\/+$/, "");
-  let url: URL;
-  try { url = new URL(base); } catch { throw new ProviderNotConfiguredError("groq", "GROQ_BASE_URL is not a valid URL."); }
-  if (url.protocol !== "https:") throw new ProviderNotConfiguredError("groq", "GROQ_BASE_URL must use HTTPS.");
+  const base = httpsBase("groq", "GROQ_BASE_URL", env.GROQ_BASE_URL, GROQ_DEFAULT_BASE_URL);
   const model = env.GROQ_MODEL?.trim() || GROQ_DEFAULT_MODEL;
   const reasoningModel = /gpt-oss/i.test(model);
   return {
@@ -98,14 +129,22 @@ export function getCloudflareConfig(env: Env = process.env): CompatibleProviderC
   return { provider: "cloudflare", label: "Cloudflare Workers AI", url: `${expected}/chat/completions`, apiKey, model, strictSchema: true, extraBody: { max_tokens: 8_000 } };
 }
 
+/** Config reader for each OpenAI-compatible provider. */
+export const COMPATIBLE_CONFIG: Record<CompatibleProviderId, (env?: Env) => CompatibleProviderConfig> = {
+  ariaseta: getAriasetaConfig,
+  groq: getGroqConfig,
+  cloudflare: getCloudflareConfig,
+};
+
 function publicMessage(label: string) {
   return (category: AIErrorCategory, status: number) => {
     switch (category) {
       case "authentication_or_permission": return `${label} authentication or permission failed (HTTP ${status}).`;
       case "usage_limit": return `${label} is rate-limiting requests (HTTP 429).`;
+      case "request_too_large": return `${label} rejected the request as too large (HTTP ${status}); a smaller document part is needed.`;
       case "model_or_endpoint_not_found": return `The configured ${label} model or endpoint was not found (HTTP ${status}).`;
       case "invalid_request_or_config": return `${label} rejected the request configuration (HTTP ${status}).`;
-      case "payment_required": return `${label} requires payment for this request (HTTP ${status}); ClearNotice does not purchase usage.`;
+      case "payment_required": return `${label} reports insufficient balance or required payment (HTTP ${status}); ClearNotice does not purchase usage.`;
       case "timeout": return `${label} did not respond before its request timeout.`;
       default: return `${label} service failed (HTTP ${status}).`;
     }
@@ -161,4 +200,52 @@ export async function analyzeWithCompatibleProvider(
   }
   console.info("[AI response validation]", JSON.stringify({ requestId, provider, modelId, outcome: "schema_valid" }));
   return { analysis: validated.data, modelId };
+}
+
+export type CompatibleChatTurn = { role: "user" | "assistant"; content: string };
+
+/**
+ * Plain chat completion (AI Assistant) through an OpenAI-compatible provider. Output-token and
+ * reasoning settings come from the provider config; only the answer text is returned.
+ */
+export async function chatWithCompatibleProvider(
+  config: CompatibleProviderConfig,
+  input: { systemInstruction: string; history: CompatibleChatTurn[]; userMessage: string; json?: boolean },
+  requestId: string,
+  timeoutMs: number,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ text: string; modelId: string }> {
+  const { provider, label, model } = config;
+  const { max_tokens: _analysisLimit, max_completion_tokens: _analysisCompletionLimit, ...reasoningControls } = config.extraBody;
+  void _analysisLimit; void _analysisCompletionLimit;
+  const response = await postChatCompletion({
+    provider,
+    label,
+    url: config.url,
+    headers: { Authorization: `Bearer ${config.apiKey}`, "Content-Type": "application/json" },
+    body: {
+      model,
+      messages: [
+        { role: "system", content: input.systemInstruction },
+        ...input.history.slice(-12).map((turn) => ({ role: turn.role, content: turn.content })),
+        { role: "user", content: input.userMessage },
+      ],
+      temperature: 0.2,
+      // Chat answers are short; analysis keeps its larger limit.
+      ...(provider === "groq" ? { max_completion_tokens: 3_000 } : { max_tokens: 3_000 }),
+      ...reasoningControls,
+      ...(input.json ? { response_format: { type: "json_object" } } : {}),
+    },
+    requestId,
+    modelId: model,
+    fetchImpl,
+    timeoutMs,
+    publicMessage: publicMessage(label),
+    bodyTimeoutMessage: (seconds) => `${label} did not finish the answer within ${seconds} seconds.`,
+  });
+  if (!response.text.trim()) {
+    const message = response.finishReason === "length" ? `${label} used its whole output budget before answering.` : `${label} returned an empty answer.`;
+    throw new AIProviderError(message, provider, "invalid_response", 502, response.providerStatus, undefined, "response");
+  }
+  return { text: response.text.trim(), modelId: response.responseModel ?? model };
 }

@@ -2,7 +2,7 @@ import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import * as Sentry from "@sentry/nextjs";
 import { geminiAnalysisJsonSchema, geminiAnalysisSchema, type GeminiAnalysis } from "@/lib/analysis-schema";
 import { parseJsonText, validateJsonSchema } from "./ai/response-validation";
-import { EXTENDED_FIELD_RULES } from "./ai/analysis-instructions";
+import { EXTENDED_FIELD_RULES, QUOTE_RULE } from "./ai/analysis-instructions";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const REQUEST_TIMEOUT_MS = 35_000;
@@ -12,6 +12,7 @@ export function getGeminiModelId() {
 type FailureCategory =
   | "configuration"
   | "invalid_request_or_config"
+  | "request_too_large"
   | "authentication_or_permission"
   | "model_or_endpoint_not_found"
   | "usage_limit"
@@ -117,6 +118,7 @@ function providerCategory(status: number | undefined, error: unknown): FailureCa
   if (status === 400) return "invalid_request_or_config";
   if (status === 401 || status === 403) return "authentication_or_permission";
   if (status === 404) return "model_or_endpoint_not_found";
+  if (status === 413) return "request_too_large";
   if (status === 429) return "usage_limit";
   if (status === 504) return "timeout";
   if (status !== undefined && status >= 500) return "provider_service_failure";
@@ -129,6 +131,7 @@ function publicProviderMessage(category: FailureCategory, status?: number, timeo
     case "invalid_request_or_config": return "Gemini rejected the request configuration (HTTP 400).";
     case "authentication_or_permission": return `Gemini authentication or permission failed (HTTP ${status}). Check server credentials and API access.`;
     case "model_or_endpoint_not_found": return `Gemini could not find the configured model or endpoint (HTTP ${status}).`;
+    case "request_too_large": return "Gemini rejected the request as too large (HTTP 413).";
     case "usage_limit": return "Gemini is temporarily rate-limited (HTTP 429). Please try again in a few minutes.";
     case "quota_exhausted": return "The Gemini free-tier daily request quota for this server has been used up (HTTP 429).";
     case "provider_service_failure": return `Gemini service returned an error${status ? ` (HTTP ${status})` : ""}. Please try again later.`;
@@ -160,8 +163,8 @@ export async function analyzeWithGemini(source: string, requestId: string, timeo
           systemInstruction: [
             "Analyze the supplied public notice for a reader who needs to act on it.",
             "Return only the requested JSON structure. Do not invent facts, dates, eligibility rules, fees, or actions.",
-            "For every sourceQuote, copy one complete sentence exactly from the supplied notice. If no sentence supports a finding, omit that finding or put the missing information in unknowns.",
-            "For overview.organizer and overview.location, provide a concise detail and one exact complete source sentence when stated. If not stated, use detail 'Not stated in the source.' and an empty sourceQuote.",
+            QUOTE_RULE,
+            "For overview.organizer and overview.location, provide a concise detail and one exact source excerpt when stated. If not stated, use detail 'Not stated in the source.' and an empty sourceQuote.",
             "Use 'Not stated in the source.' for an unavailable audience or other requested detail; never infer an organizer, participant group, fee, location, or action.",
             "Keep descriptions concise, distinguish explicit statements from interpretations, and use the notice's language for originalWording.",
             EXTENDED_FIELD_RULES,

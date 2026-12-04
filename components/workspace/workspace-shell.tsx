@@ -50,9 +50,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const [auditOpen, setAuditOpen] = useState(false);
   const mobileNavigationId = useId();
   const title = pageTitles[pathname] ?? "Investigation Workspace";
-  const { uploadedFile, startNewInvestigation, analysis } = useAnnouncement();
+  const { uploadedFile, startNewInvestigation, analysis, isDemo } = useAnnouncement();
 
-  const docTitle = uploadedFile?.name ?? (analysis?.overview?.subject || "National Student Innovation Grant 2026");
+  // The demo title is only shown for the demo; pasted text without a file name is "New announcement".
+  const docTitle = uploadedFile?.name ?? (analysis?.overview?.subject || (isDemo ? "National Student Innovation Grant 2026" : "New announcement"));
 
   return (
     <div className="min-h-screen bg-[#f2f3f5] text-[#1e293b] flex flex-col antialiased">
@@ -162,10 +163,12 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                   <span className="text-slate-300 hidden md:inline">/</span>
                   <span className="text-slate-950 font-semibold truncate">{title}</span>
                 </nav>
-                <div className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-mono font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                  <span>Verified Ingestion</span>
-                </div>
+                {analysis && (
+                  <div className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-mono font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>Verified Ingestion</span>
+                  </div>
+                )}
               </div>
 
               {/* Utility Action Buttons */}
