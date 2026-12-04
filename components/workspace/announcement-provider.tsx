@@ -12,6 +12,11 @@ import { analyzeInParts, sourceProblem, type PartResultCache, type PartsProgress
 import { newAnalysisRunId } from "@/lib/analysis/run-id";
 
 const STORAGE_KEY = "clearnotice_investigation_state_v2";
+/**
+ * Longest a history write may take. It is not part of the analysis, so it is abandoned rather than
+ * left to hang; the result is already on screen either way.
+ */
+const HISTORY_SAVE_TIMEOUT_MS = 8_000;
 
 type AnnouncementContextValue = {
   source: string;
@@ -177,6 +182,43 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
     startNewInvestigation();
   };
 
+  /**
+   * Saves a finished analysis to activity history. Never awaited by the analysis flow: the result is
+   * shown as soon as it exists, and a slow or unreachable history store can neither hide it behind the
+   * progress overlay nor turn it into an error.
+   */
+  const saveAnalysisHistory = (input: { analysis: PrototypeAnalysis; provider?: string; modelId?: string; source: string }) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), HISTORY_SAVE_TIMEOUT_MS);
+    const { analysis: result, provider, modelId, source: sourceText } = input;
+    void fetch("/api/history/analyses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: String(result.overview?.subject || sourceText.slice(0, 100)).slice(0, 500),
+        summary: result.overview?.summary || "",
+        category: result.overview?.category || "",
+        provider: provider || "",
+        modelId: modelId || "",
+        sourceText,
+        paragraphPages,
+        analysisJson: result,
+        qualityStatus: result.quality?.status || "complete",
+        coverageParts: result.coverage?.parts || 1,
+        coverageFailedParts: result.coverage?.failedParts?.length || 0,
+      }),
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) console.warn("[history] Analysis history was not saved", response.status);
+      })
+      .catch((historyError: unknown) => {
+        // History is not part of the analysis: log the reason (never the document) and move on.
+        console.warn("[history] Failed to save analysis history:", historyError instanceof Error ? historyError.message : "unknown error");
+      })
+      .finally(() => clearTimeout(timer));
+  };
+
   const prepareBrief = async () => {
     // Checked before any request: empty text, or text over the limit (nothing is ever cut).
     const problem = sourceProblem(source);
@@ -190,8 +232,10 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setError(null);
 
-    // If it's the demo text, use instant validated sample
-    if (isDemo && source.includes("National Student Innovation Grant")) {
+    // The validated sample is shown only for the sample text itself. Any other text — including text
+    // that merely mentions the sample programme — is analysed by the real pipeline, so pasted text can
+    // never be answered with the canned demo result.
+    if (isDemo && source.trim() === canonicalNsigAnnouncement.trim()) {
       setTimeout(() => {
         setAnalysis(canonicalNsigAnalysis);
         setIsEditing(false);
@@ -225,8 +269,11 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
       if (!merged || !isCurrentRun()) return;
       // A result is shown: running the analysis again later starts a fresh job.
       if (jobRef.current === job) jobRef.current = null;
-      setAnalysis(merged.analysis as PrototypeAnalysis);
+      const analysisResult = merged.analysis as PrototypeAnalysis;
+      setAnalysis(analysisResult);
       setIsEditing(false);
+      // Recorded after the result is on screen, and never awaited: see saveAnalysisHistory.
+      saveAnalysisHistory({ analysis: analysisResult, provider: merged.provider, modelId: merged.modelId, source });
     } catch (caughtError) {
       if (!isCurrentRun()) return;
       // The message only: it never contains document text.

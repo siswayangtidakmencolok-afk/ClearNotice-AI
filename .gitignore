@@ -53,3 +53,8 @@ app.log
 
 # Local Netlify folder
 .netlify
+
+opencode.json
+
+# Local OpenCode config may contain credentials
+opencode.json

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { AlertTriangle, ArrowUp, Bot, Loader2, RefreshCw, RotateCcw, User } from "lucide-react";
@@ -56,6 +56,8 @@ export function AiAssistant() {
   const inFlight = useRef(false);
   const generation = useRef(0);
   const endRef = useRef<HTMLDivElement>(null);
+  const dbConversationId = useRef<string | null>(null); // ID in the history database
+  const hasSavedToHistory = useRef(false); // Whether we've created a DB entry for this conversation
 
   useEffect(() => {
     const saved = loadConversation();
@@ -87,6 +89,43 @@ export function AiAssistant() {
     setIsSending(true);
     setTurns([...history, { id: newId(), role: "user", text: question }]);
     setDraft("");
+
+    // Create conversation in history database on first message
+    if (!hasSavedToHistory.current) {
+      try {
+        const createRes = await fetch("/api/history/conversations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: question.slice(0, 300) }),
+        });
+        if (createRes.ok) {
+          const { id } = await createRes.json();
+          dbConversationId.current = id;
+          hasSavedToHistory.current = true;
+        }
+      } catch (err) {
+        console.warn("[history] Failed to create conversation:", err);
+      }
+    }
+
+    // Save user message
+    if (dbConversationId.current) {
+      try {
+        await fetch("/api/history/conversations/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            conversationId: dbConversationId.current,
+            role: "user",
+            content: question,
+            sequence: history.length * 2,
+          }),
+        });
+      } catch (err) {
+        console.warn("[history] Failed to save user message:", err);
+      }
+    }
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -98,6 +137,28 @@ export function AiAssistant() {
       const answer = requireAnswer(payload);
       if (run !== generation.current) return;
       setTurns((current) => [...current, { id: newId(), role: "assistant", text: answer, durationMs: payload.durationMs, mode: payload.mode, provider: payload.provider, basis: payload.basis, noEvidenceReason: payload.noEvidenceReason }]);
+
+      // Save assistant message
+      if (dbConversationId.current) {
+        try {
+          await fetch("/api/history/conversations/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              conversationId: dbConversationId.current,
+              role: "assistant",
+              content: answer,
+              sequence: history.length * 2 + 1,
+              provider: payload.provider,
+              mode: payload.mode,
+              basis: payload.basis ?? [],
+              durationMs: payload.durationMs,
+            }),
+          });
+        } catch (err) {
+          console.warn("[history] Failed to save assistant message:", err);
+        }
+      }
     } catch (error) {
       if (run !== generation.current) return;
       const message = describeChatFailure(error);
@@ -130,6 +191,8 @@ export function AiAssistant() {
     setFailure(null);
     setDraft("");
     setConversationId(newId());
+    dbConversationId.current = null;
+    hasSavedToHistory.current = false;
   };
 
   return (
@@ -153,7 +216,7 @@ export function AiAssistant() {
             </button>
           </div>
           <p className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">
-            Ask anything, or ask about announcements and documents. When relevant evidence exists in the shared ClearNotice knowledge base (Astra DB) or your uploaded documents (Neon), the answer is grounded in it with citations; otherwise the assistant answers from general AI knowledge and says so. Questions and relevant excerpts are processed by an external AI provider after consent.{investigation ? ` Your active analysis (“${investigation.subject}”) is used as context when your question refers to it.` : ""} Verify important details against the original source.
+            Ask anything, or ask about announcements and documents. When relevant evidence exists in the shared ClearNotice knowledge base (Astra DB) or your uploaded documents (Neon), the answer is grounded in it with citations; otherwise the assistant answers from general AI knowledge and says so. Questions and relevant excerpts are processed by an external AI provider after consent.{investigation ? ` Your active analysis (â€œ${investigation.subject}â€) is used as context when your question refers to it.` : ""} Verify important details against the original source.
           </p>
         </section>
 
@@ -185,7 +248,7 @@ export function AiAssistant() {
                   <p className="whitespace-pre-wrap break-words">{turn.text}</p>
                   {turn.role === "assistant" && (
                     <p className="mt-2 font-mono text-[10px] text-slate-500">
-                      {answerBasisLabel(turn.mode, turn.provider, turn.basis, turn.noEvidenceReason)}{turn.durationMs !== undefined && <> · {Math.round(turn.durationMs / 1000)} s</>}
+                      {answerBasisLabel(turn.mode, turn.provider, turn.basis, turn.noEvidenceReason)}{turn.durationMs !== undefined && <> Â· {Math.round(turn.durationMs / 1000)} s</>}
                     </p>
                   )}
                 </div>
@@ -196,7 +259,7 @@ export function AiAssistant() {
             {isSending && (
               <div className="flex items-center gap-2 text-sm text-slate-600" role="status">
                 <Loader2 size={16} className="animate-spin text-blue-700" aria-hidden="true" />
-                Waiting for an answer… {elapsed > 0 && <span className="font-mono text-xs">{elapsed} s</span>}
+                Waiting for an answerâ€¦ {elapsed > 0 && <span className="font-mono text-xs">{elapsed} s</span>}
                 {elapsed >= 30 && <span className="text-xs text-slate-500">(searching documents and generating an answer)</span>}
               </div>
             )}
@@ -207,7 +270,7 @@ export function AiAssistant() {
                   <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <div>
                     <p>{failure.message}</p>
-                    <p className="mt-1 text-xs text-red-800">Question: “{failure.question}”</p>
+                    <p className="mt-1 text-xs text-red-800">Question: â€œ{failure.question}â€</p>
                   </div>
                 </div>
                 <button
@@ -233,7 +296,7 @@ export function AiAssistant() {
                 onKeyDown={onKeyDown}
                 maxLength={MAX_QUESTION_CHARS}
                 rows={2}
-                placeholder="Tanyakan apa saja, atau tanyakan tentang dokumen Anda…"
+                placeholder="Tanyakan apa saja, atau tanyakan tentang dokumen Andaâ€¦"
                 disabled={isSending || !conversationId}
                 className="min-h-11 flex-1 resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-100"
               />
@@ -257,7 +320,7 @@ export function AiAssistant() {
                 />
                 Answer only from documents (no general AI knowledge)
               </label>
-              <span>Enter to send · Shift+Enter for a new line</span>
+              <span>Enter to send Â· Shift+Enter for a new line</span>
             </div>
           </form>
         </section>

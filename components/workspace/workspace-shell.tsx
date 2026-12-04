@@ -18,6 +18,7 @@ import {
   LayoutDashboard,
   MessagesSquare,
   Info,
+  Clock,
 } from "lucide-react";
 import { useAnnouncement } from "./announcement-provider";
 import { EvidenceAuditDialog } from "./evidence-audit-dialog";
@@ -29,6 +30,7 @@ const navigation = [
   { href: "/evidence-ledger", label: "Evidence Ledger", icon: Link2 },
   { href: "/assistant", label: "AI Assistant", icon: MessagesSquare },
   { href: "/documents", label: "Document Library", icon: Library },
+  { href: "/history", label: "Activity History", icon: Clock },
   { href: "/welcome", label: "Onboarding Guide", icon: BookOpen },
   { href: "/about", label: "About", icon: Info },
 ];
@@ -40,6 +42,7 @@ const pageTitles: Record<string, string> = {
   "/evidence-ledger": "Forensic Evidence Ledger",
   "/assistant": "ClearNotice Navigator",
   "/documents": "Multi-Document Intelligence",
+  "/history": "Activity History",
   "/welcome": "Onboarding & Walkthrough",
   "/about": "About ClearNotice & the Developer",
 };

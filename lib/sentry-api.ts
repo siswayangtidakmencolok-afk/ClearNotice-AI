@@ -4,7 +4,21 @@ import { NextResponse } from "next/server";
 
 export async function withApiRequest(
   request: Request,
-  route: "/api/analyze" | "/api/analyze/part" | "/api/analyze/merge" | "/api/chat" | "/api/extract" | "/api/documents" | "/api/documents/ask" | "/api/documents/compare",
+  route:
+    | "/api/analyze"
+    | "/api/analyze/part"
+    | "/api/analyze/merge"
+    | "/api/chat"
+    | "/api/extract"
+    | "/api/documents"
+    | "/api/documents/ask"
+    | "/api/documents/compare"
+    | "/api/history/analyses"
+    | "/api/history/analyses/[id]"
+    | "/api/history/conversations"
+    | "/api/history/conversations/[id]"
+    | "/api/history/conversations/messages"
+    | "/api/history/activity",
   handler: (requestId: string) => Promise<NextResponse>,
 ): Promise<NextResponse> {
   const requestId = randomUUID();
