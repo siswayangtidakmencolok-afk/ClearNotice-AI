@@ -178,12 +178,16 @@ function compatibleCandidate(id: CompatibleProviderId, read: () => CompatiblePro
 
 /**
  * Multi-provider announcement analysis. See the module comment for order and rules.
+ *
+ * `options.order` limits which providers may run, in order. The document routes pass
+ * getDocumentProviderOrder() (provider-order.ts) so document text never falls back to another
+ * provider silently; without it, the whole AI_PROVIDER_ORDER chain is used.
  */
 export async function analyzeWithSelectedProvider(
   source: string,
   requestId: string,
   deps: ProviderDeps = defaultDeps,
-  options: { deadlineMs?: number } = {},
+  options: { deadlineMs?: number; order?: AIProviderId[] } = {},
 ): Promise<AIAnalysisResult> {
   const deadlineMs = options.deadlineMs ?? analysisDeadlineMs();
   const estimatedTokens = PROMPT_OVERHEAD_TOKENS + estimateTokens(source) + ANALYSIS_OUTPUT_TOKENS;
@@ -219,7 +223,7 @@ export async function analyzeWithSelectedProvider(
       run: (timeoutMs) => deps.openrouter(source, requestId, timeoutMs),
     }),
   };
-  const candidates: Candidate[] = getProviderOrder().map((id) => {
+  const candidates: Candidate[] = (options.order?.length ? options.order : getProviderOrder()).map((id) => {
     const candidate = build[id]();
     const limit = providerRequestLimit(id);
     if (!candidate.skip && estimatedTokens > limit) {

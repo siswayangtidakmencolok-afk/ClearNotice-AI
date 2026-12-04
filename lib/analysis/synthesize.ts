@@ -1,5 +1,6 @@
 import type { GeminiAnalysis } from "@/lib/analysis-schema";
 import { generateAssistantResponse } from "@/lib/ai/assistant-orchestrator";
+import { getDocumentProviderOrder } from "@/lib/ai/provider-order";
 import type { Deadline } from "@/lib/ai/request-deadline";
 
 const MAX_FACT_CHARS = 6_000;
@@ -41,15 +42,16 @@ const SUMMARY_INSTRUCTION = [
 ].join(" ");
 
 /**
- * One short summary call over the merged facts (small input, ~150 output tokens) through the shared
- * provider chain. Returns undefined when it cannot run in time; the caller then keeps the first part's
- * own summary.
+ * One short summary call over the merged facts (small input, ~150 output tokens). The facts come from
+ * the document, so only the document providers may receive them (getDocumentProviderOrder: no silent
+ * fallback). Returns undefined when it cannot run in time; the caller then keeps the first part's own
+ * summary.
  */
 export async function synthesizeSummary(analysis: GeminiAnalysis, requestId: string, deadline: Deadline) {
   const digest = factDigest(analysis);
   if (!digest) return undefined;
   try {
-    const result = await generateAssistantResponse({ systemInstruction: SUMMARY_INSTRUCTION, history: [], userMessage: digest, requestId, deadline });
+    const result = await generateAssistantResponse({ systemInstruction: SUMMARY_INSTRUCTION, history: [], userMessage: digest, requestId, deadline, order: getDocumentProviderOrder() });
     const text = result.answer.replace(/\s+/g, " ").trim();
     return text && text.length <= 1_200 ? { text, provider: result.provider } : undefined;
   } catch {

@@ -1,22 +1,20 @@
 import { NextResponse } from "next/server";
-import { mapGeminiAnalysis } from "@/lib/map-gemini-analysis";
 import { withApiRequest, withSafeSpan } from "@/lib/sentry-api";
 import { analyzeWithSelectedProvider } from "@/lib/ai/orchestrator";
+import { getDocumentProviderOrder } from "@/lib/ai/provider-order";
 import { analysisErrorResponse, consentResponse } from "@/lib/ai/provider-error-response";
-import { documentParagraphs } from "@/lib/analysis/chunk-plan";
-import { detectConflicts } from "@/lib/analysis/merge-parts";
-import type { PrototypeAnalysis } from "@/components/workspace/types";
+import { singleDocumentResult } from "@/lib/analysis/single-result";
 
 export const maxDuration = 60;
 const MAX_TEXT_CHARS = 120_000;
 
-/** A single-request analysis covers the whole document; conflicts are detected the same way as for parts. */
-function withSingleCoverage(source: string, provider: string, analysis: PrototypeAnalysis) {
-  const totalParagraphs = documentParagraphs(source).length;
-  analysis.conflicts = detectConflicts(analysis);
-  analysis.coverage = { mode: "single", totalParagraphs, analyzedParagraphs: totalParagraphs, parts: 1, failedParts: [], providers: [provider] };
-  return analysis;
-}
+/*
+ * Whole-document analysis in one request. The workspace no longer uses this route: every document,
+ * pasted or uploaded, short or long, goes through /api/analyze/part + /api/analyze/merge
+ * (lib/analysis/run-parts.ts), which retries a part that timed out and reports partial results. This
+ * route is kept for API clients; it produces the same result shape (lib/analysis/single-result.ts) and
+ * sends the document only to the document providers (no silent fallback).
+ */
 
 async function analyzeRequest(request: Request, requestId: string) {
   let payload: unknown;
@@ -50,22 +48,22 @@ async function analyzeRequest(request: Request, requestId: string) {
   }
 
   try {
-    const providerResult = await withSafeSpan("AI provider request", () => analyzeWithSelectedProvider(source.trim(), requestId));
+    const providerResult = await withSafeSpan("AI provider request", () => analyzeWithSelectedProvider(source.trim(), requestId, undefined, { order: getDocumentProviderOrder() }));
     return NextResponse.json({
       provider: providerResult.provider,
       modelId: providerResult.modelId,
       fallbackFrom: providerResult.fallbackFrom,
       fallbackReason: providerResult.fallbackReason,
-      analysis: withSafeSpan("Evidence mapping", () => withSingleCoverage(source.trim(), providerResult.provider, mapGeminiAnalysis(
-        source.trim(),
-        (paragraphPages as Array<number | null> | undefined) ?? [],
-        providerResult.analysis,
-        providerResult.provider,
-        providerResult.modelId,
-        providerResult.fallbackFrom,
-        providerResult.fallbackReason,
-        providerResult.durationMs,
-      ))),
+      analysis: withSafeSpan("Evidence mapping", () => singleDocumentResult({
+        source,
+        paragraphPages: (paragraphPages as Array<number | null> | undefined) ?? [],
+        analysis: providerResult.analysis,
+        provider: providerResult.provider,
+        modelId: providerResult.modelId,
+        fallbackFrom: providerResult.fallbackFrom,
+        fallbackReason: providerResult.fallbackReason,
+        durationMs: providerResult.durationMs,
+      })),
     });
   } catch (error) {
     return analysisErrorResponse(error, requestId);

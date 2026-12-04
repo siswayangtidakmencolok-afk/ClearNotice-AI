@@ -234,18 +234,22 @@ export function IngestPanel() {
 export function AnalysisProgressPanel() {
   const { progress, source } = useAnnouncement();
   const multi = progress && progress.total > 1;
+  const stage = progress?.stage ?? "analyzing";
+  const retry: Array<{ label: string; state: StepState }> = progress && (stage === "retrying" || (progress.failed > 0 && stage === "merging"))
+    ? [{ label: multi ? "Retrying failed parts in smaller pieces" : "Retrying in smaller pieces", state: stage === "retrying" ? "active" : "done" }]
+    : [];
   const stages: Array<{ label: string; state: StepState; detail?: string }> = multi
     ? [
         { label: "Text extracted and split into parts", state: "done", detail: `${number(source.trim().length)} characters · ${progress.total} parts` },
-        { label: "Analysing parts", state: progress.stage === "analyzing" ? "active" : "done", detail: `${progress.completed} of ${progress.total} done${progress.failed ? ` · ${progress.failed} failed` : ""}` },
-        ...(progress.stage === "retrying" || (progress.failed > 0 && progress.stage === "merging")
-          ? [{ label: "Retrying failed parts in smaller pieces", state: (progress.stage === "retrying" ? "active" : "done") as StepState }]
-          : []),
-        { label: "Combining parts and mapping evidence", state: progress.stage === "merging" ? "active" : "todo" },
+        { label: "Analysing parts", state: stage === "analyzing" ? "active" : "done", detail: `${progress.completed} of ${progress.total} done${progress.failed ? ` · ${progress.failed} failed` : ""}` },
+        ...retry,
+        { label: "Combining parts and mapping evidence", state: stage === "merging" ? "active" : "todo" },
       ]
     : [
         { label: "Text ready", state: "done", detail: `${number(source.trim().length)} characters` },
-        { label: "Analysing and mapping evidence", state: "active" },
+        { label: "Analysing the text", state: stage === "analyzing" ? "active" : "done" },
+        ...retry,
+        { label: "Mapping evidence", state: stage === "merging" ? "active" : "todo" },
       ];
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/95 p-6 backdrop-blur-xs" role="status" aria-live="polite">

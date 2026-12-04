@@ -54,6 +54,8 @@ type ChatInput = {
   requestId: string;
   deadline?: Deadline;
   json?: boolean;
+  /** Providers allowed for this request, in order (default: AI_PROVIDER_ORDER). */
+  order?: AIProviderId[];
 };
 
 type Slot = {
@@ -73,7 +75,7 @@ function usableSlots(input: ChatInput, providers: AssistantProviders): Slot[] {
     return [conversation ? `Conversation history:\n${conversation}` : "", `Current user message:\n${input.userMessage}`].filter(Boolean).join("\n\n");
   };
   const slots: Slot[] = [];
-  for (const id of getProviderOrder()) {
+  for (const id of input.order?.length ? input.order : getProviderOrder()) {
     if (quotaBlock(id) || persistentFailure(id)) continue;
     if (id === "gemini") {
       if (!injected && !process.env.GEMINI_API_KEY?.trim()) continue;
@@ -155,6 +157,8 @@ export async function generateAssistantResponse(input: {
   userMessage: string;
   requestId: string;
   deadline?: Deadline;
+  /** Providers allowed for this request, in order (default: AI_PROVIDER_ORDER). */
+  order?: AIProviderId[];
 }, providers: AssistantProviders = defaultProviders): Promise<AssistantChatResult> {
   const result = await runChain(input, providers, (text) => text);
   return { answer: result.value, provider: result.provider, modelId: result.modelId, durationMs: result.durationMs, fallbackUsed: result.fallbackUsed };
