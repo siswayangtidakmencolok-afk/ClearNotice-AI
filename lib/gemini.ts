@@ -1,8 +1,10 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { ThinkingLevel } from "@google/genai";
 import * as Sentry from "@sentry/nextjs";
 import { geminiAnalysisJsonSchema, geminiAnalysisSchema, type GeminiAnalysis } from "@/lib/analysis-schema";
 import { parseJsonText, validateJsonSchema } from "./ai/response-validation";
 import { EXTENDED_FIELD_RULES, QUOTE_RULE } from "./ai/analysis-instructions";
+import { geminiErrorDiagnostics, type GeminiErrorDiagnostics } from "./ai/gemini-error-diagnostics";
+import { createGeminiClient, geminiBackend } from "./ai/gemini-client";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 const REQUEST_TIMEOUT_MS = 35_000;
@@ -104,12 +106,18 @@ function hasErrorName(error: unknown, names: string[], depth = 0): boolean {
 function logGeminiDiagnostic(values: {
   requestId: string;
   modelId: string;
+  /** "vertex" (Vertex AI, ADC) or "api-key" (Gemini Developer API). */
+  backend?: string;
   durationMs?: number;
   httpStatus?: number;
   providerCode?: string;
   errorType?: string;
   category: string;
-}) {
+  /** Request sizes (counts only, never content), logged with failures. */
+  inputChars?: number;
+  systemInstructionChars?: number;
+  schemaChars?: number;
+} & GeminiErrorDiagnostics) {
   console.info("[Gemini diagnostic]", JSON.stringify(values));
 }
 
@@ -141,15 +149,46 @@ function publicProviderMessage(category: FailureCategory, status?: number, timeo
   }
 }
 
+const SYSTEM_INSTRUCTION = [
+  "Analyze the supplied public notice for a reader who needs to act on it.",
+  "Return only the requested JSON structure. Do not invent facts, dates, eligibility rules, fees, or actions.",
+  QUOTE_RULE,
+  "For overview.organizer and overview.location, provide a concise detail and one exact source excerpt when stated. If not stated, use detail 'Not stated in the source.' and an empty sourceQuote.",
+  "Use 'Not stated in the source.' for an unavailable audience or other requested detail; never infer an organizer, participant group, fee, location, or action.",
+  "Keep descriptions concise, distinguish explicit statements from interpretations, and use the notice's language for originalWording.",
+  EXTENDED_FIELD_RULES,
+].join(" ");
+/** The response schema without its keyword `key`, at every level (properties and $defs included). */
+function withoutKeyword(node: unknown, key: string): unknown {
+  if (Array.isArray(node)) return node.map((item) => withoutKeyword(item, key));
+  if (!node || typeof node !== "object") return node;
+  return Object.fromEntries(Object.entries(node as Record<string, unknown>)
+    .filter(([name]) => name !== key)
+    .map(([name, value]) => [name, name === "properties" || name === "$defs"
+      ? Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([field, child]) => [field, withoutKeyword(child, key)]))
+      : withoutKeyword(value, key)]));
+}
+/**
+ * The schema sent to Gemini: the analysis schema without its `maxItems` limits. With all 14 limits, Gemini
+ * rejects the request with HTTP 400 ("The specified schema produces a constraint that has too many states
+ * for serving" on the Gemini API, "Request contains an invalid argument" on Vertex AI); measured 2026-12-05
+ * with gemini-3.5-flash-lite: every part of the schema and the whole schema without maxItems are accepted.
+ * The limits still apply: every response is validated against geminiAnalysisSchema (same item limits)
+ * before it is used.
+ */
+export const GEMINI_RESPONSE_SCHEMA = withoutKeyword(geminiAnalysisJsonSchema, "maxItems") as Record<string, unknown>;
+const SCHEMA_CHARS = JSON.stringify(GEMINI_RESPONSE_SCHEMA).length;
+
 export async function analyzeWithGemini(source: string, requestId: string, timeoutMs = REQUEST_TIMEOUT_MS): Promise<GeminiAnalysis> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
+  // Gemini Developer API (GEMINI_API_KEY) or Vertex AI (ADC); see lib/ai/gemini-client.ts.
+  const client = createGeminiClient();
+  const backend = geminiBackend()?.kind;
+  if (!client) {
     logGeminiDiagnostic({ requestId, modelId: process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL, category: "configuration" });
     throw new GeminiServiceError("Gemini is not configured on the server.", 503, "configuration");
   }
 
   const model = getGeminiModelId();
-  const client = new GoogleGenAI({ apiKey });
   let response;
   const requestStartedAt = performance.now();
 
@@ -160,17 +199,9 @@ export async function analyzeWithGemini(source: string, requestId: string, timeo
         model,
         contents: source,
         config: {
-          systemInstruction: [
-            "Analyze the supplied public notice for a reader who needs to act on it.",
-            "Return only the requested JSON structure. Do not invent facts, dates, eligibility rules, fees, or actions.",
-            QUOTE_RULE,
-            "For overview.organizer and overview.location, provide a concise detail and one exact source excerpt when stated. If not stated, use detail 'Not stated in the source.' and an empty sourceQuote.",
-            "Use 'Not stated in the source.' for an unavailable audience or other requested detail; never infer an organizer, participant group, fee, location, or action.",
-            "Keep descriptions concise, distinguish explicit statements from interpretations, and use the notice's language for originalWording.",
-            EXTENDED_FIELD_RULES,
-          ].join(" "),
+          systemInstruction: SYSTEM_INSTRUCTION,
           responseMimeType: "application/json",
-          responseJsonSchema: geminiAnalysisJsonSchema,
+          responseJsonSchema: GEMINI_RESPONSE_SCHEMA,
           temperature: 0.1,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           abortSignal: AbortSignal.timeout(timeoutMs),
@@ -183,7 +214,14 @@ export async function analyzeWithGemini(source: string, requestId: string, timeo
     const quota = httpStatus === 429 ? geminiQuotaDetails(error) : { daily: false };
     const category: FailureCategory = quota.daily ? "quota_exhausted" : providerCategory(httpStatus, error);
     const code = safeProviderCode(error);
-    logGeminiDiagnostic({ requestId, modelId: model, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus, providerCode: code, errorType: error instanceof Error ? error.name : undefined, category });
+    // HTTP 400: Google's own (sanitised) error text and field violations, plus request sizes, so the cause
+    // can be read from the server log. Never the prompt, document, key or headers; not sent to the browser.
+    logGeminiDiagnostic({
+      requestId, modelId: model, backend, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus, providerCode: code, errorType: error instanceof Error ? error.name : undefined, category,
+      inputChars: source.length, systemInstructionChars: SYSTEM_INSTRUCTION.length, schemaChars: SCHEMA_CHARS,
+      // The document and the prompt are passed only so that any echo of them is removed from the message.
+      ...(httpStatus === 400 ? geminiErrorDiagnostics(error, [source, SYSTEM_INSTRUCTION]) : {}),
+    });
     const apiStatus = category === "invalid_request_or_config" ? 400
       : category === "usage_limit" || category === "quota_exhausted" ? 429
         : category === "authentication_or_permission" && httpStatus ? httpStatus
@@ -197,7 +235,7 @@ export async function analyzeWithGemini(source: string, requestId: string, timeo
     throw serviceError;
   }
 
-  logGeminiDiagnostic({ requestId, modelId: model, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus: 200, category: "provider_success" });
+  logGeminiDiagnostic({ requestId, modelId: model, backend, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus: 200, category: "provider_success" });
   const responseText = response.text;
   if (!responseText) {
     logGeminiDiagnostic({ requestId, modelId: model, durationMs: Math.round(performance.now() - requestStartedAt), httpStatus: 200, category: "invalid_json" });
