@@ -12,6 +12,7 @@ import { getProviderOrder, persistentFailure, recordPersistentFailure } from "./
 import { ANALYSIS_OUTPUT_TOKENS, estimateTokens, providerRequestLimit, recordRequestTooLarge } from "./request-size";
 import { ANALYSIS_INSTRUCTIONS } from "./analysis-instructions";
 import { geminiAnalysisJsonSchema } from "@/lib/analysis-schema";
+import { isGeminiConfigured } from "./gemini-client";
 
 /**
  * Announcement analysis provider chain. The order comes from AI_PROVIDER_ORDER (provider-order.ts,
@@ -115,7 +116,7 @@ function toAttempt(provider: AIProviderId, error: unknown): ProviderAttempt {
 function combinedFailure(attempts: ProviderAttempt[]): AIProviderError {
   const real = attempts.filter((attempt) => !(attempt.outcome === "skipped" && attempt.category === "configuration"));
   if (!real.length) {
-    const error = new AIProviderError("No AI provider is configured on the server. Set ARIASETA_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID and/or OPENROUTER_API_KEY.", attempts[0]?.provider ?? "gemini", "configuration", 503, undefined, undefined, "configuration");
+    const error = new AIProviderError("No AI provider is configured on the server. Set ARIASETA_API_KEY, GEMINI_API_KEY (or Vertex AI: GOOGLE_GENAI_USE_VERTEXAI and GOOGLE_CLOUD_PROJECT), GROQ_API_KEY, CLOUDFLARE_API_TOKEN/CLOUDFLARE_ACCOUNT_ID and/or OPENROUTER_API_KEY.", attempts[0]?.provider ?? "gemini", "configuration", 503, undefined, undefined, "configuration");
     error.attempts = attempts;
     return error;
   }
@@ -195,7 +196,8 @@ export async function analyzeWithSelectedProvider(
   const elapsed = () => Math.round(performance.now() - startTime);
   const attempts: ProviderAttempt[] = [];
 
-  const geminiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+  // GEMINI_API_KEY or Vertex AI with ADC (lib/ai/gemini-client.ts).
+  const geminiKey = isGeminiConfigured();
   const geminiQuota = geminiKey ? quotaBlock("gemini") : undefined;
   const openRouterKey = Boolean(process.env.OPENROUTER_API_KEY?.trim());
   const openRouterQuota = openRouterKey ? quotaBlock("openrouter") : undefined;

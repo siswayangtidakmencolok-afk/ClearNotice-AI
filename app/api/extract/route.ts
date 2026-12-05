@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/nextjs";
 import { withApiRequest } from "@/lib/sentry-api";
 import { pdfPageParagraphs } from "@/lib/documents/pdf-paragraphs";
 import { docxParagraphs } from "@/lib/documents/docx-text";
+import { detectUploadType, UNSUPPORTED_UPLOAD_MESSAGE } from "@/lib/documents/upload-type";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const MIN_PDF_TEXT_CHARS = 40;
@@ -13,11 +14,6 @@ const requireFromApp = createRequire(`${process.cwd()}/package.json`);
 GlobalWorkerOptions.workerSrc = pathToFileURL(
   requireFromApp.resolve("pdfjs-dist/legacy/build/pdf.worker.mjs"),
 ).href;
-const MIME_BY_EXTENSION: Record<string, string[]> = {
-  pdf: ["application/pdf"],
-  docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
-  txt: ["text/plain"],
-};
 
 async function extractRequest(request: Request) {
   let formData: FormData;
@@ -33,14 +29,12 @@ async function extractRequest(request: Request) {
   if (file.size === 0) return NextResponse.json({ error: "The selected document is empty." }, { status: 400 });
   if (file.size > MAX_FILE_SIZE) return NextResponse.json({ error: "Documents must be 4 MB or smaller for reliable serverless upload." }, { status: 413 });
 
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  const expectedMimes = MIME_BY_EXTENSION[extension];
-  if (!expectedMimes || !expectedMimes.includes(file.type)) {
-    return NextResponse.json({ error: "Unsupported document type. Choose a PDF, DOCX, or TXT file with a matching file type." }, { status: 415 });
-  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  // Phones often label valid files "" or application/octet-stream; the content decides (upload-type.ts).
+  const extension = detectUploadType(file.name, file.type, bytes);
+  if (!extension) return NextResponse.json({ error: UNSUPPORTED_UPLOAD_MESSAGE }, { status: 415 });
 
   try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
     let paragraphs: string[] = [];
     let paragraphPages: Array<number | null> = [];
 

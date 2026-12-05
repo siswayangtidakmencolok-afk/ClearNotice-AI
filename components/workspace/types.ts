@@ -1,3 +1,4 @@
+import type { OpportunityFields } from "@/lib/analysis/opportunity-fields";
 const PROVIDER_LABELS: Record<string, string> = { ariaseta: "Ariaseta", gemini: "Google Gemini", groq: "Groq", cloudflare: "Cloudflare Workers AI", openrouter: "OpenRouter" };
 
 /** Display name for an analysis provider id. */
@@ -113,4 +114,9 @@ export type PrototypeAnalysis = {
   };
   /** The same topic stated with different values in different places; each value keeps its citation. */
   conflicts?: Array<{ topic: string; items: Array<{ findingId: string; label: string; detail: string; evidenceId: string }> }>;
+  /**
+   * The seven opportunity fields of the extraction prompt ({ value, evidence }), derived from the verified
+   * findings above (lib/analysis/opportunity-fields.ts). "Not specified." when the document does not state it.
+   */
+  opportunity?: OpportunityFields;
 };

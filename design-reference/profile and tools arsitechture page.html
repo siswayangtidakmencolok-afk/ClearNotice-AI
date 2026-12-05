@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#c6c6cd", "surface-container-lowest": "#ffffff", "tertiary": "#000000", "on-surface-variant": "#45464d", "surface-variant": "#e0e3e5", "outline": "#76777d", "secondary-container": "#316bf3", "inverse-surface": "#2d3133", "on-primary-fixed-variant": "#3f465c", "secondary": "#0051d5", "surface-container-low": "#f2f4f6", "tertiary-fixed-dim": "#68dba9", "primary-fixed": "#dae2fd", "on-tertiary": "#ffffff", "error": "#ba1a1a", "inverse-primary": "#bec6e0", "secondary-fixed": "#dbe1ff", "on-tertiary-fixed-variant": "#005137", "on-secondary-fixed": "#00174b", "on-secondary": "#ffffff", "on-error-container": "#93000a", "on-secondary-fixed-variant": "#003ea8", "error-container": "#ffdad6", "on-error": "#ffffff", "primary-container": "#131b2e", "inverse-on-surface": "#eff1f3", "on-tertiary-fixed": "#002114", "surface-container": "#eceef0", "on-primary-container": "#7c839b", "on-primary-fixed": "#131b2e", "secondary-fixed-dim": "#b4c5ff", "tertiary-container": "#002114", "on-surface": "#191c1e", "tertiary-fixed": "#85f8c4", "on-secondary-container": "#fefcff", "primary-fixed-dim": "#bec6e0", "on-primary": "#ffffff", "surface-container-highest": "#e0e3e5", "surface-bright": "#f7f9fb", "on-background": "#191c1e", "surface-dim": "#d8dadc", "primary": "#000000", "surface-container-high": "#e6e8ea", "surface-tint": "#565e74", "background": "#f7f9fb", "surface": "#f7f9fb", "on-tertiary-container": "#069669" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xs": "0.25rem", "space-lg": "1rem", "gutter-lg": "1rem", "space-xl": "1.5rem", "margin-lg": "1.5rem", "margin": "1rem", "space-md": "0.75rem", "gutter": "0.75rem", "space-sm": "0.375rem" }, "fontFamily": { "body-lg": [ "Inter" ], "body-md": [ "Inter" ], "headline-lg": [ "Inter" ], "label-md": [ "Inter" ], "headline-md": [ "Inter" ], "code-sm": [ "monospace" ], "label-sm": [ "Inter" ], "headline-sm": [ "Inter" ], "body-sm": [ "Inter" ], "headline-xl": [ "Inter" ] }, "fontSize": { "body-lg": [ "15px", { "lineHeight": "22px", "fontWeight": "400" } ], "body-md": [ "13px", { "lineHeight": "18px", "fontWeight": "400" } ], "headline-lg": [ "22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" } ], "label-md": [ "12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" } ], "headline-md": [ "18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "code-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "label-sm": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" } ], "headline-sm": [ "15px", { "lineHeight": "20px", "letterSpacing": "-0.005em", "fontWeight": "600" } ], "body-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "400" } ], "headline-xl": [ "30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-on-surface"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-gutter-lg flex items-center justify-between gap-space-lg"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm" data-path="workspace" href="#"><div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center"><div class="w-3 h-3 rounded-full bg-on-tertiary-container"></div></div><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">ClearNotice</span><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded bg-surface-container-high text-on-tertiary-container uppercase font-semibold">AI</span></div></a><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container-high text-on-surface font-label-md"><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="workspace" href="#">Workspace</a><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="analysis-brief" href="#">Analysis Brief</a><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="source-document" href="#">Source Document</a><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="evidence-ledger" href="#">Evidence Ledger</a><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="ai-assistant" href="#">AI Assistant (Navigator)</a><a class="px-space-md py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="document-library" href="#">Document Library</a><a aria-current="page" class="px-space-md py-1.5 rounded transition-colors bg-surface-container-high text-on-surface font-label-md" data-path="about" href="#">About</a></nav></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-sm px-space-md py-1 rounded bg-surface-container-low"><span class="w-2 h-2 rounded-full bg-on-tertiary-container"></span><span class="font-code-sm text-code-sm text-on-surface-variant">v2.4.1 Audit Node</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Sub-Header Institutional Metadata Strip -->
+<div class="w-full bg-surface-container-low px-gutter-lg py-2 flex flex-wrap items-center justify-between gap-y-2">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
+<span class="font-code-sm text-code-sm text-on-surface-variant font-semibold uppercase tracking-wider">Node Dossier / Doc-ID: CN-2025-DEV</span>
+</div>
+<span class="text-outline-variant font-code-sm">/</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">ClearNotice AI Intelligence Systems &amp; Technical Architect</span>
+</div>
+<div class="flex items-center gap-space-sm font-code-sm text-code-sm text-on-surface-variant">
+<span>Status: <strong class="text-on-tertiary-container">Authenticated Record</strong></span>
+<span>•</span>
+<span>Loc: Jakarta, ID (UTC+7)</span>
+</div>
+</div>
+<div class="w-full max-w-7xl mx-auto px-gutter-lg py-margin-lg space-y-16">
+<!-- ========================================== -->
+<!-- SECTION 1: PRODUCT INTRODUCTION & BRIEF    -->
+<!-- ========================================== -->
+<section class="relative bg-surface-container-lowest rounded-xl p-space-xl md:p-8 shadow-sm overflow-hidden">
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-tertiary-fixed/20 pointer-events-none blur-3xl"></div>
+<div class="relative z-10 max-w-3xl space-y-space-md">
+<div class="inline-flex items-center gap-2 px-space-md py-1 rounded bg-surface-container text-on-tertiary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+          Institutional Document Intelligence Workspace
+        </div>
+<div class="space-y-space-xs">
+<h1 class="font-headline-xl text-headline-xl text-primary tracking-tight">ClearNotice AI</h1>
+<p class="font-headline-md text-headline-md text-on-surface-variant font-normal">
+            Understand documents. Discover opportunities. Take action.
+          </p>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed max-w-2xl">
+          ClearNotice AI is an AI-powered document and announcement intelligence workspace. It empowers analysts, journalists, and legal researchers to rapidly ingest official releases, extract grounded evidentiary signals, and query knowledge corpuses with verifiable citation pathways.
+        </p>
+<div class="pt-space-sm flex flex-wrap items-center gap-space-sm">
+<span class="px-space-md py-1 rounded-lg bg-surface-container-low font-code-sm text-code-sm text-on-surface font-medium flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Zero Hallucination Protocol
+          </span>
+<span class="px-space-md py-1 rounded-lg bg-surface-container-low font-code-sm text-code-sm text-on-surface font-medium flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span> Grounded Tracing Pipeline
+          </span>
+<span class="px-space-md py-1 rounded-lg bg-surface-container-low font-code-sm text-code-sm text-on-surface font-medium flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Dual Multi-Pane Workbench
+          </span>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- SECTION 2: AI & WORKBENCH CAPABILITIES     -->
+<!-- ========================================== -->
+<section class="space-y-space-lg">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-xs">
+<div>
+<span class="font-code-sm text-code-sm text-on-tertiary-container uppercase tracking-widest font-semibold block">Architecture Overview</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">AI &amp; Analytical Capabilities</h2>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-md">
+          Six synchronized verification modules designed for granular scrutiny and cross-source evidentiary synthesis.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Capability Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">Announcement Analysis</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">SIG-EXTRACT // ANNC-01</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Analyze announcement text to systematically identify critical opportunities, eligibility parameters, requirements, statutory deadlines, and operational impact.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Automated Criteria Grid</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Capability Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">summarize</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">Text Summarization</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">SYNTH-ENG // SUM-02</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Condense multi-page technical briefs into dense, executive summaries while strictly safeguarding substantive nuance and statutory caveats.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Lossless Reduction</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Capability Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">Text Translation</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">LING-ALIGN // TRS-03</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Translate complex legal and institutional disclosures across target languages with rigorous preservation of domain-specific terminology and context.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Semantic Invariance</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Capability Card 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">ClearNotice Navigator</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">NAV-ORACLE // RAG-04</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Query uploaded dossiers and cross-reference shared knowledge bases. Responses formulate verbatim evidentiary proof and explicitly flag missing or ungrounded data.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Traceable QA Nodes</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Capability Card 5 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">Source Document</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">DOC-INSPECT // PRV-05</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Direct, untampered view into original manuscripts. Interactively inspect highlighted sections, forensic markers, and claim anchors in real-time.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Micro-Anchor Navigation</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+<!-- Capability Card 6 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="space-y-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[20px]">folder_copy</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-sm text-headline-sm text-primary">Document Library</h3>
+<span class="font-code-sm text-code-sm text-on-surface-variant">CORPUS-IDX // LIB-06</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Multi-document repository with full text search index, side-by-side comparative diffing tools, and vector embeddings for continuous interrogation.
+            </p>
+</div>
+<div class="mt-space-md pt-space-sm flex items-center justify-between text-on-tertiary-container font-label-sm text-label-sm">
+<span>Cross-Corpus Comparison</span>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- SECTION 3: HOW CLEARNOTICE WORKS          -->
+<!-- ========================================== -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl md:p-8 shadow-sm space-y-space-xl">
+<div class="space-y-1">
+<span class="font-code-sm text-code-sm text-on-tertiary-container uppercase tracking-widest font-semibold block">Execution Pipeline</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">How ClearNotice Operates</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">A 5-stage sequential verification flow from raw artifact to verified intelligence.</p>
+</div>
+<!-- 5-step Workflow Grid -->
+<div class="grid grid-cols-1 md:grid-cols-5 gap-space-md relative">
+<!-- Step 1 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between space-y-space-md relative">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm font-bold text-on-tertiary-container bg-surface-container-lowest px-2 py-0.5 rounded">01</span>
+<span class="material-symbols-outlined text-outline text-[18px]">upload_file</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Upload &amp; Ingest</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Provide PDFs, institutional memos, or public announcements into the node.</p>
+</div>
+<div class="font-code-sm text-[10px] text-outline uppercase tracking-wider">Payload Raw</div>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between space-y-space-md relative">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm font-bold text-on-tertiary-container bg-surface-container-lowest px-2 py-0.5 rounded">02</span>
+<span class="material-symbols-outlined text-outline text-[18px]">rule_folder</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Extract &amp; Structure</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deconstruct typography, structural hierarchy, and sanitize OCR outputs.</p>
+</div>
+<div class="font-code-sm text-[10px] text-outline uppercase tracking-wider">Normalized Matrix</div>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between space-y-space-md relative">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm font-bold text-on-tertiary-container bg-surface-container-lowest px-2 py-0.5 rounded">03</span>
+<span class="material-symbols-outlined text-outline text-[18px]">find_in_page</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Search &amp; Cluster</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Locate evidentiary fragments, clause relations, and entity graphs.</p>
+</div>
+<div class="font-code-sm text-[10px] text-outline uppercase tracking-wider">Vector Clustered</div>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between space-y-space-md relative">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm font-bold text-on-tertiary-container bg-surface-container-lowest px-2 py-0.5 rounded">04</span>
+<span class="material-symbols-outlined text-outline text-[18px]">neurology</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary">AI Reasoning</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Execute bounded reasoning and synthesize precise factual answers.</p>
+</div>
+<div class="font-code-sm text-[10px] text-outline uppercase tracking-wider">Strict RAG Gate</div>
+</div>
+<!-- Step 5 -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col justify-between space-y-space-md relative">
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-code-sm font-bold text-on-tertiary-container bg-surface-container-lowest px-2 py-0.5 rounded">05</span>
+<span class="material-symbols-outlined text-outline text-[18px]">fact_check</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Trace &amp; Verify</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Validate synthesized claims directly against marked source spans.</p>
+</div>
+<div class="font-code-sm text-[10px] text-outline uppercase tracking-wider">Zero-Divergence</div>
+</div>
+</div>
+<!-- Epistemic Guardrail Callout -->
+<div class="rounded-lg bg-surface-container p-space-md flex items-start gap-space-md">
+<span class="material-symbols-outlined text-secondary text-[22px] flex-shrink-0 mt-0.5">shield</span>
+<div class="space-y-0.5">
+<span class="font-label-md text-label-md text-primary font-semibold">Institutional Epistemic Guardrail</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            ClearNotice AI enforces a zero-fabrication mandate: all AI-generated assertions should always be authenticated against highlighted primary source passages before final editorial decision or publication.
+          </p>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- SECTION 4: DEVELOPER PROFILE (FROM SKETCH) -->
+<!-- Direct translation of reference notebook   -->
+<!-- ========================================== -->
+<section class="relative bg-surface-container-lowest rounded-xl p-space-xl md:p-12 shadow-sm space-y-space-xl overflow-hidden">
+<!-- Notebook Grid Texture Subtlety -->
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 16px 16px;"></div>
+<div class="relative z-10 max-w-2xl mx-auto flex flex-col items-center text-center space-y-space-md">
+<!-- Notebook Ledger Head Tag -->
+<div class="font-code-sm text-code-sm text-outline px-3 py-1 rounded bg-surface-container-low">
+          RECORD: ARCHITECT_PROFILE_SPEC // DIARY_SKETCH_REF: 01
+        </div>
+<!-- Name + Restrained Hand-drawn SVG Accent -->
+<div class="space-y-1">
+<h2 class="font-headline-xl text-[28px] md:text-[34px] font-bold text-primary tracking-tight">
+            Fhazwan Athar Ramadhan
+          </h2>
+<!-- Restrained Hand-Drawn Underline SVG from Sketch -->
+<div class="w-64 h-3 mx-auto flex items-center justify-center">
+<svg class="w-full text-secondary stroke-current" fill="none" stroke-linecap="round" stroke-width="2" viewbox="0 0 240 12">
+<path d="M4 8C48 3 132 2 236 7M20 10C80 7 170 8 220 10"></path>
+</svg>
+</div>
+</div>
+<!-- Profile Photo (Exact image path provided) -->
+<div class="relative group my-2">
+<div class="absolute -inset-1.5 rounded-full bg-tertiary-fixed opacity-40 blur-md group-hover:opacity-70 transition duration-300"></div>
+<img alt="Fhazwan Athar Ramadhan" class="relative w-36 h-36 rounded-full object-cover shadow-md mx-auto ring-4 ring-surface-container-lowest" data-alt="Editorial portrait of Fhazwan Athar Ramadhan, an Indonesian software engineer in his early twenties with sharp, thoughtful expression, wearing a minimalist dark navy crewneck sweater in an institutional studio setting with soft natural key light and clean neutral backdrop." onerror="this.onerror=null; this.src='placeholder';" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGIlZ-xMffigps8M9aXLmQa0PHmdS_rjORGmNYtVJnqI4oUIrLqSj58lXO4tUeTa1dpJCmUUfl7PgCDHx7aw4WYsor_oHHgCikCAZk8Tlw03E1Xhnbgi5Q_hmoDPHtm_TQIwHxfEF3nVl5AyGt9ItYaCyQMQfhpxr-xOgySArMKZ-L26xeBlRVsMeCipNMOGpnKHP2kGoyZTY733c4z5Fkr0iIC9RmUmhrRciWCzZd"/>
+<span class="absolute bottom-1 right-2 w-4 h-4 rounded-full bg-on-tertiary-container ring-2 ring-surface-container-lowest" title="System Online"></span>
+</div>
+<!-- Metadata Row (Age, Origin matching "age 18+" & "asal jakarta") -->
+<div class="flex flex-wrap items-center justify-center gap-space-sm pt-1">
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
+<span>Jakarta, Indonesia (Asal Jakarta)</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-outline">badge</span>
+<span>Age: 18+</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container font-label-md text-label-md text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-tertiary-container">verified</span>
+<span>Lead Builder</span>
+</div>
+</div>
+<!-- Skills & Role Badges (Notebook translation: Programmer, IT, Cloud, AI/ML, etc.) -->
+<div class="pt-space-sm space-y-2">
+<span class="font-code-sm text-code-sm text-outline uppercase tracking-wider block">Core Disciplines &amp; Domain Expertise</span>
+<div class="flex flex-wrap items-center justify-center gap-2 max-w-xl">
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              IT
+            </span>
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              Programmer
+            </span>
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              Software Engineer
+            </span>
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              Cloud Engineer
+            </span>
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              AI/ML Engineer
+            </span>
+<span class="px-3 py-1 rounded bg-surface-container-low text-primary font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+              Vibe Coder
+            </span>
+<span class="px-3 py-1 rounded bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold hover:bg-primary transition-colors">
+              Problem Solver
+            </span>
+</div>
+</div>
+</div>
+<!-- ========================================== -->
+<!-- SECTION 5: SOCIAL MEDIA ORBIT             -->
+<!-- Faithful rendition of the sketch's orbit   -->
+<!-- ========================================== -->
+<div class="relative pt-space-lg">
+<div class="text-center space-y-1 mb-8">
+<div class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant font-mono uppercase tracking-widest">
+<span class="material-symbols-outlined text-[14px]">hub</span>
+<span>My Social Media</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">Network topology arc across public communication nodes</p>
+</div>
+<!-- Social Semi-Orbit Container -->
+<div class="relative w-full max-w-xl mx-auto h-36 flex items-center justify-center">
+<!-- Subtle Arc Path Line (Visual Track from sketch) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none text-surface-container-high" fill="none" viewbox="0 0 500 140">
+<path d="M 40,110 Q 250,15 460,110" stroke="currentColor" stroke-dasharray="4 4" stroke-width="2"></path>
+</svg>
+<!-- 6 Arc Stationed Links -->
+<div class="relative w-full h-full flex items-center justify-between px-2 sm:px-6">
+<!-- Link 1: GitHub -->
+<a class="group relative flex flex-col items-center -translate-y-2 transform hover:-translate-y-4 transition-all duration-200" href="https://github.com" rel="noopener noreferrer" target="_blank" title="GitHub Repository">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center shadow-sm transition-colors text-primary">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
+</svg>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-primary">GitHub</span>
+</a>
+<!-- Link 2: LinkedIn -->
+<a class="group relative flex flex-col items-center -translate-y-8 transform hover:-translate-y-10 transition-all duration-200" href="https://linkedin.com" rel="noopener noreferrer" target="_blank" title="LinkedIn Profile">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-secondary group-hover:text-on-secondary flex items-center justify-center shadow-sm transition-colors text-primary">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path>
+</svg>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-secondary">LinkedIn</span>
+</a>
+<!-- Link 3: Instagram -->
+<a class="group relative flex flex-col items-center -translate-y-12 transform hover:-translate-y-14 transition-all duration-200" href="https://instagram.com" rel="noopener noreferrer" target="_blank" title="Instagram">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-primary-container group-hover:text-on-primary-container flex items-center justify-center shadow-sm transition-colors text-primary">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path>
+</svg>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-primary">Instagram</span>
+</a>
+<!-- Link 4: X / Twitter -->
+<a class="group relative flex flex-col items-center -translate-y-12 transform hover:-translate-y-14 transition-all duration-200" href="https://x.com" rel="noopener noreferrer" target="_blank" title="X (Twitter)">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center shadow-sm transition-colors text-primary">
+<svg class="w-4 h-4 fill-current" viewbox="0 0 24 24">
+<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+</svg>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-primary">X (Twitter)</span>
+</a>
+<!-- Link 5: Discord -->
+<a class="group relative flex flex-col items-center -translate-y-8 transform hover:-translate-y-10 transition-all duration-200" href="https://discord.com" rel="noopener noreferrer" target="_blank" title="Discord Community">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-secondary-container group-hover:text-on-secondary-container flex items-center justify-center shadow-sm transition-colors text-primary">
+<svg class="w-5 h-5 fill-current" viewbox="0 0 24 24">
+<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+</svg>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-secondary-container">Discord</span>
+</a>
+<!-- Link 6: Email / Direct Web -->
+<a class="group relative flex flex-col items-center -translate-y-2 transform hover:-translate-y-4 transition-all duration-200" href="mailto:dev@clearnotice.ai" title="Direct Inquiries">
+<div class="w-12 h-12 rounded-xl bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary flex items-center justify-center shadow-sm transition-colors text-primary">
+<span class="material-symbols-outlined text-[20px]">alternate_email</span>
+</div>
+<span class="mt-1.5 font-label-sm text-[10px] text-on-surface-variant font-mono group-hover:text-primary">Email</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- SECTION 6: PROJECT LINKS (WEB & APPS)      -->
+<!-- Notebook sketch translation: Scattered cards-->
+<!-- ========================================== -->
+<section class="space-y-space-lg">
+<div class="flex flex-col items-center text-center space-y-1">
+<span class="font-code-sm text-code-sm text-on-tertiary-container uppercase tracking-widest font-semibold">Projek Web &amp; Application</span>
+<h2 class="font-headline-lg text-headline-lg text-primary tracking-tight">Project Links</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg">
+          Selected web applications and institutional software systems engineered by Fhazwan.
+        </p>
+</div>
+<!-- Asymmetrical / Scattered Layout Inspired by the Notebook Drawing -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg pt-space-xs">
+<!-- Project 1: ClearNotice AI (Flagship Anchor) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between group md:col-span-2 lg:col-span-2">
+<!-- Draggable / Affordance handle inspired by notebook card sketches -->
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1.5 cursor-grab">
+<span class="material-symbols-outlined text-outline-variant text-[18px]">drag_indicator</span>
+<span class="font-code-sm text-code-sm font-semibold text-on-surface-variant">NODE // FLG-01</span>
+</div>
+<span class="px-2.5 py-0.5 rounded font-label-sm text-label-sm bg-surface-container text-on-tertiary-container font-mono font-medium flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-on-tertiary-container"></span>
+              Live Production
+            </span>
+</div>
+<div class="space-y-space-sm my-space-md">
+<div class="flex items-center gap-2">
+<h3 class="font-headline-md text-headline-md text-primary group-hover:text-secondary transition-colors">
+                ClearNotice AI
+              </h3>
+<span class="material-symbols-outlined text-[16px] text-outline">verified_user</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+              AI Document &amp; Announcement Intelligence Workspace. Ingests government notices and corporate briefs, producing verifiable trace trails with zero-hallucination evidentiary anchors.
+            </p>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">Next.js</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">FastAPI / Python</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">Vector Embeddings</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">TailwindCSS</span>
+</div>
+</div>
+<div class="pt-space-sm flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-outline">clearnotice.ai</span>
+<a class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-on-surface transition-colors shadow-sm" href="#">
+<span>Open Project (URL)</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Project 2: SMANU SmartNutrition -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between group">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1.5 cursor-grab">
+<span class="material-symbols-outlined text-outline-variant text-[18px]">drag_indicator</span>
+<span class="font-code-sm text-code-sm font-semibold text-on-surface-variant">NODE // NUTR-02</span>
+</div>
+<span class="px-2 py-0.5 rounded font-code-sm text-[11px] bg-surface-container text-outline font-mono">
+              Web App
+            </span>
+</div>
+<div class="space-y-space-sm my-space-md">
+<h3 class="font-headline-sm text-headline-sm text-primary group-hover:text-secondary transition-colors">
+              SMANU SmartNutrition
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Institutional nutrition and dietary optimization software providing dynamic meal intake calculations, macro tracking, and nutritional compliance dashboards.
+            </p>
+<div class="flex flex-wrap gap-1 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">TypeScript</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">Node.js</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">PostgreSQL</span>
+</div>
+</div>
+<div class="pt-space-sm flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-outline">smartnutrition.id</span>
+<a class="inline-flex items-center gap-1 px-space-md py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm transition-colors" href="#">
+<span>View URL</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Project 3: CircuLens -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between group">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1.5 cursor-grab">
+<span class="material-symbols-outlined text-outline-variant text-[18px]">drag_indicator</span>
+<span class="font-code-sm text-code-sm font-semibold text-on-surface-variant">NODE // ENV-03</span>
+</div>
+<span class="px-2 py-0.5 rounded font-code-sm text-[11px] bg-surface-container text-outline font-mono">
+              Computer Vision
+            </span>
+</div>
+<div class="space-y-space-sm my-space-md">
+<h3 class="font-headline-sm text-headline-sm text-primary group-hover:text-secondary transition-colors">
+              CircuLens
+            </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Visual circular economy and regulatory waste inspection tool. Employs lightweight edge models to verify material recyclability and compliance with urban statutes.
+            </p>
+<div class="flex flex-wrap gap-1 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">PyTorch</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">FastAPI</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[10px] text-on-surface">Docker</span>
+</div>
+</div>
+<div class="pt-space-sm flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-outline">circulens.org</span>
+<a class="inline-flex items-center gap-1 px-space-md py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm transition-colors" href="#">
+<span>View URL</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Project 4: Experimental Prototypes & Utilities -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all relative flex flex-col justify-between group md:col-span-2 lg:col-span-2">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1.5 cursor-grab">
+<span class="material-symbols-outlined text-outline-variant text-[18px]">drag_indicator</span>
+<span class="font-code-sm text-code-sm font-semibold text-on-surface-variant">NODE // EXP-04</span>
+</div>
+<span class="px-2.5 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-low text-on-surface-variant font-mono">
+              Research &amp; Utilities
+            </span>
+</div>
+<div class="space-y-space-sm my-space-md">
+<h3 class="font-headline-sm text-headline-sm text-primary group-hover:text-secondary transition-colors">
+              Experimental Web Utilities &amp; Infrastructure
+            </h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+              A curated suite of developer toolings including automated benchmark harnesses, high-concurrency microservice runners, and client-side forensic hash validators.
+            </p>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">Go / Golang</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">Rust</span>
+<span class="px-2 py-0.5 rounded bg-surface-container font-code-sm text-[11px] text-on-surface">WebAssembly</span>
+</div>
+</div>
+<div class="pt-space-sm flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-outline">github.com/fhazwan/experiments</span>
+<a class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded bg-surface-container hover:bg-surface-container-high text-primary font-label-md text-label-md transition-colors" href="#">
+<span>View Repositories</span>
+<span class="material-symbols-outlined text-[14px]">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================== -->
+<!-- SECTION 7: THANK YOU & SIGNATURE NOTEBOOK  -->
+<!-- Faithful recreation of the bottom notebook -->
+<!-- quote and hand-drawn signature             -->
+<!-- ========================================== -->
+<section class="relative bg-surface-container-lowest rounded-xl p-space-xl md:p-12 shadow-sm text-center space-y-space-lg overflow-hidden">
+<!-- Watermark Background -->
+<div class="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-surface-container pointer-events-none blur-2xl"></div>
+<div class="relative z-10 max-w-xl mx-auto space-y-space-md">
+<div class="w-12 h-12 rounded-full bg-surface-container-low text-on-tertiary-container flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined text-[24px]">terminal</span>
+</div>
+<div class="space-y-1">
+<h3 class="font-headline-lg text-headline-lg text-primary tracking-tight">
+            Thank you for exploring my work.
+          </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Built with curiosity, continuous learning, and a passion for solving problems through technology.
+          </p>
+</div>
+<!-- Notebook Footer aphorism translation from bottom of sketchbook -->
+<div class="py-space-md px-space-lg bg-surface-container-low rounded-lg inline-block text-left max-w-md">
+<p class="font-code-sm text-[11px] text-outline italic leading-relaxed text-center">
+            “Sifat anda dalam mengakhiri kehidupan akan menjadi sifat anda dalam memulai kekekalan”
+          </p>
+</div>
+<!-- Stylized Signature Section matching bottom right of notebook sketch -->
+<div class="pt-space-md flex flex-col items-center justify-center">
+<div class="w-48 h-16 flex items-center justify-center relative">
+<!-- Hand-drawn vector signature replica -->
+<svg class="w-full h-full text-primary stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 180 60">
+<!-- Stylized "Fhazwan" signature strokes -->
+<path d="M 25,45 L 35,10 L 45,50 L 50,15 L 55,42 L 65,18 L 75,38 L 85,25 L 95,45 M 20,28 L 50,22 M 10,35 Q 55,2 105,32 Q 130,48 160,25"></path>
+<path d="M 40,32 L 155,30" stroke-dasharray="3 2" stroke-width="1.2"></path>
+</svg>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary tracking-wider uppercase font-semibold text-center mt-1">
+            Fhazwan
+          </span>
+<span class="font-code-sm text-[11px] text-outline font-mono">
+            Fhazwan Athar Ramadhan • Software Architect
+          </span>
+</div>
+</div>
+</section>
+</div>
+</div></main><footer class="w-full bg-surface-container-low py-space-xl mt-margin-lg"><div class="w-full px-gutter-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-surface">ClearNotice AI</span><span class="font-body-sm text-body-sm text-on-surface-variant">— Forensic &amp; Editorial Verification Engine</span></div><div class="font-label-sm text-label-sm text-on-surface-variant">© 2025 ClearNotice Intelligence Systems. All rights reserved.</div></div></footer></body></html>

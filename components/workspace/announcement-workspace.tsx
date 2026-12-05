@@ -97,7 +97,10 @@ export function AnnouncementWorkspace() {
 
   return (
     <WorkspaceShell>
-      <div className="flex flex-col h-[calc(100vh-6.5rem)] min-h-[700px] bg-white border border-slate-300 rounded-xl overflow-hidden shadow-xs">
+      {/* While the ingest panel is shown, phones get a frame that grows with its content (the page scrolls,
+          no nested scroll areas around the text area). overflow-clip, not hidden: it clips the corners without
+          becoming a scroll container, so the sticky progress card stays on screen. Desktop is unchanged. */}
+      <div className={`flex flex-col ${!analysis || !source.trim() ? "overflow-clip lg:overflow-hidden lg:h-[calc(100vh-6.5rem)] lg:min-h-[700px]" : "overflow-hidden h-[calc(100vh-6.5rem)] min-h-[700px]"} bg-white border border-slate-300 rounded-xl shadow-xs`}>
         {/* ========================================================================= */}
         {/* 1. TOP INVESTIGATION TOOLSTRIP                                            */}
         {/* ========================================================================= */}
@@ -141,7 +144,7 @@ export function AnnouncementWorkspace() {
                 if (!analysis && source.trim() && !window.confirm("Discard the current announcement text and start a new notice?")) return;
                 startNewInvestigation();
               }}
-              className="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
+              className="min-h-11 px-3 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium text-[11px] flex items-center gap-1 transition-colors cursor-pointer sm:min-h-0 sm:px-2.5"
             >
               <span>+ New Notice</span>
             </button>
@@ -151,7 +154,7 @@ export function AnnouncementWorkspace() {
         {/* ========================================================================= */}
         {/* 2. MAIN WORKSPACE VIEWPORT                                                */}
         {/* ========================================================================= */}
-        <div className="flex-1 flex overflow-hidden relative">
+        <div className={`flex-1 flex relative ${!analysis || !source.trim() ? "overflow-clip lg:overflow-hidden" : "overflow-hidden"}`}>
           {/* STATE: PROCESSING PIPELINE (real stages and part counts) */}
           {isLoading && <AnalysisProgressPanel />}
 

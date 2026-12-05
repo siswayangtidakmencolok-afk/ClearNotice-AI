@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { createGeminiClient } from "@/lib/ai/gemini-client";
 import * as Sentry from "@sentry/nextjs";
 import { getGeminiModelId } from "@/lib/gemini";
 import type { Deadline } from "@/lib/ai/request-deadline";
@@ -74,9 +74,9 @@ export async function generateGeminiChat(
   requestId: string,
   options: { deadline?: Deadline; reserveMs?: number } = {},
 ): Promise<GeminiChatResult> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-
-  if (!apiKey) {
+  // Gemini Developer API (GEMINI_API_KEY) or Vertex AI (ADC); see lib/ai/gemini-client.ts.
+  const client = createGeminiClient();
+  if (!client) {
     throw new Error("Gemini is not configured on the server.");
   }
 
@@ -86,7 +86,6 @@ export async function generateGeminiChat(
   // gemini-3.5-flash-lite answered in ~2 s.
   const fallbackModelId = process.env.GEMINI_FALLBACK_MODEL?.trim() || undefined;
   let modelId = primaryModelId;
-  const client = new GoogleGenAI({ apiKey });
   const startedAt = performance.now();
 
   const contents = [

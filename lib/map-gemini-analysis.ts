@@ -3,6 +3,7 @@ import type { GeminiAnalysis } from "./analysis-schema";
 import type { AIProviderId } from "./ai/types";
 import { buildSourceIndex, locateQuote, locateValue, normalizeForMatch, type LocatedSpan } from "./evidence/quote-locator";
 import { evaluateClaim } from "./evidence/claim-checks";
+import { opportunityFields } from "./analysis/opportunity-fields";
 
 /** Whitespace, typographic quotes, and dash variants differ between PDF text and model output. */
 export { normalizeForMatch };
@@ -277,5 +278,6 @@ export function mapGeminiAnalysis(
   const modelUnknownLabels = new Set(result.unknowns.map((item) => labelKey(item.label)));
   mapped.unknowns = unknowns.filter((item) => !modelUnknownLabels.has(labelKey(item.label))
     || !COVERED_TOPICS.some((topic) => topic.pattern.test(item.label) && topic.covered(mapped)));
+  mapped.opportunity = opportunityFields(mapped, source);
   return mapped;
 }
