@@ -82,26 +82,32 @@ export function AnnouncementProvider({ children }: { children: ReactNode }) {
   };
 
   // Restore investigation from localStorage on initial mount
+
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // Saved empty values are restored too: pasted text without an analysis must come back as
-        // pasted text, not behind the demo analysis that is the initial state.
-        if (typeof parsed.source === "string") setSource(parsed.source);
-        if (Array.isArray(parsed.paragraphPages)) setParagraphPages(parsed.paragraphPages);
-        if ("uploadedFile" in parsed) setUploadedFile(parsed.uploadedFile ?? null);
-        if (typeof parsed.isDemo === "boolean") setIsDemo(parsed.isDemo);
-        if ("analysis" in parsed) setAnalysis(parsed.analysis ?? null);
-        if (typeof parsed.isEditing === "boolean") setIsEditing(parsed.isEditing);
+    const restoreTimer = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          // Restore empty values too, so an empty investigation stays empty.
+          if (typeof parsed.source === "string") setSource(parsed.source);
+          if (Array.isArray(parsed.paragraphPages)) setParagraphPages(parsed.paragraphPages);
+          if ("uploadedFile" in parsed) setUploadedFile(parsed.uploadedFile ?? null);
+          if (typeof parsed.isDemo === "boolean") setIsDemo(parsed.isDemo);
+          if ("analysis" in parsed) setAnalysis(parsed.analysis ?? null);
+          if (typeof parsed.isEditing === "boolean") setIsEditing(parsed.isEditing);
+        }
+      } catch {
+        // Local storage not available or invalid
+      } finally {
+        setIsHydrated(true);
       }
-    } catch {
-      // Local storage not available or invalid
-    } finally {
-      setIsHydrated(true);
-    }
+    }, 0);
+
+    return () => window.clearTimeout(restoreTimer);
   }, []);
+
+
 
   // Save investigation to localStorage
   useEffect(() => {

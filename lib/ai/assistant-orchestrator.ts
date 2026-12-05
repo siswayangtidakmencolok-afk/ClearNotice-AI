@@ -12,6 +12,7 @@ import { quotaBlock, recordQuotaExhausted } from "@/lib/ai/provider-quota";
 import { AIProviderError, type AIProviderId } from "@/lib/ai/types";
 import { groundedAnswerPrompt, parseGroundedAnswer } from "@/lib/ai/document-intelligence";
 import type { DocumentChunk } from "@/lib/documents/types";
+import { isGeminiConfigured } from "@/lib/ai/gemini-client";
 
 /**
  * AI Assistant provider chain. Uses the same order as announcement analysis (AI_PROVIDER_ORDER,
@@ -78,7 +79,7 @@ function usableSlots(input: ChatInput, providers: AssistantProviders): Slot[] {
   for (const id of input.order?.length ? input.order : getProviderOrder()) {
     if (quotaBlock(id) || persistentFailure(id)) continue;
     if (id === "gemini") {
-      if (!injected && !process.env.GEMINI_API_KEY?.trim()) continue;
+      if (!injected && !isGeminiConfigured()) continue;
       slots.push({
         id,
         run: async (_timeoutFor, reserveMs) => {

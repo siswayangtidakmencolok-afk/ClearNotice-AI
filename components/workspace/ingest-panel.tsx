@@ -17,7 +17,8 @@ import {
 import { useAnnouncement } from "./announcement-provider";
 import { documentParagraphs, MAX_SOURCE_CHARS, planParts, PART_TARGET_CHARS } from "@/lib/analysis/chunk-plan";
 
-const ACCEPTED = ".pdf,.docx,.txt";
+// Extensions and MIME types: mobile pickers filter by MIME type, desktop pickers by extension.
+const ACCEPTED = ".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain";
 const number = (value: number) => value.toLocaleString("en-US");
 
 type StepState = "todo" | "active" | "done" | "skipped" | "error";
@@ -37,6 +38,7 @@ const STEP_STYLE: Record<StepState, string> = {
 export function IngestPanel() {
   const { source, paragraphPages, uploadedFile, isLoading, isExtracting, error, changeSource, prepareBrief, uploadDocument, loadCanonicalDemo, startNewInvestigation } = useAnnouncement();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [lastUpload, setLastUpload] = useState<string | null>(null);
 
@@ -51,6 +53,11 @@ export function IngestPanel() {
   const validation = overLimit
     ? `The text is ${number(length - MAX_SOURCE_CHARS)} characters over the ${number(MAX_SOURCE_CHARS)}-character limit. Remove some text before running the analysis; nothing is cut automatically.`
     : null;
+
+  // On a phone the error box can be above the visible area (the user tapped a button further down).
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   // Pasted or extracted text is kept in local storage by the provider; leaving during an analysis asks first.
   useEffect(() => {
@@ -85,7 +92,8 @@ export function IngestPanel() {
       : trimmed ? "Not needed for pasted text" : "Waiting for a file";
 
   return (
-    <div className="w-full h-full overflow-y-auto bg-[#f7f9fb] p-4 sm:p-6 lg:p-8">
+    // Phones: the page scrolls (no inner scroll area around the text area); desktop keeps the fixed frame.
+    <div className="w-full bg-[#f7f9fb] p-4 sm:p-6 lg:h-full lg:overflow-y-auto lg:p-8">
       <div className="mx-auto w-full max-w-5xl space-y-5">
         <header className="space-y-2">
           <h2 className="font-serif font-bold text-2xl sm:text-3xl text-slate-900">Ingest New Announcement Corpus</h2>
@@ -147,7 +155,7 @@ export function IngestPanel() {
             aria-invalid={overLimit}
             spellCheck={false}
             placeholder="Paste the full announcement, guideline or circular here, or drop a PDF, DOCX or TXT file on this box..."
-            className="block w-full min-h-[50vh] sm:min-h-[56vh] resize-y rounded-b-xl p-4 font-mono text-[13px] leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-inset focus:ring-blue-600"
+            className="block w-full min-h-[50vh] sm:min-h-[56vh] resize-y rounded-b-xl p-4 font-mono text-base sm:text-[13px] leading-relaxed text-slate-800 outline-none focus:ring-2 focus:ring-inset focus:ring-blue-600"
           />
 
           {dragging && (
@@ -164,7 +172,7 @@ export function IngestPanel() {
             </p>
           )}
           {error && (
-            <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
+            <div ref={errorRef} role="alert" className="flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
               <AlertTriangle size={15} className="mt-0.5 shrink-0 text-rose-600" aria-hidden />
               <div>
                 <p className="font-semibold">The analysis could not be completed</p>
@@ -183,13 +191,15 @@ export function IngestPanel() {
         {/* Upload → Extract → Run Analysis */}
         <ol className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-stretch" aria-label="Analysis steps">
           <li className={`rounded-lg border p-3 ${STEP_STYLE[uploadState]}`}>
-            <input ref={fileInputRef} type="file" accept={ACCEPTED} onChange={onFile} className="hidden" />
+            {/* Visually hidden rather than display:none: some mobile browsers and in-app web views ignore a
+                programmatic click on an input that is not rendered. The visible button opens it. */}
+            <input ref={fileInputRef} type="file" accept={ACCEPTED} onChange={onFile} className="sr-only" tabIndex={-1} aria-hidden="true" />
             <span className="block font-mono text-[10px] uppercase tracking-wider opacity-80">Step 1 · optional</span>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isExtracting || isLoading}
-              className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
+              className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs sm:min-h-0 font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60 cursor-pointer"
             >
               <Upload size={14} aria-hidden /> {uploadedFile ? "Upload another file" : "Upload document"}
             </button>
@@ -211,7 +221,7 @@ export function IngestPanel() {
               type="button"
               onClick={() => void prepareBrief()}
               disabled={!trimmed || isLoading || isExtracting || overLimit}
-              className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 disabled:bg-slate-300 cursor-pointer"
+              className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-xs sm:min-h-0 font-semibold text-white shadow-xs hover:bg-blue-700 disabled:bg-slate-300 cursor-pointer"
             >
               {isLoading ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Play size={14} aria-hidden />}
               {isLoading ? "Analysing..." : "Run analysis"}
@@ -252,8 +262,9 @@ export function AnalysisProgressPanel() {
         { label: "Mapping evidence", state: stage === "merging" ? "active" : "todo" },
       ];
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/95 p-6 backdrop-blur-xs" role="status" aria-live="polite">
-      <div className="w-full max-w-lg space-y-5 rounded-xl border border-slate-300 bg-white p-6 shadow-lg sm:p-8">
+    <div className="absolute inset-0 z-20 flex items-start justify-center bg-white/95 p-6 backdrop-blur-xs lg:items-center" role="status" aria-live="polite">
+      {/* Sticky on phones: the panel behind can be taller than the screen, so the card stays in view. */}
+      <div className="sticky top-20 w-full max-w-lg space-y-5 rounded-xl border border-slate-300 bg-white p-6 shadow-lg sm:p-8">
         <div className="flex items-center gap-3">
           <Loader2 size={22} className="animate-spin text-blue-700" aria-hidden />
           <h2 className="font-serif text-xl font-bold text-slate-900">Analysing the announcement</h2>

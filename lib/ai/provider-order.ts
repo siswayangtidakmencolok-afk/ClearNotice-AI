@@ -1,4 +1,5 @@
 import type { AIErrorCategory, AIProviderId } from "./types.ts";
+import { isGeminiConfigured } from "./gemini-client.ts";
 
 /**
  * One provider order for both announcement analysis and the AI Assistant.
@@ -40,7 +41,7 @@ export function isProviderConfigured(id: AIProviderId, env: Record<string, strin
   const present = (value: string | undefined) => Boolean(value?.trim());
   switch (id) {
     case "ariaseta": return present(env.ARIASETA_API_KEY);
-    case "gemini": return present(env.GEMINI_API_KEY);
+    case "gemini": return isGeminiConfigured(env);
     case "groq": return present(env.GROQ_API_KEY);
     case "cloudflare": return present(env.CLOUDFLARE_API_TOKEN) && present(env.CLOUDFLARE_ACCOUNT_ID);
     case "openrouter": return present(env.OPENROUTER_API_KEY);

@@ -95,6 +95,7 @@ Now every text, pasted or uploaded, short or long, uses the parts pipeline above
 | `ARIASETA_MODEL` | No | Defaults to `qwen3.7-plus`. |
 | `GEMINI_API_KEY` | For Gemini | Server-only secret. |
 | `GEMINI_MODEL` | No | Defaults to `gemini-3.8-flash`. |
+| `GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` | No | Run the `gemini` provider (analysis and chat) on Vertex AI with Application Default Credentials instead of `GEMINI_API_KEY` (`lib/ai/gemini-client.ts`). Vertex AI is used when the first is `true` and a project is set; location defaults to `global`. Same SDK, models, prompt, response schema and result handling. Embeddings and Astra search still use `GEMINI_API_KEY`. |
 | `OPENROUTER_API_KEY` | For the fallback and document Q&A | Server-only secret. |
 | `OPENROUTER_MODEL` | No — leave unset | Default: `baidu/ernie-5.5-flash-preview:free` (`particle-ai/particle-1:free` was removed from OpenRouter on 2026-12-02). If set, it **replaces** the default: up to 3 comma-separated IDs ending in `:free`. Do not use `openrouter/free`: it routes to random free models, some of which took 43–62 s or spent the entire token budget on reasoning. |
 | `COHERE_API_KEY`, `COHERE_RERANK_MODEL`, `COHERE_MIN_RELEVANCE_SCORE` | No | Reranking for document Q&A. |
