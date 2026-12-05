@@ -11,7 +11,7 @@ import { resetPersistentFailures } from "../lib/ai/provider-order.ts";
 import { resetQuotaBlocks } from "../lib/ai/provider-quota.ts";
 import { AIProviderError } from "../lib/ai/types.ts";
 
-const LONG = readFileSync(new URL("./fixtures/documents/panduan-hibah-talenta-digital-27k.txt", import.meta.url), "utf8");
+const LONG = readFileSync(new URL("./fixtures/documents/panduan-hibah-talenta-digital-27k.txt", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const SECRET = "groq-secret-placeholder-413";
 const ENV_KEYS = ["ARIASETA_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "AI_PROVIDER_ORDER", "ANALYSIS_DEADLINE_MS", "GROQ_MAX_REQUEST_TOKENS"];
 async function withEnv(env, run) {

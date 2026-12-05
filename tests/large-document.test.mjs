@@ -13,7 +13,7 @@ import { geminiAnalysisSchema } from "../lib/analysis-schema.ts";
 for (const key of ["ARIASETA_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "LANGFLOW_API_KEY", "SENTRY_DSN", "NEXT_PUBLIC_SENTRY_DSN"]) delete process.env[key];
 const { POST: mergeRoute } = await import("../app/api/analyze/merge/route.ts");
 
-const LONG = readFileSync(new URL("./fixtures/documents/panduan-hibah-talenta-digital-27k.txt", import.meta.url), "utf8");
+const LONG = readFileSync(new URL("./fixtures/documents/panduan-hibah-talenta-digital-27k.txt", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const norm = (text) => text.replace(/\s+/g, " ").trim();
 
 // ---------------------------------------------------------------------------------------------
