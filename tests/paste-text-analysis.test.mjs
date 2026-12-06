@@ -197,7 +197,8 @@ test("document provider order: every configured provider of the order, unless DO
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,groq", GROQ_API_KEY: "k" }), ["groq"]);
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,groq", ARIASETA_API_KEY: "k", GROQ_API_KEY: "k" }), ["ariaseta", "groq"], "both configured: the second is the fallback");
   assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "groq, gemini", GROQ_API_KEY: "k" }), ["groq", "gemini"], "an explicit list is honoured as given");
-  assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", GROQ_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "gemini" }), ["gemini"], "an explicit single provider means no fallback");
+  assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", GROQ_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "gemini" }), ["gemini", "groq"], "a listed provider is preferred; the other configured providers are its fallbacks");
+  assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", GROQ_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "gemini", DOCUMENT_PROVIDER_FALLBACK: "off" }), ["gemini"], "DOCUMENT_PROVIDER_FALLBACK=off means no fallback");
 });
 
 test("a provider counts as configured only with the credentials its client needs", () => {
