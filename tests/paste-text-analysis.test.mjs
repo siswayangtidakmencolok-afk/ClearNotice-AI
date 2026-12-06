@@ -190,14 +190,14 @@ test("the part route does not analyse a pasted text without consent", async () =
 
 // ---------------------------------------------------------------------------------------------
 // The document provider is the one that can actually run, and never a chain.
-test("document provider order: the first configured provider of the order, never widened to a chain", () => {
+test("document provider order: every configured provider of the order, unless DOCUMENT_PROVIDER_ORDER says otherwise", () => {
   assert.deepEqual(getDocumentProviderOrder({}), ["ariaseta"], "nothing configured: the documented default");
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "gemini,groq" }), ["gemini"]);
   assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k" }), ["gemini"], "Ariaseta not configured: pasted text goes to the configured provider");
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,groq", GROQ_API_KEY: "k" }), ["groq"]);
-  assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,groq", ARIASETA_API_KEY: "k", GROQ_API_KEY: "k" }), ["ariaseta"]);
+  assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,groq", ARIASETA_API_KEY: "k", GROQ_API_KEY: "k" }), ["ariaseta", "groq"], "both configured: the second is the fallback");
   assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "groq, gemini", GROQ_API_KEY: "k" }), ["groq", "gemini"], "an explicit list is honoured as given");
-  assert.equal(getDocumentProviderOrder({ GEMINI_API_KEY: "k" }).length, 1, "document text still goes to exactly one provider by default");
+  assert.deepEqual(getDocumentProviderOrder({ GEMINI_API_KEY: "k", GROQ_API_KEY: "k", DOCUMENT_PROVIDER_ORDER: "gemini" }), ["gemini"], "an explicit single provider means no fallback");
 });
 
 test("a provider counts as configured only with the credentials its client needs", () => {
