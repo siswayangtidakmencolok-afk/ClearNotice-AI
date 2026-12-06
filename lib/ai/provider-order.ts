@@ -50,20 +50,21 @@ export function isProviderConfigured(id: AIProviderId, env: Record<string, strin
 }
 
 /**
- * Providers that may receive document text: analysis parts and the merge summary (which is built
- * from facts extracted from the document). Document text is never handed to a fallback provider
- * automatically. By default the first provider of AI_PROVIDER_ORDER that is actually configured is
- * used — still exactly one provider, so pasted text is never silently re-sent elsewhere, but a
- * deployment that configures only Gemini/Groq/Cloudflare/OpenRouter can still analyse documents
- * instead of failing on an unconfigured primary. A deployment that accepts fallback for documents
- * lists the providers explicitly in DOCUMENT_PROVIDER_ORDER, e.g. "ariaseta,gemini".
+ * Providers that may receive document text (analysis parts and the merge summary), in order:
+ * 1. DOCUMENT_PROVIDER_ORDER, when set: the preferred providers, tried first, in that order;
+ * 2. then every other configured provider of AI_PROVIDER_ORDER, as fallbacks, so a part whose preferred
+ *    provider fails (for example Vertex AI HTTP 403 / billing disabled, then its cooldown) is analysed by
+ *    the next configured provider instead of failing.
+ * DOCUMENT_PROVIDER_FALLBACK=off keeps document text on the listed providers only (no fallback).
  */
 export function getDocumentProviderOrder(env: Record<string, string | undefined> = process.env): AIProviderId[] {
   const raw = env.DOCUMENT_PROVIDER_ORDER?.trim();
-  const explicit = raw ? parseOrder(raw) : [];
-  if (explicit.length) return explicit;
+  const preferred = raw ? parseOrder(raw) : [];
   const order = getProviderOrder(env);
-  return [order.find((id) => isProviderConfigured(id, env)) ?? order[0]];
+  const configured = order.filter((id) => isProviderConfigured(id, env));
+  if (preferred.length && /^(off|false|0|no)$/i.test(env.DOCUMENT_PROVIDER_FALLBACK?.trim() ?? "")) return preferred;
+  const combined = [...preferred, ...configured.filter((id) => !preferred.includes(id))];
+  return combined.length ? combined : [order[0]];
 }
 
 /**

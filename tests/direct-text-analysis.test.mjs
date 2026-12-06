@@ -130,7 +130,7 @@ const CONFIGURED = {
 const providerDown = () => json(503, { error: { message: "upstream unavailable" } });
 
 // ---------------------------------------------------------------------------------------------
-test("document provider order: only the primary provider unless DOCUMENT_PROVIDER_ORDER lists more", () => {
+test("document provider order: configured providers by default; DOCUMENT_PROVIDER_ORDER is used as written", () => {
   assert.deepEqual(getDocumentProviderOrder({}), ["ariaseta"]);
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "gemini,groq" }), ["gemini"]);
   assert.deepEqual(getDocumentProviderOrder({ AI_PROVIDER_ORDER: "ariaseta,gemini", DOCUMENT_PROVIDER_ORDER: "ariaseta, groq" }), ["ariaseta", "groq"]);
@@ -319,8 +319,8 @@ test("a long pasted text still uses the planner: one request per part, each well
   assert.equal(analysis.coverage.parts, planned.length);
 });
 
-test("part route: a pasted text goes only to the primary provider; when it fails there is no silent fallback", async () => {
-  await withEnv(CONFIGURED, () => withProviderHttp(providerDown, async (requests) => {
+test("part route: with DOCUMENT_PROVIDER_ORDER set to one provider, a failure is not sent elsewhere", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
     const response = await partRoute(post("/api/analyze/part", { text: PASTED, index: 1, total: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, consentToAI: true, runId: "run-test-0004" }));
     assert.ok(response.status >= 500, `HTTP ${response.status}`);
     assert.match(response.headers.get("content-type") ?? "", /application\/json/);
@@ -357,8 +357,8 @@ test("an explicit DOCUMENT_PROVIDER_ORDER is the only way document text reaches 
   }));
 });
 
-test("/api/analyze (kept for API clients) also sends the text only to the primary provider", async () => {
-  await withEnv(CONFIGURED, () => withProviderHttp(providerDown, async (requests) => {
+test("/api/analyze (kept for API clients) also respects a single-provider DOCUMENT_PROVIDER_ORDER", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
     const response = await analyzeRoute(post("/api/analyze", { source: PASTED, paragraphPages: [], consentToAI: true, consentToOpenRouter: true }));
     assert.ok(response.status >= 500);
     assert.equal(requests.length, 1, requests.join(", "));
@@ -366,8 +366,8 @@ test("/api/analyze (kept for API clients) also sends the text only to the primar
   }));
 });
 
-test("merge: a one-part text makes no AI call; a multi-part summary uses only the document provider", async () => {
-  await withEnv(CONFIGURED, () => withProviderHttp(providerDown, async (requests) => {
+test("merge: a one-part text makes no AI call; a multi-part summary uses only the document providers", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
     const single = await mergeRoute(post("/api/analyze/merge", { consentToAI: true, source: PASTED, paragraphPages: [], parts: [{ index: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, ok: true, provider: "ariaseta", modelId: "qwen3.7-plus", analysis: modelAnswer(PASTED) }] }));
     assert.equal(single.status, 200);
     assert.equal(requests.length, 0, "no summary call for a whole-document part");
