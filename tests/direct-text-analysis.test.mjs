@@ -319,8 +319,8 @@ test("a long pasted text still uses the planner: one request per part, each well
   assert.equal(analysis.coverage.parts, planned.length);
 });
 
-test("part route: with DOCUMENT_PROVIDER_ORDER set to one provider, a failure is not sent elsewhere", async () => {
-  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
+test("part route: with one listed provider and DOCUMENT_PROVIDER_FALLBACK=off, a failure is not sent elsewhere", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta", DOCUMENT_PROVIDER_FALLBACK: "off" }, () => withProviderHttp(providerDown, async (requests) => {
     const response = await partRoute(post("/api/analyze/part", { text: PASTED, index: 1, total: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, consentToAI: true, runId: "run-test-0004" }));
     assert.ok(response.status >= 500, `HTTP ${response.status}`);
     assert.match(response.headers.get("content-type") ?? "", /application\/json/);
@@ -348,8 +348,8 @@ test("part route: the provider receives the pasted text exactly, with no part he
   assert.equal(sent.messages.at(-1).content, PASTED, "the same input the single request used to send");
 });
 
-test("an explicit DOCUMENT_PROVIDER_ORDER is the only way document text reaches a second provider", async () => {
-  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta,groq" }, () => withProviderHttp(providerDown, async (requests) => {
+test("with DOCUMENT_PROVIDER_FALLBACK=off, document text reaches only the providers DOCUMENT_PROVIDER_ORDER lists, in order", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta,groq", DOCUMENT_PROVIDER_FALLBACK: "off" }, () => withProviderHttp(providerDown, async (requests) => {
     await partRoute(post("/api/analyze/part", { text: PASTED, index: 1, total: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, consentToAI: true }));
     assert.equal(requests.length, 2, requests.join(", "));
     assert.ok(requests[0].startsWith("https://ariaseta.invalid/"));
@@ -357,8 +357,16 @@ test("an explicit DOCUMENT_PROVIDER_ORDER is the only way document text reaches 
   }));
 });
 
-test("/api/analyze (kept for API clients) also respects a single-provider DOCUMENT_PROVIDER_ORDER", async () => {
+test("without DOCUMENT_PROVIDER_FALLBACK=off, a failing listed provider falls back to the other configured providers", async () => {
   await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
+    await partRoute(post("/api/analyze/part", { text: PASTED, index: 1, total: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, consentToAI: true }));
+    assert.ok(requests[0].startsWith("https://ariaseta.invalid/"), "the listed provider is tried first");
+    assert.ok(requests.length > 1 && requests.slice(1).every((url) => !url.startsWith("https://ariaseta.invalid/")), requests.join(", "));
+  }));
+});
+
+test("/api/analyze (kept for API clients) also respects DOCUMENT_PROVIDER_FALLBACK=off", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta", DOCUMENT_PROVIDER_FALLBACK: "off" }, () => withProviderHttp(providerDown, async (requests) => {
     const response = await analyzeRoute(post("/api/analyze", { source: PASTED, paragraphPages: [], consentToAI: true, consentToOpenRouter: true }));
     assert.ok(response.status >= 500);
     assert.equal(requests.length, 1, requests.join(", "));
@@ -366,8 +374,8 @@ test("/api/analyze (kept for API clients) also respects a single-provider DOCUME
   }));
 });
 
-test("merge: a one-part text makes no AI call; a multi-part summary uses only the document providers", async () => {
-  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta" }, () => withProviderHttp(providerDown, async (requests) => {
+test("merge: a one-part text makes no AI call; with fallback off, a multi-part summary uses only the listed document provider", async () => {
+  await withEnv({ ...CONFIGURED, DOCUMENT_PROVIDER_ORDER: "ariaseta", DOCUMENT_PROVIDER_FALLBACK: "off" }, () => withProviderHttp(providerDown, async (requests) => {
     const single = await mergeRoute(post("/api/analyze/merge", { consentToAI: true, source: PASTED, paragraphPages: [], parts: [{ index: 1, firstParagraph: 1, lastParagraph: PARAGRAPHS, ok: true, provider: "ariaseta", modelId: "qwen3.7-plus", analysis: modelAnswer(PASTED) }] }));
     assert.equal(single.status, 200);
     assert.equal(requests.length, 0, "no summary call for a whole-document part");

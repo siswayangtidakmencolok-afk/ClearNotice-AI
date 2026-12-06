@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { CalendarDays, Clock, FileText, MessageSquare, Trash2, ChevronRight, Bot, User } from "lucide-react";
+import { decodeBasis, documentConversationFrom } from "@/lib/history/document-conversation";
 
 export type AnalysisEntry = {
   id: string; title: string; summary: string; category: string; provider: string;
@@ -11,7 +13,7 @@ export type ConversationEntry = { id: string; title: string; messageCount: numbe
 export type ActivityEntry = { id: string; activityType: string; title: string; detail: string; referenceId: string | null; createdAt: string };
 export type AnalysisDetail = AnalysisEntry & { sourceText: string; analysisJson: Record<string, unknown>; paragraphPages: Array<number | null> };
 export type ConversationDetail = ConversationEntry & {
-  messages: Array<{ id: string; role: "user" | "assistant"; content: string; sequence: number; provider: string; modelId: string; mode: string; durationMs: number | null; createdAt: string }>;
+  messages: Array<{ id: string; role: "user" | "assistant"; content: string; sequence: number; provider: string; modelId: string; mode: string; basis?: string[]; durationMs: number | null; createdAt: string }>;
 };
 
 const ACT_LABELS: Record<string, string> = { analysis_completed: "Analysis completed", conversation_started: "Conversation started", document_compared: "Documents compared", document_uploaded: "Document uploaded" };
@@ -111,11 +113,19 @@ export function AnalysisDetailView({ data }: { data: AnalysisDetail }) {
 }
 
 export function ConversationDetailView({ data }: { data: ConversationDetail }) {
+  // Document conversations continue in the Document Library with the same documents; others in the Assistant.
+  const conversation = documentConversationFrom(data.messages);
+  const continueHref = conversation.isDocument ? `/documents?conversation=${data.id}` : `/assistant?conversation=${data.id}`;
   return (
     <div className="space-y-4">
       <div className="p-4 rounded-xl bg-white border border-slate-200">
-        <h2 className="text-lg font-bold text-slate-900">{data.title}</h2>
-        <p className="text-sm text-slate-500 mt-1">{data.messageCount} messages · {fmtDate(data.createdAt)}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-slate-900">{data.title}</h2>
+            <p className="text-sm text-slate-500 mt-1">{data.messageCount} messages · {fmtDate(data.createdAt)}{conversation.isDocument ? ` · document-grounded · ${conversation.documentIds.length} document${conversation.documentIds.length === 1 ? "" : "s"}` : ""}</p>
+          </div>
+          <Link href={continueHref} className="inline-flex min-h-10 items-center rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500">Continue conversation</Link>
+        </div>
       </div>
       <div className="space-y-3">
         {data.messages.map((msg) => (
@@ -123,7 +133,12 @@ export function ConversationDetailView({ data }: { data: ConversationDetail }) {
             {msg.role === "assistant" && <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0"><Bot size={14} className="text-blue-700" /></div>}
             <div className={`max-w-[80%] p-3 rounded-xl text-sm ${msg.role === "user" ? "bg-blue-600 text-white" : "bg-white border border-slate-200 text-slate-700"}`}>
               <p className="whitespace-pre-wrap">{msg.content}</p>
-              {msg.role === "assistant" && msg.provider && <p className="text-[10px] text-slate-400 mt-1">{msg.provider}{msg.durationMs ? ` · ${Math.round(msg.durationMs / 1000)}s` : ""}</p>}
+              {msg.role === "assistant" && msg.provider && <p className="text-[10px] text-slate-400 mt-1">{msg.mode === "documents" ? "Document-grounded · " : ""}{msg.provider}{msg.durationMs ? ` · ${Math.round(msg.durationMs / 1000)}s` : ""}</p>}
+              {msg.role === "assistant" && decodeBasis(msg.basis).citations.length > 0 && (
+                <ul className="mt-2 space-y-1 border-t border-slate-200 pt-2">
+                  {decodeBasis(msg.basis).citations.map((citation, index) => <li key={`${citation.chunkId}-${index}`} className="text-[11px] text-slate-600"><q>{citation.quote}</q>{citation.documentName ? ` · ${citation.documentName}` : ""}{citation.pageNumber ? ` · p. ${citation.pageNumber}` : ""}</li>)}
+                </ul>
+              )}
             </div>
             {msg.role === "user" && <div className="w-7 h-7 rounded-full bg-slate-200 flex items-center justify-center shrink-0"><User size={14} className="text-slate-600" /></div>}
           </div>

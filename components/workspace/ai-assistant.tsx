@@ -1,8 +1,10 @@
 ﻿"use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { AlertTriangle, ArrowUp, Bot, Loader2, RefreshCw, RotateCcw, User } from "lucide-react";
+import { AlertTriangle, ArrowUp, Bot, Lightbulb, Loader2, RefreshCw, RotateCcw, User } from "lucide-react";
 import { WorkspaceShell } from "./workspace-shell";
+import { DocumentChat } from "./document-chat";
+import { documentConversationFrom, type DocumentTurn } from "@/lib/history/document-conversation";
 import { readJsonResponse } from "@/lib/read-json-response";
 import { useAnnouncement } from "./announcement-provider";
 import {
@@ -26,6 +28,14 @@ const suggestions = [
   { label: "Tenggat waktu", prompt: "Tanggal dan tenggat waktu apa saja yang disebutkan?", documents: true },
   { label: "Informasi belum jelas", prompt: "Informasi penting apa yang tidak ditemukan atau masih belum jelas?", documents: true },
   { label: "Biaya & manfaat", prompt: "Apa saja biaya dan manfaat yang disebutkan dalam dokumen?", documents: true },
+];
+
+/** Brainstorming: structured starting points; they fill the message box so the user can edit before sending. */
+const brainstorms = [
+  { label: "Memahami dokumen", prompt: "Bantu saya memahami dokumen ini: apa tujuannya, siapa sasarannya, dan istilah apa yang perlu saya pahami? Pisahkan yang tertulis di dokumen dari penjelasan umum." },
+  { label: "Menyusun pertanyaan", prompt: "Saya punya pertanyaan berikut tentang peluang ini:\n- \n- \nKelompokkan dan urutkan berdasarkan prioritas, lalu tandai mana yang harus dijawab oleh dokumen resmi." },
+  { label: "Merencanakan langkah", prompt: "Susun rencana langkah demi langkah untuk mendaftar, dimulai dari hari ini. Gunakan tenggat yang tertulis di dokumen saya, dan beri tanda jika suatu tanggal tidak disebutkan." },
+  { label: "Cek kesiapan", prompt: "Buat daftar periksa kesiapan saya: syarat peserta, dokumen yang harus disiapkan, dan biaya. Tandai mana yang berasal dari dokumen dan mana yang saran umum." },
 ];
 
 function newId() {
@@ -58,12 +68,47 @@ export function AiAssistant() {
   const endRef = useRef<HTMLDivElement>(null);
   const dbConversationId = useRef<string | null>(null); // ID in the history database
   const hasSavedToHistory = useRef(false); // Whether we've created a DB entry for this conversation
+  // A saved document conversation continued from Activity History or the Document Library.
+  const [docResume, setDocResume] = useState<{ historyId: string; turns: DocumentTurn[]; documents: Array<{ id: string; name: string }> } | null>(null);
+  const [docConsent, setDocConsent] = useState(false);
+  const [resumeNote, setResumeNote] = useState("");
+  const composerRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const saved = loadConversation();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring per-tab state after hydration
     setConversationId(saved.conversationId);
     setTurns(saved.turns);
+  }, []);
+
+  // ?conversation=<id>: continue a saved conversation (document conversations keep their documents).
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("conversation");
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
+    let active = true;
+    (async () => {
+      try {
+        const response = await fetch(`/api/history/conversations/${id}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const detail = await response.json() as { id: string; messages: Array<{ role: "user" | "assistant"; content: string; mode?: string; basis?: string[]; provider?: string; durationMs?: number | null }> };
+        const conversation = documentConversationFrom(detail.messages);
+        if (!active) return;
+        if (conversation.isDocument) {
+          const listed = await fetch("/api/documents", { cache: "no-store" }).then((res) => (res.ok ? res.json() : { documents: [] })).catch(() => ({ documents: [] })) as { documents?: Array<{ id: string; name: string }> };
+          const documents = (listed.documents ?? []).filter((document) => conversation.documentIds.includes(document.id)).map((document) => ({ id: document.id, name: document.name }));
+          if (!active) return;
+          if (!documents.length) { setResumeNote("The documents of this conversation are no longer saved in this session, so it cannot continue with document evidence."); return; }
+          setDocResume({ historyId: detail.id, turns: conversation.turns, documents });
+        } else {
+          setTurns(detail.messages.map((message) => ({ id: newId(), role: message.role, text: message.content, provider: message.provider || undefined, durationMs: message.durationMs ?? undefined, mode: (message.mode || undefined) as AnswerMode | undefined })));
+          dbConversationId.current = detail.id;
+          hasSavedToHistory.current = true;
+        }
+      } catch {
+        if (active) setResumeNote("The saved conversation could not be opened. It may have been deleted.");
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -220,6 +265,32 @@ export function AiAssistant() {
           </p>
         </section>
 
+        {resumeNote && <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-sm text-amber-950" role="status">{resumeNote}</p>}
+        {docResume && (
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600">Continuing a document conversation from Activity History. Answers here come only from the documents listed below.</p>
+            <label className="flex items-start gap-2 rounded-lg border border-slate-300 bg-white p-3 text-xs leading-5 text-slate-700">
+              <input type="checkbox" className="mt-1 size-4 shrink-0" checked={docConsent} onChange={(event) => setDocConsent(event.target.checked)} />
+              <span>I consent to send the selected document passages to OpenRouter Free for analysis.</span>
+            </label>
+            <DocumentChat documents={docResume.documents} consent={docConsent} continueIn="library" initial={{ historyId: docResume.historyId, turns: docResume.turns }} />
+          </div>
+        )}
+
+        <section aria-labelledby="brainstorming-title" className="rounded-xl border border-slate-300 bg-white p-5 sm:p-6">
+          <h3 id="brainstorming-title" className="flex items-center gap-2 text-sm font-semibold text-slate-950"><Lightbulb size={16} className="text-amber-600" aria-hidden="true" />Brainstorming</h3>
+          <p className="mt-1 text-xs text-slate-600">Get help understanding a document, organizing your questions, or planning next steps. Choose a starting point, edit it, then send. Each answer is labelled: grounded in your documents, or general AI knowledge.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {brainstorms.map((item) => (
+              <button key={item.label} type="button" disabled={isSending}
+                onClick={() => { setDraft(item.prompt); setDocumentsOnly(false); composerRef.current?.focus(); }}
+                className="min-h-9 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-medium text-amber-950 hover:bg-amber-100 disabled:opacity-50">
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
         <section aria-label="Conversation" className="flex min-h-[22rem] flex-col rounded-xl border border-slate-300 bg-white">
           <div className="flex-1 space-y-4 p-5 sm:p-7" aria-live="polite">
             {!turns.length && !isSending && !failure && (
@@ -290,6 +361,7 @@ export function AiAssistant() {
             <label htmlFor="navigator-question" className="sr-only">Your question</label>
             <div className="flex items-end gap-2">
               <textarea
+                ref={composerRef}
                 id="navigator-question"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
